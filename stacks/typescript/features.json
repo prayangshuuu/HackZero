@@ -24,7 +24,8 @@
       "packages": [
         "next",
         "react",
-        "react-dom"
+        "react-dom",
+        "server-only"
       ],
       "environmentNames": [],
       "requires": [],
@@ -85,27 +86,36 @@
     },
     {
       "id": "auth",
-      "name": "Workspace sessions",
+      "name": "Authentication and dashboards",
       "status": "installed",
-      "aliases": [],
-      "removable": false,
+      "aliases": [
+        "dashboard"
+      ],
+      "removable": true,
       "ownedPaths": [
         "app/sign-in",
         "app/auth/session",
         "lib/session.ts",
         "lib/form-request.ts",
-        "proxy.ts"
+        "proxy.ts",
+        "app/dashboard/page.tsx",
+        "app/dashboard/admin",
+        "tests/auth.test.mjs",
+        "tests/auth-support.mjs"
       ],
       "sharedHooks": [
-        "landing-navigation"
+        "landing-navigation",
+        "site-navigation",
+        "environment-example"
       ],
       "routes": [
         "/sign-in",
-        "/auth/session"
+        "/auth/session",
+        "/dashboard",
+        "/dashboard/admin"
       ],
       "packages": [
-        "jose",
-        "server-only"
+        "jose"
       ],
       "environmentNames": [
         "HACKZERO_SESSION_KEY",
@@ -117,34 +127,7 @@
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Signed short-lived session cookies. No account database.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "dashboard",
-      "name": "Role-based dashboard",
-      "status": "installed",
-      "aliases": [],
-      "removable": false,
-      "ownedPaths": [
-        "app/dashboard/page.tsx",
-        "app/dashboard/admin"
-      ],
-      "sharedHooks": [],
-      "routes": [
-        "/dashboard",
-        "/dashboard/admin"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth",
-        "ui"
-      ],
-      "conflicts": [],
-      "dataNotes": "Workspace entry points. Access is checked on the server.",
+      "dataNotes": "Signed, expiring session cookies. No database tables.",
       "verification": [
         "stack-smoke"
       ]
@@ -180,9 +163,10 @@
       "name": "Local and remote workspace database",
       "status": "installed",
       "aliases": [],
-      "removable": false,
+      "removable": true,
       "ownedPaths": [
-        "lib/database.ts"
+        "lib/database.ts",
+        "tests/database-support.mjs"
       ],
       "sharedHooks": [
         "environment-example"
@@ -230,7 +214,7 @@
       "environmentNames": [],
       "requires": [
         "database",
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Owner-scoped profiles and projects. Keep existing tables and data when removing the feature.",
@@ -275,7 +259,7 @@
       ],
       "requires": [
         "database",
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Stores owner-scoped file bytes and recent notifications. Preserve tables if feature code is removed.",
@@ -314,7 +298,7 @@
       ],
       "requires": [
         "database",
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Recent conversation lives in the browser. Optional provider usage stores a daily count. Preserve the count table when removing code.",
@@ -372,7 +356,7 @@
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Explicit browser request sends the selected location to OpenStreetMap. No coordinates stored by the app.",
@@ -403,7 +387,7 @@
       "environmentNames": [],
       "requires": [
         "database",
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Owner-scoped task records. Preserve task tables when removing feature code.",
@@ -432,7 +416,7 @@
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Processes local text in the browser without uploads.",

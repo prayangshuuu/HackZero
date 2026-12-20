@@ -175,7 +175,7 @@ export async function planRemove(
   names: readonly string[],
 ): Promise<Plan> {
   if (names.length === 0)
-    throw new UsageError("Name at least one feature to remove.");
+    throw new UsageError("Name at least one kit to uninstall.");
   const ids = names.map((name) => findFeature(project.catalog, name).id);
   const selection = selectFeatures(project.catalog, { exclude: ids });
   const before = await readProjectFiles(project.root, project.stack);
@@ -222,7 +222,7 @@ export async function planAdd(
   templateDir = DEFAULT_TEMPLATE_DIR,
 ): Promise<Plan> {
   if (names.length === 0)
-    throw new UsageError("Name at least one feature to add.");
+    throw new UsageError("Name at least one kit to install.");
   const files = await loadTemplate(templateDir, project.stack);
   const template = catalogFromFiles(files, project.stack);
   const byId = new Map(
@@ -263,7 +263,7 @@ export async function planAdd(
     current = state(installed);
   } catch (error) {
     throw new GenerationError(
-      `The installed feature set does not match this CLI's ${project.stack} template: ${error instanceof Error ? error.message : String(error)}`,
+      `The installed kits do not match this CLI's ${project.stack} template: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
   const next = state(kept);
@@ -275,7 +275,7 @@ export async function planAdd(
     const was = current.get(path)?.data;
     const will = next.get(path)?.data;
     if (will === undefined) {
-      throw new GenerationError(`Adding features would remove ${path}.`);
+      throw new GenerationError(`Installing kits would remove ${path}.`);
     }
     if (was?.equals(will)) continue;
     await assertContained(project.root, path);

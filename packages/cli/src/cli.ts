@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { GenerationError, UsageError } from "./errors.ts";
-import type { Catalog, FeatureRequest } from "./features.ts";
+import type { Catalog } from "./features.ts";
 import { generate, loadCatalog, pendingDirectories } from "./generate.ts";
 import {
   applyPlan,
@@ -16,41 +16,41 @@ import {
 import { resolveStack, STACK_IDS, STACKS, type StackId } from "./stacks.ts";
 import { VERSION } from "./version.ts";
 
-const USAGE = `Usage: create-hackzero <directory> --stack <stack> [--features <ids> | --without <ids>]
+const USAGE = `Usage: hackzero <command> [options]
 
-Create a standalone HackZero starter for one stack.
+Create a blank app:
+  hackzero new <directory> --stack <stack> [--with <kits>]
+
+Manage starter kits inside a project:
+  hackzero list                  Show installed and available kits
+  hackzero install <kits...>     Install kits and the kits they need
+  hackzero uninstall <kits...>   Remove kits (migration history is kept)
+
+Other commands:
+  hackzero stacks                Show the available stacks
+  hackzero list --stack <stack>  Show the kits of a stack
 
 Options:
   -s, --stack <stack>     ${STACK_IDS.join(", ")}
-  -f, --features <ids>    Keep only these optional features (comma-separated,
-                          or "none"); their requirements are added
-  -w, --without <ids>     Leave out these optional features
-      --list-stacks       Show the available stacks
-      --list-features     Show the features of --stack
+      --with <kits>       Install these kits right away (comma-separated)
+  -C, --dir <project>     Project directory for list, install and uninstall
+      --dry-run           Show what install or uninstall would change
   -h, --help              Show this help
   -v, --version           Show the version
 
-Without --stack or a directory, an interactive terminal prompts for them.
-Core features are always included. Existing files are never overwritten.
+A new app starts blank: layout, landing page and /health. Without --stack or
+a directory, an interactive terminal prompts for them. Existing files are
+never overwritten, and install refuses files with local changes.`;
 
-Change an existing project:
-  create-hackzero list [--dir <project>]
-  create-hackzero remove <ids...> [--dir <project>] [--dry-run]
-  create-hackzero add <ids...> [--dir <project>] [--dry-run]
-
-remove keeps migration history; add restores features from this CLI's
-templates and refuses files with local changes. To generate into a
-directory named list, add or remove, write it as ./list.`;
-
-const COMMANDS = new Set(["list", "add", "remove"]);
+const PROJECT_COMMANDS = new Set(["list", "install", "uninstall"]);
+const COMMANDS = new Set(["new", "stacks", ...PROJECT_COMMANDS]);
 
 function report(plan: Plan, dryRun: boolean, io: Io) {
-  const done = plan.action === "add" ? "Added" : "Removed";
-  io.stdout(
-    `${dryRun ? `Would ${plan.action}` : done}: ${plan.features.join(", ")}`,
-  );
+  const done = plan.action === "add" ? "Installed" : "Uninstalled";
+  const verb = plan.action === "add" ? "install" : "uninstall";
+  io.stdout(`${dryRun ? `Would ${verb}` : done}: ${plan.features.join(", ")}`);
   if (plan.added.length)
-    io.stdout(`Required features included: ${plan.added.join(", ")}`);
+    io.stdout(`Required kits included: ${plan.added.join(", ")}`);
   for (const path of [...plan.writes.keys()].sort())
     io.stdout(`  write   ${path}`);
   for (const path of [...plan.deletes].sort()) io.stdout(`  delete  ${path}`);
@@ -64,6 +64,11 @@ function report(plan: Plan, dryRun: boolean, io: Io) {
   }
 }
 
+function requirementText(requires: readonly string[], kits: Set<string>) {
+  const needed = requires.filter((id) => kits.has(id));
+  return needed.length ? ` (requires ${needed.join(", ")})` : "";
+}
+
 async function projectCommand(
   command: string,
   names: string[],
@@ -73,25 +78,33 @@ async function projectCommand(
 ): Promise<number> {
   const project = await openProject(directory);
   if (command === "list") {
-    if (names.length) throw new UsageError("list takes no feature names.");
+    if (names.length) throw new UsageError("list takes no kit names.");
+    if (dryRun)
+      throw new UsageError("--dry-run applies to install and uninstall.");
+    const rows = await describeProject(project, io.templateDir);
+    const kits = new Set(
+      rows.filter((row) => row.removable).map((row) => row.id),
+    );
     io.stdout(`${project.root} (${project.stack})`);
-    for (const row of await describeProject(project, io.templateDir)) {
+    io.stdout(
+      `Base app: ${rows
+        .filter((row) => !row.removable)
+        .map((row) => row.id)
+        .join(", ")}`,
+    );
+    for (const row of rows.filter((item) => item.removable)) {
       const state = row.installed ? "installed" : "available";
-      const kind = row.removable ? "optional" : "core";
-      const requires = row.requires.length
-        ? ` requires ${row.requires.join(", ")};`
-        : "";
       const needed = row.requiredBy.length
-        ? ` required by ${row.requiredBy.join(", ")}`
+        ? `; needed by ${row.requiredBy.join(", ")}`
         : "";
       io.stdout(
-        `${row.id}\t${state}\t${kind}\t${row.name}${requires}${needed}`,
+        `${row.id}\t${state}\t${row.name}${requirementText(row.requires, kits)}${needed}`,
       );
     }
     return 0;
   }
   const plan =
-    command === "add"
+    command === "install"
       ? await planAdd(project, names, io.templateDir)
       : await planRemove(project, names);
   if (!dryRun) await applyPlan(plan);
@@ -107,31 +120,27 @@ function parseList(value: string): string[] {
   return items.length === 1 && items[0]?.toLowerCase() === "none" ? [] : items;
 }
 
-function describeFeatures(catalog: Catalog, io: Io) {
-  for (const feature of catalog.features) {
-    const kind = feature.removable ? "optional" : "core";
-    const requires = feature.requires.length
-      ? ` (requires ${feature.requires.join(", ")})`
-      : "";
-    io.stdout(`${feature.id}\t${kind}\t${feature.name}${requires}`);
+function kitsOf(catalog: Catalog) {
+  const kits = catalog.features.filter((feature) => feature.removable);
+  return { kits, ids: new Set(kits.map((kit) => kit.id)) };
+}
+
+function describeKits(catalog: Catalog, io: Io) {
+  const { kits, ids } = kitsOf(catalog);
+  for (const kit of kits) {
+    io.stdout(`${kit.id}\t${kit.name}${requirementText(kit.requires, ids)}`);
   }
 }
 
-async function chooseFeatures(stack: StackId, io: Io): Promise<FeatureRequest> {
-  const catalog = await loadCatalog(stack, io.templateDir);
-  io.stdout("Optional features:");
-  for (const feature of catalog.features.filter((item) => item.removable)) {
-    const requires = feature.requires.length
-      ? ` (requires ${feature.requires.join(", ")})`
-      : "";
-    io.stdout(`  ${feature.id} - ${feature.name}${requires}`);
+async function chooseKits(stack: StackId, io: Io): Promise<string[]> {
+  const { kits, ids } = kitsOf(await loadCatalog(stack, io.templateDir));
+  io.stdout("Starter kits (install more later with `hackzero install`):");
+  for (const kit of kits) {
+    io.stdout(`  ${kit.id} - ${kit.name}${requirementText(kit.requires, ids)}`);
   }
-  const answer = (
-    await io.ask('Features to include, comma-separated [all, or "none"]: ')
-  ).trim();
-  return answer === "" || answer.toLowerCase() === "all"
-    ? {}
-    : { include: parseList(answer) };
+  return parseList(
+    await io.ask("Kits to install now, comma-separated [none]: "),
+  );
 }
 
 export interface Io {
@@ -162,10 +171,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       strict: true,
       options: {
         stack: { type: "string", short: "s" },
-        features: { type: "string", short: "f" },
-        without: { type: "string", short: "w" },
-        "list-stacks": { type: "boolean" },
-        "list-features": { type: "boolean" },
+        with: { type: "string" },
         dir: { type: "string", short: "C" },
         "dry-run": { type: "boolean" },
         help: { type: "boolean", short: "h" },
@@ -180,53 +186,54 @@ export async function run(argv: string[], io: Io): Promise<number> {
       io.stdout(VERSION);
       return 0;
     }
-    if (values["list-stacks"]) {
-      for (const id of STACK_IDS) {
-        io.stdout(`${id}\t${STACKS[id].label}`);
-      }
+    const [command, ...rest] = positionals;
+    if (command === undefined) {
+      if (!io.interactive) throw new UsageError("Name a command.");
+    } else if (!COMMANDS.has(command)) {
+      throw new UsageError(`Unknown command: ${command}.`);
+    }
+
+    if (command === "stacks") {
+      if (rest.length) throw new UsageError("stacks takes no arguments.");
+      for (const id of STACK_IDS) io.stdout(`${id}\t${STACKS[id].label}`);
       return 0;
     }
-    const [first, ...rest] = positionals;
-    if (first !== undefined && COMMANDS.has(first)) {
-      if (
-        values.stack ??
-        values.features ??
-        values.without ??
-        values["list-features"]
-      ) {
-        throw new UsageError(`${first} does not take generation options.`);
+    if (command === "list" && values.stack !== undefined) {
+      if (rest.length || values.dir !== undefined) {
+        throw new UsageError("list --stack takes no other arguments.");
+      }
+      describeKits(
+        await loadCatalog(resolveStack(values.stack), io.templateDir),
+        io,
+      );
+      return 0;
+    }
+    if (command !== undefined && PROJECT_COMMANDS.has(command)) {
+      if (values.with !== undefined || values.stack !== undefined) {
+        throw new UsageError(`${command} does not take --stack or --with.`);
+      }
+      if (command !== "list" && rest.length === 0) {
+        throw new UsageError(`Name at least one kit to ${command}.`);
       }
       return await projectCommand(
-        first,
+        command,
         rest,
         values.dir ?? io.cwd ?? ".",
         values["dry-run"] ?? false,
         io,
       );
     }
+
+    // new (or no command in an interactive terminal)
     if (values.dir !== undefined || values["dry-run"]) {
       throw new UsageError(
-        "--dir and --dry-run apply to list, add and remove.",
+        "--dir and --dry-run apply to list, install and uninstall.",
       );
     }
-    if (values["list-features"]) {
-      if (values.stack === undefined) {
-        throw new UsageError("--list-features needs --stack.");
-      }
-      describeFeatures(
-        await loadCatalog(resolveStack(values.stack), io.templateDir),
-        io,
-      );
-      return 0;
-    }
-    if (values.features !== undefined && values.without !== undefined) {
-      throw new UsageError("Use either --features or --without, not both.");
-    }
-    if (positionals.length > 1) {
+    if (rest.length > 1) {
       throw new UsageError("Give exactly one project directory.");
     }
-
-    let target = positionals[0];
+    let target = rest[0];
     let stack =
       values.stack === undefined ? undefined : resolveStack(values.stack);
     if ((target === undefined || stack === undefined) && !io.interactive) {
@@ -240,36 +247,35 @@ export async function run(argv: string[], io: Io): Promise<number> {
     }
     const prompted = stack === undefined;
     stack ??= await chooseStack(io);
-    let features: FeatureRequest = {};
-    if (values.features !== undefined) {
-      features = { include: parseList(values.features) };
-    } else if (values.without !== undefined) {
-      features = { exclude: parseList(values.without) };
-    } else if (prompted) {
-      features = await chooseFeatures(stack, io);
-    }
+    let kits: string[] = [];
+    if (values.with !== undefined) kits = parseList(values.with);
+    else if (prompted) kits = await chooseKits(stack, io);
 
     const result = await generate({
       stack,
       target,
-      features,
+      features: { include: kits },
       ...(io.cwd === undefined ? {} : { cwd: io.cwd }),
       ...(io.templateDir === undefined ? {} : { templateDir: io.templateDir }),
     });
     io.stdout(
-      `Created a ${stack} project with ${String(result.files)} files in ${result.root}`,
+      `Created a ${stack} app with ${String(result.files)} files in ${result.root}`,
+    );
+    io.stdout(
+      result.kits.length
+        ? `Installed kits: ${result.kits.join(", ")}`
+        : "No kits installed yet; it is a blank app.",
     );
     if (result.added.length > 0) {
-      io.stdout(`Added required features: ${result.added.join(", ")}`);
-    }
-    if (result.removed.length > 0) {
-      io.stdout(`Left out: ${result.removed.join(", ")}`);
+      io.stdout(`Required kits included: ${result.added.join(", ")}`);
     }
     io.stdout("\nNext steps:");
     io.stdout(`  cd ${JSON.stringify(result.root)}`);
     for (const step of STACKS[stack].nextSteps) {
       io.stdout(`  ${step}`);
     }
+    io.stdout("  npx hackzero list            # see the starter kits");
+    io.stdout("  npx hackzero install <kit>   # add one");
     io.stdout("\nSee README.md for configuration and deployment notes.");
     return 0;
   } catch (error) {

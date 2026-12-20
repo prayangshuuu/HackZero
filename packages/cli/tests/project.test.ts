@@ -99,6 +99,35 @@ describe("remove and restore", () => {
     assert.deepEqual(await snapshot(root), await snapshot(expected));
   });
 
+  it("installs auth into a blank Laravel app and uninstalls it, keeping its migration", async () => {
+    const parent = await scratch("blank-auth");
+    const { root } = await generate({
+      stack: "laravel",
+      target: "blank",
+      cwd: parent,
+      templateDir: await templates(),
+      features: { include: [] },
+    });
+    const blank = await snapshot(root);
+    assert.ok(!blank.has("app/Http/Controllers/SessionController.php"));
+    assert.doesNotMatch(blank.get("routes/web.php") ?? "", /dashboard/);
+
+    const installed = await add(root, ["dashboard"]);
+    assert.deepEqual(installed.features, ["auth"]);
+    const withAuth = await snapshot(root);
+    assert.match(withAuth.get("routes/web.php") ?? "", /SessionController/);
+    assert.match(withAuth.get(".env.example") ?? "", /HACKZERO_DEMO=/);
+
+    const plan = await remove(root, ["auth"]);
+    const migration =
+      "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php";
+    assert.deepEqual(plan.retained, [migration]);
+    const after = await snapshot(root);
+    assert.ok(after.has(migration));
+    after.delete(migration);
+    assert.deepEqual(after, blank);
+  });
+
   it("adds requirements when restoring a dependent feature", async () => {
     const root = await create("laravel", "requirements", [
       "ai-chat",
@@ -184,10 +213,11 @@ describe("refusals", () => {
     assert.deepEqual(await snapshot(root), before);
   });
 
-  it("refuses core features, unknown features and repeated additions", async () => {
+  it("refuses base-app features, unknown kits and repeated installs", async () => {
     const root = await create("django", "core");
-    await assert.rejects(remove(root, ["auth"]), /core django feature/);
-    await assert.rejects(remove(root, ["payments"]), /Unknown django feature/);
+    await assert.rejects(remove(root, ["ui"]), /part of the django base app/);
+    await assert.rejects(remove(root, ["auth"]), /workspace requires auth/);
+    await assert.rejects(remove(root, ["payments"]), /Unknown django kit/);
     await assert.rejects(add(root, ["ai-chat"]), /Already installed/);
     await assert.rejects(
       openProject(join(root, "toolkit")),
@@ -308,33 +338,35 @@ describe("project commands", () => {
     listing.value.templateDir = templateDir;
     assert.equal(await run(["list", "--dir", root], listing.value), 0);
     const text = listing.out.join("\n");
-    assert.match(text, /^ai-chat\tavailable\toptional\t/m);
-    assert.match(
-      text,
-      /^workspace\tinstalled\toptional\t.*required by toolkit/m,
-    );
+    assert.match(text, /^Base app: core, landing, health, ui$/m);
+    assert.match(text, /^ai-chat\tavailable\t/m);
+    assert.match(text, /^workspace\tinstalled\t.*needed by toolkit/m);
 
     const before = await snapshot(root);
     const preview = io(root);
     preview.value.templateDir = templateDir;
-    assert.equal(await run(["add", "ai-chat", "--dry-run"], preview.value), 0);
-    assert.match(preview.out.join("\n"), /Would add: ai-chat/);
+    assert.equal(
+      await run(["install", "ai-chat", "--dry-run"], preview.value),
+      0,
+    );
+    assert.match(preview.out.join("\n"), /Would install: ai-chat/);
     assert.match(preview.out.join("\n"), /write {3}toolkit\/chat.py/);
     assert.deepEqual(await snapshot(root), before);
 
     const apply = io(root);
     apply.value.templateDir = templateDir;
-    assert.equal(await run(["add", "ai-chat"], apply.value), 0);
-    assert.match(apply.out.join("\n"), /^Added: ai-chat$/m);
+    assert.equal(await run(["install", "ai-chat"], apply.value), 0);
+    assert.match(apply.out.join("\n"), /^Installed: ai-chat$/m);
     assert.ok((await snapshot(root)).has("toolkit/chat.py"));
   });
 
   it("rejects mixed options and non-projects", async () => {
     const parent = await scratch("not-project");
     for (const args of [
-      ["list", "--stack", "php"],
-      ["remove", "ai-chat", "--features", "x"],
-      ["app", "--stack", "php", "--dry-run"],
+      ["install", "ai-chat", "--stack", "php"],
+      ["uninstall", "ai-chat", "--with", "x"],
+      ["list", "x"],
+      ["list", "--dry-run"],
       ["list", "--dir", parent],
     ]) {
       const result = io();

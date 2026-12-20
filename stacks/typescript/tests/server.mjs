@@ -1,5 +1,4 @@
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,12 +7,16 @@ import { createServer } from "node:net";
 import { after, before } from "node:test";
 import { setTimeout } from "node:timers/promises";
 
-export const operatorToken = randomBytes(32).toString("hex");
 let server;
 export let baseUrl;
 let dataDirectory;
 
-export function attachTestServer() {
+/**
+ * Start a production Next.js server for one test file. Each environment
+ * function receives { baseUrl, dataDirectory, hosted } and returns variables
+ * for the server; installed kits provide their own.
+ */
+export function attachTestServer(...environments) {
   before(async () => {
     const hosted = process.env.HACKZERO_TEST_VERCEL === "1";
     const inherited = Object.fromEntries(
@@ -27,6 +30,7 @@ export function attachTestServer() {
     const { port } = reservation.address();
     await new Promise((resolve) => reservation.close(resolve));
     baseUrl = `http://127.0.0.1:${port}`;
+    const context = { baseUrl, dataDirectory, hosted };
     server = spawn(
       process.execPath,
       [
@@ -39,21 +43,16 @@ export function attachTestServer() {
       ],
       {
         stdio: "inherit",
-        env: {
-          ...inherited,
-          VERCEL: hosted ? "1" : "",
-          TMPDIR: dataDirectory,
-          TMP: dataDirectory,
-          TEMP: dataDirectory,
-          HACKZERO_SESSION_KEY: randomBytes(32).toString("hex"),
-          HACKZERO_OPERATOR_TOKEN: operatorToken,
-          HACKZERO_ORIGIN: baseUrl,
-          HACKZERO_DATABASE_URL: "",
-          HACKZERO_DATABASE_TOKEN: "",
-          HACKZERO_DATABASE_FILE: hosted
-            ? ""
-            : join(dataDirectory, "workspace.db"),
-        },
+        env: Object.assign(
+          {
+            ...inherited,
+            VERCEL: hosted ? "1" : "",
+            TMPDIR: dataDirectory,
+            TMP: dataDirectory,
+            TEMP: dataDirectory,
+          },
+          ...environments.map((environment) => environment(context)),
+        ),
       },
     );
     for (let attempt = 0; attempt < 120; attempt++) {
@@ -80,28 +79,5 @@ export function attachTestServer() {
     }
     if (dataDirectory)
       await rm(dataDirectory, { recursive: true, force: true });
-  });
-}
-
-export function signIn(form, origin = baseUrl) {
-  return fetch(`${baseUrl}/auth/session`, {
-    method: "POST",
-    headers: { Origin: origin },
-    body: new URLSearchParams(form),
-    redirect: "manual",
-  });
-}
-
-export async function demoCookie() {
-  const response = await signIn({ intent: "demo" });
-  return response.headers.get("set-cookie").split(";")[0];
-}
-
-export function postForm(path, cookie, form, origin = baseUrl) {
-  return fetch(`${baseUrl}${path}`, {
-    method: "POST",
-    headers: { Cookie: cookie, Origin: origin },
-    body: new URLSearchParams(form),
-    redirect: "manual",
   });
 }

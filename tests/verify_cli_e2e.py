@@ -1,5 +1,6 @@
-"""End-to-end CLI gate: generate, remove and restore features, and prove each
-state of every generated project is standalone, deployable and data-safe.
+"""End-to-end CLI gate: create a blank app, install every starter kit, uninstall
+them and install them again, and prove each state is standalone, deployable and
+data-safe.
 
 Usage: python tests/verify_cli_e2e.py [--prebuilt] [typescript|django|laravel ...]
 
@@ -186,38 +187,47 @@ def retained(stack, path):
     return stack == "laravel" and path.startswith("database/migrations/")
 
 
-def verify_stack(stack, work):
-    print(f"\n=== {stack}: full generation", flush=True)
-    cli("app", "--stack", stack, cwd=work)
-    cli("minimal", "--stack", stack, "--features", "none", cwd=work)
-    cli("reference", "--stack", stack, cwd=work)
-    app, minimal, reference = work / "app", work / "minimal", work / "reference"
-    full_paths = template_paths(stack)
+def tree(project):
+    return {str(path.relative_to(project)) for path in project.rglob("*") if path.is_file()}
+
+
+def install_all(app, reference, kits, full_paths, stack, work):
+    print(f"\n=== {stack}: install {', '.join(kits)}", flush=True)
+    cli("install", *kits, "--dir", app, cwd=work)
+    same_files(app, reference, full_paths - {"package.json", "package-lock.json"})
     check_contract(app, stack)
-    check_contract(minimal, stack)
     GATES[stack](app)
+
+
+def verify_stack(stack, work):
+    print(f"\n=== {stack}: blank app", flush=True)
+    cli("new", "app", "--stack", stack, cwd=work)
+    cli("new", "blank", "--stack", stack, cwd=work)
+    app, blank, reference = work / "app", work / "blank", work / "reference"
+    full_paths = template_paths(stack)
+    kits = [entry["id"] for entry in json.loads(
+        (ROOT / "stacks" / stack / "features.json").read_text()
+    )["features"] if entry["removable"]]
+    cli("new", "reference", "--stack", stack, "--with", ",".join(kits), cwd=work)
+    assert not [f for f in manifest(app)["features"] if f["removable"]], "the new app is not blank"
+    blank_paths = tree(blank)
+    check_contract(app, stack)
+    check_contract(reference, stack)
+    GATES[stack](app)
+
+    install_all(app, reference, kits, full_paths, stack, work)
     seed(app, stack)
 
-    optional = [feature["id"] for feature in manifest(app)["features"] if feature["removable"]]
-    print(f"\n=== {stack}: remove {', '.join(optional)}", flush=True)
-    cli("remove", *optional, "--dir", app, cwd=work)
-    minimal_paths = {
-        str(path.relative_to(minimal))
-        for path in minimal.rglob("*")
-        if path.is_file()
-    }
-    same_files(app, minimal, minimal_paths)
-    for path in full_paths - minimal_paths:
+    print(f"\n=== {stack}: uninstall {', '.join(kits)}", flush=True)
+    cli("uninstall", *kits, "--dir", app, cwd=work)
+    same_files(app, blank, blank_paths)
+    for path in full_paths - blank_paths:
         assert (app / path).exists() == retained(stack, path), f"unexpected state for {path}"
     check_contract(app, stack)
     GATES[stack](app)
     assert_seeded(app, stack)
 
-    print(f"\n=== {stack}: restore {', '.join(optional)}", flush=True)
-    cli("add", *optional, "--dir", app, cwd=work)
-    same_files(app, reference, full_paths - {"package.json", "package-lock.json"})
-    check_contract(app, stack)
-    GATES[stack](app)
+    install_all(app, reference, kits, full_paths, stack, work)
     assert_seeded(app, stack)
 
 

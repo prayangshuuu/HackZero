@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import OpenAI from "openai";
 import { providerReply } from "../lib/ai/provider.ts";
-import { baseUrl, demoCookie, attachTestServer } from "./server.mjs";
+import { attachTestServer, baseUrl } from "./server.mjs";
+import { authEnvironment, demoCookie } from "./auth-support.mjs";
+import { databaseEnvironment } from "./database-support.mjs";
 
-attachTestServer();
+attachTestServer(authEnvironment, databaseEnvironment);
 
 test("OpenAI adapter uses bounded Responses calls through its configured client", async () => {
   const client = new OpenAI({

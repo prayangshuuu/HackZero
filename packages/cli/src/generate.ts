@@ -44,6 +44,8 @@ export interface GenerateResult {
   kept: string[];
   removed: string[];
   added: string[];
+  /** Installed starter kits (removable features), in dependency order. */
+  kits: string[];
 }
 
 /** Temporary directories that must be removed if the process is interrupted. */
@@ -161,6 +163,10 @@ export async function generate(
       kept: selection.kept,
       removed: selection.removed,
       added: selection.added,
+      kits: selection.kept.filter(
+        (id) =>
+          catalog.features.find((feature) => feature.id === id)?.removable,
+      ),
     };
   } catch (error) {
     await rm(staging, { recursive: true, force: true });

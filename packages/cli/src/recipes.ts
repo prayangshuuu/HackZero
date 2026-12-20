@@ -19,6 +19,57 @@ export interface Edit {
  */
 export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
   typescript: {
+    auth: [
+      {
+        path: "app/page.tsx",
+        find: '            <ActionLink href="/sign-in">Try the demo</ActionLink>\n',
+      },
+      {
+        path: "app/page.tsx",
+        find:
+          '          <Panel title="Demo workspace" heading="h3">\n' +
+          '            <p className="text-slate-300">\n' +
+          "              Start a private session without an account.\n" +
+          "            </p>\n" +
+          "          </Panel>\n" +
+          '          <Panel title="Role-based dashboard" heading="h3">\n' +
+          '            <p className="text-slate-300">\n' +
+          "              Server-side access checks protect member and operator routes.\n" +
+          "            </p>\n" +
+          "          </Panel>\n",
+      },
+      {
+        path: "components/site-header.tsx",
+        find:
+          "          <Link\n" +
+          '            className="text-emerald-300 hover:text-emerald-200"\n' +
+          '            href="/dashboard"\n' +
+          "          >\n" +
+          "            Dashboard\n" +
+          "          </Link>\n",
+      },
+      {
+        path: ".env.example",
+        find:
+          "# Use an independently generated, high-entropy value for each key or token.\n" +
+          "# A stable session key is required for Vercel sign-in and other multi-instance hosts.\n" +
+          "HACKZERO_SESSION_KEY=\n" +
+          "# Optional. Leave blank to keep operator access disabled.\n" +
+          "HACKZERO_OPERATOR_TOKEN=\n" +
+          "# Optional exact public origin, including scheme and port if needed.\n" +
+          "HACKZERO_ORIGIN=\n",
+      },
+    ],
+    database: [
+      {
+        path: ".env.example",
+        find:
+          "# Optional shared libSQL storage. Without a URL, the workspace uses local SQLite.\n" +
+          "HACKZERO_DATABASE_URL=\nHACKZERO_DATABASE_TOKEN=\n" +
+          "# Optional local file path. Keep this persistent when self-hosting.\n" +
+          "HACKZERO_DATABASE_FILE=\n",
+      },
+    ],
     workspace: [
       {
         path: "app/dashboard/page.tsx",
@@ -76,6 +127,54 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
   },
   django: {
+    auth: [
+      {
+        path: "hackzero/urls.py",
+        find: "from django.contrib.auth.views import LogoutView\n",
+      },
+      { path: "hackzero/urls.py", find: "\nfrom . import accounts\n" },
+      {
+        path: "hackzero/urls.py",
+        find:
+          '    path("sign-in/", accounts.SignIn.as_view(), name="signin"),\n' +
+          '    path("sign-out/", LogoutView.as_view(), name="signout"),\n' +
+          '    path("demo/", accounts.start_demo, name="demo"),\n' +
+          '    path("dashboard/", accounts.dashboard, name="dashboard"),\n',
+      },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/operator/", accounts.operator_dashboard, name="operator"),\n',
+      },
+      {
+        path: "hackzero/settings/base.py",
+        find: 'LOGIN_URL = "signin"\nLOGIN_REDIRECT_URL = "dashboard"\nLOGOUT_REDIRECT_URL = "home"\n',
+      },
+      {
+        path: "hackzero/settings/development.py",
+        find: "HACKZERO_DEMO = True\n",
+      },
+      {
+        path: "hackzero/settings/production.py",
+        find: 'HACKZERO_DEMO = os.environ.get("DJANGO_ALLOW_DEMO") == "1"\n',
+      },
+      {
+        path: "templates/base.html",
+        find:
+          "          <a href=\"{% url 'dashboard' %}\">Dashboard</a>\n" +
+          "          {% if user.is_authenticated %}\n" +
+          '            <form method="post" action="{% url \'signout\' %}">\n' +
+          "              {% csrf_token %}\n" +
+          '              <button class="outline" type="submit">Sign out</button>\n' +
+          "            </form>\n" +
+          "          {% else %}\n" +
+          '            <a class="button outline" href="{% url \'signin\' %}">Sign in</a>\n' +
+          "          {% endif %}\n",
+      },
+      {
+        path: "templates/home.html",
+        find: '      <a class="button" href="{% url \'signin\' %}">Open workspace</a>\n',
+      },
+    ],
     workspace: [
       { path: "hackzero/settings/base.py", find: '    "workspace",\n' },
       {
@@ -125,6 +224,54 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
   },
   laravel: {
+    auth: [
+      {
+        path: "routes/web.php",
+        find:
+          "use App\\Http\\Controllers\\DashboardController;\n" +
+          "use App\\Http\\Controllers\\SessionController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find:
+          "\nRoute::middleware('guest')->group(function (): void {\n" +
+          "    Route::view('/sign-in', 'auth.login')->name('login');\n" +
+          "    Route::post('/sign-in', [SessionController::class, 'store'])->middleware('throttle:8,1')->name('login.store');\n" +
+          "    Route::post('/demo', [SessionController::class, 'demo'])->middleware('throttle:8,1')->name('demo');\n" +
+          "});\n" +
+          "\nRoute::middleware('auth')->group(function (): void {\n" +
+          "    Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');\n" +
+          "    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');\n" +
+          "    Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');\n" +
+          "});\n",
+      },
+      {
+        path: "bootstrap/app.php",
+        find: "        commands: __DIR__.'/../routes/console.php',\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find:
+          "            <a href=\"{{ route('dashboard') }}\">Dashboard</a>\n" +
+          "            @auth\n" +
+          '                <form method="post" action="{{ route(\'logout\') }}">\n' +
+          "                    @csrf\n" +
+          '                    <button class="outline" type="submit">Sign out</button>\n' +
+          "                </form>\n" +
+          "            @else\n" +
+          '                <a class="button outline" href="{{ route(\'login\') }}">Sign in</a>\n' +
+          "            @endauth\n",
+      },
+      {
+        path: "resources/views/home.blade.php",
+        find: '            <a class="button" href="{{ route(\'login\') }}">Open workspace</a>\n',
+      },
+      {
+        path: "config/hackzero.php",
+        find: "    'demo' => env('HACKZERO_DEMO', env('APP_ENV') === 'local'),\n",
+      },
+      { path: ".env.example", find: "HACKZERO_DEMO=true\n" },
+    ],
     workspace: [
       {
         path: "routes/web.php",

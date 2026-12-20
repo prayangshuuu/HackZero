@@ -36,9 +36,9 @@ describe("stack selection", () => {
 describe("run", () => {
   it("prints help, version and stacks", async () => {
     for (const [args, expected] of [
-      [["--help"], /Usage: create-hackzero/],
+      [["--help"], /Usage: hackzero <command>/],
       [["-v"], new RegExp(`^${VERSION.replaceAll(".", "\\.")}$`)],
-      [["--list-stacks"], /^typescript\t/],
+      [["stacks"], /^typescript\t/],
     ] as const) {
       const { value, out } = io();
       assert.equal(await run([...args], value), 0);
@@ -53,13 +53,21 @@ describe("run", () => {
     assert.equal(VERSION, pkg.version);
   });
 
-  it("rejects unknown options, stacks and extra arguments with status 2", async () => {
+  it("rejects unknown commands, options, stacks and extra arguments with status 2", async () => {
     for (const args of [
-      ["app", "--stack", "rails"],
-      ["app", "--force", "--stack", "php"],
-      ["a", "b", "--stack", "php"],
-      ["app"],
-      ["--stack", "php"],
+      [],
+      ["app", "--stack", "php"],
+      ["new", "app", "--stack", "rails"],
+      ["new", "app", "--force", "--stack", "php"],
+      ["new", "a", "b", "--stack", "php"],
+      ["new", "app"],
+      ["new", "--stack", "php"],
+      ["new", "app", "--stack", "php", "--dry-run"],
+      ["stacks", "extra"],
+      ["install"],
+      ["uninstall"],
+      ["install", "auth", "--with", "x"],
+      ["list", "--stack", "php", "--dir", "."],
     ]) {
       const { value, err } = io();
       assert.equal(await run(args, value), 2, args.join(" "));
@@ -67,30 +75,44 @@ describe("run", () => {
     }
   });
 
-  it("generates non-interactively and prints next steps", async () => {
+  it("creates a blank app by default and prints next steps", async () => {
     const cwd = await scratch("cli");
     const { value, out } = io({ cwd, templateDir: await templates() });
-    assert.equal(await run(["demo-app", "-s", "php"], value), 0);
-    assert.match(out.join("\n"), /Created a laravel project/);
-    assert.match(out.join("\n"), /php artisan migrate/);
-    assert.ok((await readdir(join(cwd, "demo-app"))).includes("artisan"));
+    assert.equal(await run(["new", "demo-app", "-s", "php"], value), 0);
+    const text = out.join("\n");
+    assert.match(text, /Created a laravel app/);
+    assert.match(text, /it is a blank app/);
+    assert.match(text, /php artisan migrate/);
+    assert.match(text, /npx hackzero install <kit>/);
+    const files = await readdir(join(cwd, "demo-app"));
+    assert.ok(files.includes("artisan"));
+    const manifest = JSON.parse(
+      await readFile(join(cwd, "demo-app", "features.json"), "utf8"),
+    ) as { features: { id: string; removable: boolean }[] };
+    assert.deepEqual(
+      manifest.features.filter((f) => f.removable).map((f) => f.id),
+      [],
+    );
 
     const again = io({ cwd, templateDir: await templates() });
-    assert.equal(await run(["demo-app", "-s", "php"], again.value), 1);
+    assert.equal(await run(["new", "demo-app", "-s", "php"], again.value), 1);
     assert.match(again.err.join("\n"), /not empty/);
   });
 
-  it("prompts for a directory and a numbered stack in a terminal", async () => {
+  it("prompts for a directory, a numbered stack and kits in a terminal", async () => {
     const cwd = await scratch("interactive");
     const { value, out } = io({
       cwd,
       templateDir: await templates(),
       interactive: true,
-      answers: ["prompted", "2"],
+      answers: ["prompted", "2", ""],
     });
     assert.equal(await run([], value), 0);
-    assert.match(out.join("\n"), /Created a django project/);
-    assert.ok((await readdir(join(cwd, "prompted"))).includes("manage.py"));
+    assert.match(out.join("\n"), /Starter kits/);
+    assert.match(out.join("\n"), /Created a django app/);
+    const files = await readdir(join(cwd, "prompted"));
+    assert.ok(files.includes("manage.py"));
+    assert.ok(!files.includes("toolkit"));
   });
 
   it("runs as an executable entry point", () => {
@@ -99,7 +121,7 @@ describe("run", () => {
       execFileSync("node", [cli, "--version"]).toString().trim(),
       VERSION,
     );
-    const missing = spawnSync("node", [cli], { encoding: "utf8" });
+    const missing = spawnSync("node", [cli, "new"], { encoding: "utf8" });
     assert.equal(missing.status, 2);
     assert.match(
       missing.stderr,
@@ -108,57 +130,42 @@ describe("run", () => {
   });
 });
 
-describe("feature options", () => {
-  it("lists a stack's features", async () => {
+describe("kit options", () => {
+  it("lists a stack's kits without the base app", async () => {
     const { value, out } = io({ templateDir: await templates() });
-    assert.equal(await run(["--list-features", "-s", "django"], value), 0);
-    assert.match(
-      out.join("\n"),
-      /^ai-chat\toptional\t.*\(requires toolkit\)$/m,
-    );
-    assert.match(out.join("\n"), /^auth\tcore\t/m);
-    const missing = io();
-    assert.equal(await run(["--list-features"], missing.value), 2);
+    assert.equal(await run(["list", "--stack", "django"], value), 0);
+    const text = out.join("\n");
+    assert.match(text, /^ai-chat\t.*\(requires toolkit\)$/m);
+    assert.match(text, /^auth\tAuthentication and dashboards$/m);
+    assert.doesNotMatch(text, /^(core|ui|landing|health)\t/m);
   });
 
-  it("generates with --features and --without and rejects both together", async () => {
-    const cwd = await scratch("features");
+  it("installs kits and their requirements with --with", async () => {
+    const cwd = await scratch("with");
     const templateDir = await templates();
-    const only = io({ cwd, templateDir });
+    const chat = io({ cwd, templateDir });
     assert.equal(
-      await run(["chat-only", "-s", "php", "-f", "ai-chat"], only.value),
+      await run(
+        ["new", "chat-only", "-s", "php", "--with", "ai-chat"],
+        chat.value,
+      ),
       0,
     );
-    assert.match(
-      only.out.join("\n"),
-      /Added required features: workspace, toolkit/,
-    );
+    const text = chat.out.join("\n");
+    assert.match(text, /Installed kits: auth, workspace, toolkit, ai-chat/);
+    assert.match(text, /Required kits included: auth, workspace, toolkit/);
 
-    const none = io({ cwd, templateDir });
+    const unknown = io({ cwd, templateDir });
     assert.equal(
-      await run(["bare", "-s", "django", "--features", "none"], none.value),
-      0,
-    );
-    assert.match(none.out.join("\n"), /Left out: ai-chat, toolkit, workspace/);
-    assert.ok(!(await readdir(join(cwd, "bare"))).includes("toolkit"));
-
-    const blocked = io({ cwd, templateDir });
-    assert.equal(
-      await run(["x", "-s", "php", "--without", "workspace"], blocked.value),
+      await run(["new", "x", "-s", "php", "--with", "payments"], unknown.value),
       2,
     );
-    assert.match(blocked.err.join("\n"), /toolkit requires workspace/);
-    assert.deepEqual((await readdir(cwd)).sort(), ["bare", "chat-only"]);
-
-    const both = io({ cwd, templateDir });
-    assert.equal(
-      await run(["y", "-s", "php", "-f", "a", "-w", "b"], both.value),
-      2,
-    );
+    assert.match(unknown.err.join("\n"), /Unknown laravel kit "payments"/);
+    assert.deepEqual(await readdir(cwd), ["chat-only"]);
   });
 
-  it("prompts for features after a prompted stack", async () => {
-    const cwd = await scratch("prompt-features");
+  it("prompts for kits after a prompted stack", async () => {
+    const cwd = await scratch("prompt-kits");
     const { value, out } = io({
       cwd,
       templateDir: await templates(),
@@ -166,7 +173,6 @@ describe("feature options", () => {
       answers: ["picked", "laravel", "toolkit"],
     });
     assert.equal(await run([], value), 0);
-    assert.match(out.join("\n"), /Optional features:/);
-    assert.match(out.join("\n"), /Left out: ai-chat/);
+    assert.match(out.join("\n"), /Installed kits: auth, workspace, toolkit/);
   });
 });

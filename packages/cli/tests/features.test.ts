@@ -91,10 +91,15 @@ describe("feature catalog", () => {
 });
 
 describe("feature selection", () => {
-  it("adds requirements to an include list and keeps core features", async () => {
+  it("adds requirements to an include list and keeps the base app", async () => {
     const { catalog } = await project("typescript");
     const selection = selectFeatures(catalog, { include: ["analytics"] });
-    assert.deepEqual(selection.added.sort(), ["updates", "workspace"]);
+    assert.deepEqual(selection.added.sort(), [
+      "auth",
+      "database",
+      "updates",
+      "workspace",
+    ]);
     assert.ok(
       selection.kept.includes("auth") && selection.kept.includes("analytics"),
     );
@@ -110,18 +115,18 @@ describe("feature selection", () => {
   it("removes dependents before the features they require", async () => {
     const { catalog } = await project("django");
     const { removed } = selectFeatures(catalog, { include: [] });
-    assert.deepEqual(removed, ["ai-chat", "toolkit", "workspace"]);
+    assert.deepEqual(removed, ["ai-chat", "toolkit", "workspace", "auth"]);
   });
 
-  it("refuses unknown, core and still-needed features", async () => {
+  it("refuses unknown, base-app and still-needed kits", async () => {
     const { catalog } = await project("laravel");
     assert.throws(
       () => selectFeatures(catalog, { include: ["payments"] }),
-      /Unknown laravel feature "payments"/,
+      /Unknown laravel kit "payments"/,
     );
     assert.throws(
-      () => selectFeatures(catalog, { exclude: ["auth"] }),
-      /core laravel feature/,
+      () => selectFeatures(catalog, { exclude: ["ui"] }),
+      /part of the laravel base app/,
     );
     assert.throws(
       () => selectFeatures(catalog, { exclude: ["workspace"] }),

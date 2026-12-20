@@ -18,8 +18,8 @@ export default function Home() {
             Build your next hack with HackZero.
           </h1>
           <p className="max-w-md text-lg leading-relaxed text-slate-300">
-            Start with a Next.js workspace, a private demo, and a dashboard you
-            can extend.
+            Start from a clean Next.js app and install the starter kits you
+            need.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <ActionLink href="/sign-in">Try the demo</ActionLink>
@@ -30,7 +30,7 @@ export default function Home() {
         </div>
         <Panel title="Run locally">
           <pre className="overflow-auto whitespace-pre-wrap rounded-xl bg-slate-950 p-4 font-mono text-sm leading-7 text-emerald-200">
-            <code>{"cd stacks/typescript\nnpm ci\nnpm run dev"}</code>
+            <code>{"npm ci\nnpm run dev"}</code>
           </pre>
           <p className="text-sm text-slate-300">Node.js 24 or 26 with npm 11</p>
         </Panel>

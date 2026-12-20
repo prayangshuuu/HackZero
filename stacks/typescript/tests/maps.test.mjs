@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attachTestServer, baseUrl, demoCookie } from "./server.mjs";
+import { attachTestServer, baseUrl } from "./server.mjs";
+import { authEnvironment, demoCookie } from "./auth-support.mjs";
 
-attachTestServer();
+attachTestServer(authEnvironment);
 
 test("maps require valid and explicit coordinates before loading an external frame", async () => {
   const cookie = await demoCookie();

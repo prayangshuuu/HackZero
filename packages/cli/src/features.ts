@@ -129,7 +129,7 @@ function lookup(catalog: Catalog, name: string): Feature {
       .filter((item) => item.removable)
       .map((item) => item.id);
     throw new UsageError(
-      `Unknown ${catalog.stack} feature "${name}". Optional features: ${optional.join(", ")}.`,
+      `Unknown ${catalog.stack} kit "${name}". Starter kits: ${optional.join(", ")}.`,
     );
   }
   return feature;
@@ -177,7 +177,7 @@ export function selectFeatures(
 
   if (request.include !== undefined && request.exclude !== undefined) {
     throw new UsageError(
-      "Use either a feature list or an exclusion list, not both.",
+      "Use either a kit list or an exclusion list, not both.",
     );
   }
   if (request.include !== undefined) {
@@ -202,7 +202,7 @@ export function selectFeatures(
       const feature = lookup(catalog, name);
       if (!feature.removable) {
         throw new UsageError(
-          `${feature.id} is a core ${catalog.stack} feature and cannot be left out.`,
+          `${feature.id} is part of the ${catalog.stack} base app and cannot be left out.`,
         );
       }
       excluded.add(feature.id);
@@ -216,7 +216,7 @@ export function selectFeatures(
     );
     if (blocked.length > 0) {
       throw new UsageError(
-        `Cannot leave out a feature that another kept feature needs: ${blocked.join("; ")}. Leave out the dependent features too.`,
+        `Cannot leave out a kit that another kept kit needs: ${blocked.join("; ")}. Leave out the dependent kits too.`,
       );
     }
     kept = new Set([...all].filter((id) => !excluded.has(id)));
@@ -279,6 +279,8 @@ export function removeFeatures(
     catalog.features.map((feature) => [feature.id, feature]),
   );
   const packages: string[] = [];
+  // Retained paths are deliberate history, such as applied migrations.
+  const retained = new Set<string>();
   for (const id of selection.removed) {
     const feature = byId.get(id);
     const recipe = RECIPES[catalog.stack][id];
@@ -297,7 +299,8 @@ export function removeFeatures(
         );
       }
       for (const path of matches) {
-        if (!options.retain?.(path)) files.delete(path);
+        if (options.retain?.(path)) retained.add(path);
+        else files.delete(path);
       }
     }
     for (const edit of recipe) {
@@ -340,7 +343,8 @@ export function removeFeatures(
       ...(feature?.environmentNames ?? []),
     ].filter((needle) => needle.length > 0);
     for (const [path, file] of files) {
-      if (SCAN_EXEMPT.test(path) || file.data.includes(0)) continue;
+      if (SCAN_EXEMPT.test(path) || retained.has(path) || file.data.includes(0))
+        continue;
       const text = file.data.toString("utf8");
       for (const needle of needles) {
         if (text.includes(needle))

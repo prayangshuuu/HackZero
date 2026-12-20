@@ -1,11 +1,11 @@
 {
-  "name": "create-hackzero",
+  "name": "hackzero",
   "version": "0.1.0",
   "private": true,
-  "description": "Generate a standalone HackZero hackathon starter",
+  "description": "Create blank HackZero apps and install starter kits into them",
   "type": "module",
   "bin": {
-    "create-hackzero": "dist/cli.js"
+    "hackzero": "dist/cli.js"
   },
   "files": [
     "dist",

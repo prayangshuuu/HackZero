@@ -1,6 +1,6 @@
 # HackZero: Next.js and TypeScript
 
-A standalone Next.js 16 starter with sign-in, member and operator dashboards and the optional features listed in `features.json`. It runs locally without provider credentials.
+A standalone Next.js 16 starter that you extend with HackZero starter kits. It runs locally without provider credentials.
 
 ## Requirements
 
@@ -13,7 +13,19 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000` and use `/sign-in` for an isolated member demo. Copy `.env.example` to `.env.local` only to configure optional settings. Without a session key, a single local server generates an ephemeral signing key. The local database defaults to the ignored `.hackzero.db` file.
+Open `http://localhost:3000`. Copy `.env.example` to `.env.local` only to configure installed kits.
+
+## Starter kits
+
+The app starts blank: a styled layout, a landing page and `/health`. Add what you need from inside the project:
+
+```sh
+npx hackzero list                # installed and available kits
+npx hackzero install auth        # accounts and the signed-in area
+npx hackzero uninstall <kit>     # remove a kit again
+```
+
+Kits come from the CLI version that created the project, so use the same version to install or uninstall. Installing a kit also installs the kits it needs, and the CLI refuses to overwrite files you have changed. `features.json` lists the installed kits with their routes, environment variable names and requirements, and `.env.example` gains their settings. The bundled Supertrack skill (`/supertrack` in Claude Code or `$supertrack` in Codex) can audit the installed kits.
 
 ## Checks
 
@@ -30,8 +42,4 @@ npm audit
 
 ## Deploy
 
-On Vercel, use the Next.js preset. `vercel.json` runs `npm ci` and `npm run build`. Set a generated `HACKZERO_SESSION_KEY` of at least 32 bytes. Configure `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for shared libSQL storage. Without them, hosted demos use instance-local scratch storage that may disappear. Keep `HACKZERO_OPERATOR_TOKEN` unset on public demos. Other settings in `.env.example` are optional. Provider free tiers and limits change, so check them before relying on one.
-
-## Features
-
-`features.json` lists the installed features, their routes, environment variable names and dependencies. Use the bundled Supertrack skill (`/supertrack` in Claude Code or `$supertrack` in Codex) to audit, remove or restore features.
+On Vercel, use the Next.js preset. `vercel.json` runs `npm ci` and `npm run build`. Set the settings of your installed kits from `.env.example` as Vercel environment variables, generating fresh values for keys and tokens. Provider free tiers and limits change, so check them before relying on one.

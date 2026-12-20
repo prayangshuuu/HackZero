@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attachTestServer, baseUrl, demoCookie, postForm } from "./server.mjs";
+import { attachTestServer, baseUrl } from "./server.mjs";
+import { authEnvironment, demoCookie, postForm } from "./auth-support.mjs";
+import { databaseEnvironment } from "./database-support.mjs";
 
-attachTestServer();
+attachTestServer(authEnvironment, databaseEnvironment);
 
 test("files remain private and previews appear in the notification inbox", async () => {
   const owner = await demoCookie();

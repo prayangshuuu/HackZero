@@ -15,7 +15,8 @@
         "artisan",
         "bootstrap/app.php",
         "config",
-        "public/index.php"
+        "public/index.php",
+        "database/migrations/2025_12_31_000000_create_sessions_table.php"
       ],
       "sharedHooks": [],
       "routes": [],
@@ -117,27 +118,36 @@
     },
     {
       "id": "auth",
-      "name": "Laravel account and demo sessions",
+      "name": "Authentication and dashboards",
       "status": "installed",
-      "aliases": [],
-      "removable": false,
+      "aliases": [
+        "dashboard"
+      ],
+      "removable": true,
       "ownedPaths": [
         "app/Models/User.php",
         "app/Http/Controllers/SessionController.php",
         "resources/views/auth",
         "routes/console.php",
         "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php",
-        "tests/AccountTest.php"
+        "tests/AccountTest.php",
+        "app/Http/Controllers/DashboardController.php",
+        "resources/views/dashboard"
       ],
       "sharedHooks": [
         "web-routes",
         "layout-navigation",
-        "configuration"
+        "landing-navigation",
+        "configuration",
+        "console-routes",
+        "environment-example"
       ],
       "routes": [
         "/sign-in",
         "/sign-out",
-        "/demo"
+        "/demo",
+        "/dashboard",
+        "/dashboard/operator"
       ],
       "packages": [],
       "environmentNames": [
@@ -147,35 +157,7 @@
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Migrate the users and sessions tables. Demo accounts have no usable password.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "dashboard",
-      "name": "Member and operator dashboards",
-      "status": "installed",
-      "aliases": [],
-      "removable": false,
-      "ownedPaths": [
-        "app/Http/Controllers/DashboardController.php",
-        "resources/views/dashboard"
-      ],
-      "sharedHooks": [
-        "web-routes"
-      ],
-      "routes": [
-        "/dashboard",
-        "/dashboard/operator"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Staff authorization is checked server-side.",
+      "dataNotes": "Adds the users table. The sessions table belongs to the base app.",
       "verification": [
         "stack-smoke"
       ]
@@ -225,7 +207,7 @@
         "HACKZERO_SMTP_TO"
       ],
       "requires": [
-        "dashboard"
+        "auth"
       ],
       "conflicts": [],
       "dataNotes": "Owner-scoped project, file and notification tables. Preserve previously applied migrations and data when removing the feature.",

@@ -121,24 +121,31 @@
     },
     {
       "id": "auth",
-      "name": "Django account and demo sessions",
+      "name": "Authentication and dashboards",
       "status": "installed",
-      "aliases": [],
-      "removable": false,
+      "aliases": [
+        "dashboard"
+      ],
+      "removable": true,
       "ownedPaths": [
         "hackzero/accounts.py",
         "templates/registration/login.html",
-        "hackzero/test_accounts.py"
+        "hackzero/test_accounts.py",
+        "templates/dashboard.html",
+        "templates/operator.html"
       ],
       "sharedHooks": [
         "settings",
         "urlconf",
-        "layout-navigation"
+        "layout-navigation",
+        "landing-navigation"
       ],
       "routes": [
         "/sign-in/",
         "/sign-out/",
-        "/demo/"
+        "/demo/",
+        "/dashboard/",
+        "/dashboard/operator/"
       ],
       "packages": [],
       "environmentNames": [
@@ -148,36 +155,7 @@
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Run the Django authentication, content types, and sessions migrations.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "dashboard",
-      "name": "Member and operator dashboards",
-      "status": "installed",
-      "aliases": [],
-      "removable": false,
-      "ownedPaths": [
-        "templates/dashboard.html",
-        "templates/operator.html"
-      ],
-      "sharedHooks": [
-        "urlconf",
-        "account-views"
-      ],
-      "routes": [
-        "/dashboard/",
-        "/dashboard/operator/"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Operator access uses the Django staff flag.",
+      "dataNotes": "Uses Django's built-in user and session tables, which stay in the base app.",
       "verification": [
         "stack-smoke"
       ]
@@ -222,7 +200,6 @@
         "DJANGO_SMTP_TO"
       ],
       "requires": [
-        "dashboard",
         "auth"
       ],
       "conflicts": [],

@@ -155,7 +155,7 @@ jobs:
           tools: composer:2.11.4
           coverage: none
       - run: uv sync --locked --project tests
-      - name: Generate, remove and restore features in a standalone project
+      - name: Create a blank app, then install, uninstall and reinstall every kit
         run: uv run --locked --project tests python tests/verify_cli_e2e.py ${{ matrix.stack }}
 
   shared:

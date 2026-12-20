@@ -71,6 +71,6 @@ The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on
 
 Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.
 
-Generate a standalone copy of one stack with the local CLI: `cd packages/cli && npm ci && npm run bundle && npm run build && node dist/cli.js my-app --stack laravel`. The CLI is not published to npm. See the [CLI guide](packages/cli/README.md). `tests/verify_cli_e2e.py` generates each stack, removes and restores every optional feature, and runs the stack's gates at each step.
+HackZero hands out blank apps and installable starter kits. The local CLI creates a blank app for one stack, then installs kits such as `auth` into it: `cd packages/cli && npm ci && npm run bundle && npm run build && node dist/cli.js new my-app --stack laravel`, then `node ../dist/cli.js install auth` inside `my-app`. The stacks in this repository are the full reference apps that every kit comes from. The CLI is not published to npm. See the [CLI guide](packages/cli/README.md). `tests/verify_cli_e2e.py` creates a blank app for each stack, installs, uninstalls and reinstalls every kit, and runs the stack's gates at each step.
 
 See [architecture](docs/architecture.md), [quality gates](docs/quality-gates.md) and [contributing](CONTRIBUTING.md). The license remains a release decision for the owner.

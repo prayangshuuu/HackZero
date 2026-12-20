@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseUrl, demoCookie, attachTestServer } from "./server.mjs";
+import { attachTestServer, baseUrl } from "./server.mjs";
+import { authEnvironment, demoCookie } from "./auth-support.mjs";
+import { databaseEnvironment } from "./database-support.mjs";
 
-attachTestServer();
+attachTestServer(authEnvironment, databaseEnvironment);
 
 test("removed chat routes and navigation are absent for an authenticated member", async () => {
   const headers = { Cookie: await demoCookie() };

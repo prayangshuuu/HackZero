@@ -198,13 +198,14 @@
         "resources/views/workspace",
         "resources/views/mail/workspace-test.blade.php",
         "database/migrations/2026_01_01_000001_create_workspace_tables.php",
-        "tests/WorkspaceTest.php"
+        "tests/WorkspaceTest.php",
+        "config/mail.php"
       ],
       "sharedHooks": [
         "web-routes",
         "dashboard-navigation",
         "css",
-        "configuration"
+        "environment-example"
       ],
       "routes": [
         "/dashboard/workspace",
@@ -284,7 +285,8 @@
       "sharedHooks": [
         "web-routes",
         "toolkit-navigation",
-        "configuration"
+        "configuration",
+        "environment-example"
       ],
       "routes": [
         "/dashboard/tools/chat"

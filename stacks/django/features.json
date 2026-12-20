@@ -267,37 +267,41 @@
       ]
     },
     {
-      "id": "ai-chat",
-      "name": "Local and optional provider chat",
+      "id": "ai",
+      "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "rag",
+        "ai-rag"
+      ],
       "removable": true,
       "ownedPaths": [
-        "toolkit/chat.py",
-        "toolkit/chat_api.py",
-        "toolkit/chat_api_urls.py",
-        "toolkit/test_chat.py",
-        "templates/toolkit/chat.html"
+        "ai",
+        "templates/ai"
       ],
       "sharedHooks": [
-        "toolkit-navigation",
-        "toolkit-urlconf",
-        "api-urlconf"
+        "installed-apps",
+        "urlconf",
+        "api-urlconf",
+        "dashboard-navigation"
       ],
       "routes": [
-        "/dashboard/tools/chat/",
-        "/api/v1/chat/messages"
+        "/dashboard/ai/",
+        "/api/v1/ai/config",
+        "/api/v1/ai/documents",
+        "/api/v1/ai/query"
       ],
       "packages": [],
       "environmentNames": [
-        "OPENAI_API_KEY",
-        "DJANGO_OPENAI_MODEL"
+        "AI_API_URL",
+        "AI_API_KEY",
+        "AI_MODEL"
       ],
       "requires": [
-        "toolkit"
+        "auth"
       ],
       "conflicts": [],
-      "dataNotes": "No conversation or prompts are stored by the app.",
+      "dataNotes": "Stores per-owner AI provider config and indexed RAG documents in ai_aiconfig and ai_aidocument.",
       "verification": [
         "stack-smoke"
       ]

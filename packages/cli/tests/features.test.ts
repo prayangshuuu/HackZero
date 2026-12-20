@@ -120,7 +120,7 @@ describe("feature selection", () => {
       "audit-logs",
       "system-settings",
       "dashboards",
-      "ai-chat",
+      "ai",
       "toolkit",
       "workspace",
       "auth",
@@ -158,7 +158,7 @@ describe("feature selection", () => {
         removeFeatures(
           map,
           catalog,
-          selectFeatures(catalog, { exclude: ["ai-chat"] }),
+          selectFeatures(catalog, { exclude: ["ai"] }),
         ),
       /integration point in routes\/web.php/,
     );
@@ -170,14 +170,14 @@ describe("feature selection", () => {
     map.set("docs/notes.md", {
       path: "docs/notes.md",
       mode: 0o644,
-      data: Buffer.from("Set OPENAI_API_KEY for chat."),
+      data: Buffer.from("Set AI_API_KEY for RAG."),
     });
     assert.throws(
       () =>
         removeFeatures(
           map,
           catalog,
-          selectFeatures(catalog, { exclude: ["ai-chat"] }),
+          selectFeatures(catalog, { exclude: ["ai"] }),
         ),
       GenerationError,
     );
@@ -192,10 +192,10 @@ describe("selective generation", () => {
       target: "lean",
       cwd: parent,
       templateDir: await templates(),
-      features: { exclude: ["analytics", "updates", "ai-chat"] },
+      features: { exclude: ["analytics", "updates", "ai"] },
     });
     assert.deepEqual([...result.removed].sort(), [
-      "ai-chat",
+      "ai",
       "analytics",
       "updates",
     ]);
@@ -217,10 +217,10 @@ describe("selective generation", () => {
     for (const name of ["openai", "nodemailer", "@types/nodemailer"]) {
       assert.equal(lock.packages[`node_modules/${name}`], undefined, name);
     }
-    assert.doesNotMatch(await read(".env.example"), /OPENAI|SMTP/);
+    assert.doesNotMatch(await read(".env.example"), /AI_API_|SMTP/);
     assert.match(await read(".env.example"), /HACKZERO_SESSION_KEY=/);
     const nav = await read("app/dashboard/page.tsx");
-    assert.doesNotMatch(nav, /chat|analytics|updates/);
+    assert.doesNotMatch(nav, /\/dashboard\/ai|analytics|updates/);
     assert.match(nav, /\/dashboard\/workspace/);
   });
 });

@@ -11,7 +11,7 @@ final class ChatAbsentTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_removed_chat_has_no_route_navigation_or_configuration(): void
+    public function test_removed_ai_has_no_route_navigation_or_configuration(): void
     {
         config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         $user = new User;
@@ -20,10 +20,10 @@ final class ChatAbsentTest extends TestCase
         $user->is_staff = true;
         $user->save();
 
-        $this->actingAs($user)->get('/dashboard/tools')->assertOk()->assertDontSee('Workspace chat');
-        $this->get('/dashboard/tools/chat')->assertNotFound();
-        $this->post('/dashboard/tools/chat', ['mode' => 'local', 'message' => 'x'])->assertNotFound();
-        $this->assertFalse(Route::has('toolkit.chat'));
-        $this->assertNull(config('hackzero.openai'));
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertDontSee('AI RAG');
+        $this->get('/dashboard/ai')->assertNotFound();
+        $this->post('/dashboard/ai', ['action' => 'query', 'query' => 'x'])->assertNotFound();
+        $this->assertFalse(Route::has('ai.index'));
+        $this->assertNull(config('hackzero.ai'));
     }
 }

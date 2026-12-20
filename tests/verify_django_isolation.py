@@ -12,16 +12,14 @@ from feature_registry import ROOT, validate
 
 STACK = "stacks/django/"
 CHAT = (
-    "toolkit/chat.py",
-    "toolkit/chat_api.py",
-    "toolkit/chat_api_urls.py",
-    "toolkit/test_chat.py",
-    "templates/toolkit/chat.html",
+    "ai",
+    "templates/ai",
 )
 HOOKS = (
-    "toolkit/urls.py",
+    "hackzero/settings/base.py",
+    "hackzero/urls.py",
     "hackzero/api_urls.py",
-    "templates/toolkit/index.html",
+    "templates/dashboard.html",
     "features.json",
 )
 ABSENCE_TEST = "toolkit/test_chat_absent.py"
@@ -53,30 +51,33 @@ def remove_chat(app):
     path = app / "features.json"
     manifest = json.loads(path.read_text())
     chat = next(
-        feature for feature in manifest["features"] if feature["id"] == "ai-chat"
+        feature for feature in manifest["features"] if feature["id"] == "ai"
     )
     assert chat["removable"] and tuple(chat["ownedPaths"]) == CHAT
     assert not chat["packages"]
     manifest["features"].remove(chat)
     for owned in CHAT:
-        (app / owned).unlink()
-    urlconf = app / HOOKS[0]
+        target = app / owned
+        if target.is_dir():
+            shutil.rmtree(target)
+        else:
+            target.unlink()
+    settings_path = app / HOOKS[0]
+    settings_text = settings_path.read_text()
+    assert '    "ai",\n' in settings_text
+    settings_path.write_text(settings_text.replace('    "ai",\n', ""))
+    urlconf = app / HOOKS[1]
     urlconf_text = urlconf.read_text()
-    for line in [
-        "from . import chat, views",
-        '    path("chat/", chat.chat, name="chat"),\n',
-    ]:
-        assert line in urlconf_text
-        urlconf_text = urlconf_text.replace(
-            line, "from . import views" if line.startswith("from ") else ""
-        )
-    urlconf.write_text(urlconf_text)
-    api_urls = app / HOOKS[1]
-    api_urls.write_text(
-        api_urls.read_text().replace('    "toolkit.chat_api_urls",\n', "")
+    assert '    path("dashboard/ai/", include("ai.urls")),\n' in urlconf_text
+    urlconf.write_text(
+        urlconf_text.replace('    path("dashboard/ai/", include("ai.urls")),\n', "")
     )
-    navigation = app / HOOKS[2]
-    link = '  <a class="button outline" href="{% url \'toolkit:chat\' %}">Workspace chat</a>\n'
+    api_urls = app / HOOKS[2]
+    api_urls.write_text(
+        api_urls.read_text().replace('    "ai.api_urls",\n', "")
+    )
+    navigation = app / HOOKS[3]
+    link = '  <a class="button outline" href="{% url \'ai:index\' %}">AI RAG &amp; provider</a>\n'
     html = navigation.read_text()
     assert link in html
     navigation.write_text(html.replace(link, ""))
@@ -160,7 +161,13 @@ def main():
         print("Verifying restored chat and retained Django project data", flush=True)
         (app / ABSENCE_TEST).unlink()
         for path in (*CHAT, *HOOKS):
-            shutil.copyfile(source / path, app / path)
+            src = source / path
+            dst = app / path
+            if src.is_dir():
+                shutil.copytree(src, dst, dirs_exist_ok=True)
+            else:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
         validate(json.loads((app / "features.json").read_text()), app, "django")
         verify(app, first=False)
 

@@ -49,8 +49,8 @@ Run these inside a generated project, or pass `--dir <project>`:
 ```sh
 node dist/cli.js list
 node dist/cli.js install auth --dry-run
-node dist/cli.js install ai-chat
-node dist/cli.js uninstall ai-chat
+node dist/cli.js install ai
+node dist/cli.js uninstall ai
 node dist/cli.js list --stack django   # kits of a stack, outside a project
 ```
 
@@ -58,8 +58,8 @@ node dist/cli.js list --stack django   # kits of a stack, outside a project
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- | -------- |
 | `auth` (sign-in, demo sessions, operator role, member and operator dashboards, plus `/api/v1/auth/token` and `/api/v1/me` in Django and Laravel; alias `dashboard`) | yes        | yes      | yes      |
 | `database` (libSQL storage used by the data kits)                                                                                                                   | yes        | built in | built in |
-| `workspace`, `updates`, `tasks`, `analytics`, `maps`, `file-tools`, `ai-chat`                                                                                       | yes        |          |          |
-| `workspace`, `toolkit`, `ai-chat`                                                                                                                                   |            | yes      | yes      |
+| `workspace`, `updates`, `tasks`, `analytics`, `maps`, `file-tools`, `ai`                                                                                            | yes        |          |          |
+| `workspace`, `toolkit`, `ai`                                                                                                                                        |            | yes      | yes      |
 
 `list` shows the base app, each kit as installed or available, what it requires and what needs it.
 

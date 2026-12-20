@@ -6,7 +6,6 @@
 <div class="actions">
     <a class="button" href="{{ route('toolkit.tasks') }}">Tasks</a>
     <a class="button outline" href="{{ route('toolkit.text') }}">Text and JSON</a>
-    <a class="button outline" href="{{ route('toolkit.chat') }}">Workspace chat</a>
 </div>
 <h2>Workspace activity</h2>
 <div class="columns">

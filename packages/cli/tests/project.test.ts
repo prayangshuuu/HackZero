@@ -4,7 +4,6 @@ import {
   mkdir,
   readdir,
   readFile,
-  rename,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -60,30 +59,35 @@ async function add(root: string, names: string[]) {
 }
 
 describe("remove and restore", () => {
-  it("round-trips Laravel chat back to the generated files", async () => {
+  it("round-trips Laravel ai back to the generated files", async () => {
     const root = await create("laravel", "round-trip");
     const original = await snapshot(root);
-    const plan = await remove(root, ["ai-chat"]);
-    assert.deepEqual(plan.features, ["ai-chat"]);
-    assert.ok(plan.deletes.includes("app/Http/Controllers/ChatController.php"));
+    const plan = await remove(root, ["ai"]);
+    assert.deepEqual(plan.features, ["ai"]);
+    assert.ok(plan.deletes.includes("app/Http/Controllers/AiController.php"));
     const removed = await snapshot(root);
-    assert.doesNotMatch(removed.get("routes/web.php") ?? "", /ChatController/);
-    assert.doesNotMatch(removed.get(".env.example") ?? "", /OPENAI/);
-    assert.equal(removed.has("tests/ChatTest.php"), false);
+    assert.doesNotMatch(removed.get("routes/web.php") ?? "", /AiController/);
+    assert.doesNotMatch(removed.get(".env.example") ?? "", /AI_API_/);
+    assert.equal(removed.has("tests/AiRagTest.php"), false);
 
-    const restored = await add(root, ["ai-chat"]);
-    assert.deepEqual(restored.features, ["ai-chat"]);
+    const restored = await add(root, ["ai"]);
+    assert.deepEqual(restored.features, ["ai"]);
     assert.deepEqual(await snapshot(root), original);
   });
 
   it("keeps Django migration history and restores to the matching generated project", async () => {
     const root = await create("django", "history");
-    await assert.rejects(remove(root, ["toolkit"]), /ai-chat requires toolkit/);
-    const plan = await remove(root, ["toolkit", "ai-chat"]);
-    assert.deepEqual(plan.features, ["ai-chat", "toolkit"]);
+    await assert.rejects(
+      remove(root, ["workspace"]),
+      /toolkit requires workspace/,
+    );
+    const plan = await remove(root, ["workspace", "toolkit"]);
+    assert.deepEqual(plan.features, ["toolkit", "workspace"]);
     assert.deepEqual(plan.retained.sort(), [
       "toolkit/migrations/0001_initial.py",
       "toolkit/migrations/__init__.py",
+      "workspace/migrations/0001_initial.py",
+      "workspace/migrations/__init__.py",
     ]);
     const files = await snapshot(root);
     assert.ok(files.has("toolkit/migrations/0001_initial.py"));
@@ -94,8 +98,8 @@ describe("remove and restore", () => {
     );
 
     const restored = await add(root, ["toolkit"]);
-    assert.deepEqual(restored.features, ["toolkit"]);
-    const expected = await create("django", "expected", ["ai-chat"]);
+    assert.deepEqual(restored.features, ["workspace", "toolkit"]);
+    const expected = await create("django", "expected");
     assert.deepEqual(await snapshot(root), await snapshot(expected));
   });
 
@@ -134,12 +138,12 @@ describe("remove and restore", () => {
 
   it("adds requirements when restoring a dependent feature", async () => {
     const root = await create("laravel", "requirements", [
-      "ai-chat",
       "toolkit",
+      "workspace",
     ]);
-    const plan = await add(root, ["ai-chat"]);
-    assert.deepEqual(plan.features, ["toolkit", "ai-chat"]);
-    assert.deepEqual(plan.added, ["toolkit"]);
+    const plan = await add(root, ["toolkit"]);
+    assert.deepEqual(plan.features, ["workspace", "toolkit"]);
+    assert.deepEqual(plan.added, ["workspace"]);
     const expected = await create("laravel", "full");
     assert.deepEqual(await snapshot(root), await snapshot(expected));
   });
@@ -148,7 +152,7 @@ describe("remove and restore", () => {
     const root = await create("laravel", "local-edit");
     await appendFile(join(root, "routes/web.php"), "// local note\n");
     await writeFile(join(root, "NOTES.md"), "Our hackathon plan.\n");
-    await remove(root, ["ai-chat"]);
+    await remove(root, ["ai"]);
     assert.match(
       await readFile(join(root, "routes/web.php"), "utf8"),
       /\/\/ local note\n$/,
@@ -162,44 +166,36 @@ describe("remove and restore", () => {
 
 describe("refusals", () => {
   it("refuses to restore over local changes or different files, changing nothing", async () => {
-    const root = await create("laravel", "conflict", ["ai-chat"]);
+    const root = await create("laravel", "conflict", ["ai"]);
     await appendFile(join(root, "routes/web.php"), "// local route\n");
     const edited = await snapshot(root);
     await assert.rejects(
-      add(root, ["ai-chat"]),
+      add(root, ["ai"]),
       /routes\/web.php has local changes/,
     );
     assert.deepEqual(await snapshot(root), edited);
 
-    const other = await create("laravel", "existing", ["ai-chat"]);
+    const other = await create("laravel", "existing", ["ai"]);
+    await mkdir(join(other, "app/Services"), { recursive: true });
     await writeFile(
-      join(other, "app/Toolkit/OpenAiReplies.php"),
+      join(other, "app/Services/AiRagService.php"),
       "<?php // mine\n",
     );
-    await assert.rejects(
-      add(other, ["ai-chat"]),
-      /OpenAiReplies.php already exists/,
-    );
+    await assert.rejects(add(other, ["ai"]), /AiRagService.php already exists/);
     assert.equal(
-      await readFile(join(other, "app/Toolkit/OpenAiReplies.php"), "utf8"),
+      await readFile(join(other, "app/Services/AiRagService.php"), "utf8"),
       "<?php // mine\n",
     );
   });
 
   it("refuses to write through a symbolic link", async () => {
-    const root = await create("laravel", "link", ["ai-chat"]);
+    const root = await create("laravel", "link", ["ai"]);
     const outside = await scratch("outside");
-    await rename(
-      join(root, "resources/views/toolkit"),
-      join(outside, "toolkit"),
-    );
-    await symlink(
-      join(outside, "toolkit"),
-      join(root, "resources/views/toolkit"),
-    );
-    await assert.rejects(add(root, ["ai-chat"]), /symbolic link/);
+    await mkdir(join(outside, "ai"), { recursive: true });
+    await symlink(join(outside, "ai"), join(root, "resources/views/ai"));
+    await assert.rejects(add(root, ["ai"]), /symbolic link/);
     assert.ok(
-      !(await readdir(join(outside, "toolkit"))).includes("chat.blade.php"),
+      !(await readdir(join(outside, "ai"))).includes("index.blade.php"),
     );
   });
 
@@ -207,13 +203,10 @@ describe("refusals", () => {
     const root = await create("django", "residual");
     await writeFile(
       join(root, "NOTES.md"),
-      "Set OPENAI_API_KEY before the demo.\n",
+      "Set AI_API_KEY before the demo.\n",
     );
     const before = await snapshot(root);
-    await assert.rejects(
-      remove(root, ["ai-chat"]),
-      /OPENAI_API_KEY" in NOTES.md/,
-    );
+    await assert.rejects(remove(root, ["ai"]), /AI_API_KEY" in NOTES.md/);
     assert.deepEqual(await snapshot(root), before);
   });
 
@@ -222,7 +215,7 @@ describe("refusals", () => {
     await assert.rejects(remove(root, ["ui"]), /part of the django base app/);
     await assert.rejects(remove(root, ["auth"]), /workspace requires auth/);
     await assert.rejects(remove(root, ["payments"]), /Unknown django kit/);
-    await assert.rejects(add(root, ["ai-chat"]), /Already installed/);
+    await assert.rejects(add(root, ["ai"]), /Already installed/);
     await assert.rejects(
       openProject(join(root, "toolkit")),
       /not a HackZero project/,
@@ -234,7 +227,7 @@ describe("transactions and private files", () => {
   it("rolls back every change when applying fails", async () => {
     const root = await create("laravel", "rollback");
     const before = await snapshot(root);
-    const plan = await planRemove(await openProject(root), ["ai-chat"]);
+    const plan = await planRemove(await openProject(root), ["ai"]);
     let writes = 0;
     await assert.rejects(
       applyPlan(plan, {
@@ -250,17 +243,17 @@ describe("transactions and private files", () => {
 
   it("never reads environment files or runtime storage", async () => {
     const root = await create("laravel", "private");
-    await writeFile(join(root, ".env"), "OPENAI_API_KEY=fictional-value\n");
+    await writeFile(join(root, ".env"), "AI_API_KEY=fictional-value\n");
     await mkdir(join(root, "storage/framework/sessions"), { recursive: true });
     await writeFile(
       join(root, "storage/framework/sessions/abc"),
-      "dashboard/tools/chat",
+      "dashboard/ai",
     );
     await writeFile(
       join(root, ".phpunit.result.cache"),
-      '{"ChatTest":"dashboard/tools/chat"}',
+      '{"AiRagTest":"dashboard/ai"}',
     );
-    const plan = await remove(root, ["ai-chat"]);
+    const plan = await remove(root, ["ai"]);
     assert.ok(
       ![...plan.writes.keys(), ...plan.deletes].some(
         (path) => path.startsWith(".env") && path !== ".env.example",
@@ -268,7 +261,7 @@ describe("transactions and private files", () => {
     );
     assert.equal(
       await readFile(join(root, ".env"), "utf8"),
-      "OPENAI_API_KEY=fictional-value\n",
+      "AI_API_KEY=fictional-value\n",
     );
   });
 });
@@ -292,7 +285,7 @@ describe("TypeScript packages", () => {
     ) as {
       dependencies: Record<string, string>;
     };
-    const removed = await remove(root, ["ai-chat"]);
+    const removed = await remove(root, ["ai"]);
     assert.deepEqual(removed.removePackages, ["openai"]);
     const lean = JSON.parse(
       await readFile(join(root, "package.json"), "utf8"),
@@ -301,7 +294,7 @@ describe("TypeScript packages", () => {
     };
     assert.equal(lean.dependencies.openai, undefined);
 
-    const added = await add(root, ["ai-chat"]);
+    const added = await add(root, ["ai"]);
     assert.deepEqual(added.addPackages, [
       { name: "openai", spec: before.dependencies.openai, dev: false },
     ]);
@@ -336,39 +329,36 @@ describe("project commands", () => {
   }
 
   it("lists, previews and applies changes", async () => {
-    const root = await create("django", "commands", ["ai-chat"]);
+    const root = await create("django", "commands", ["ai"]);
     const templateDir = await templates();
     const listing = io();
     listing.value.templateDir = templateDir;
     assert.equal(await run(["list", "--dir", root], listing.value), 0);
     const text = listing.out.join("\n");
     assert.match(text, /^Base app: core, landing, health, ui$/m);
-    assert.match(text, /^ai-chat\tavailable\t/m);
+    assert.match(text, /^ai\tavailable\t/m);
     assert.match(text, /^workspace\tinstalled\t.*needed by toolkit/m);
 
     const before = await snapshot(root);
     const preview = io(root);
     preview.value.templateDir = templateDir;
-    assert.equal(
-      await run(["install", "ai-chat", "--dry-run"], preview.value),
-      0,
-    );
-    assert.match(preview.out.join("\n"), /Would install: ai-chat/);
-    assert.match(preview.out.join("\n"), /write {3}toolkit\/chat.py/);
+    assert.equal(await run(["install", "ai", "--dry-run"], preview.value), 0);
+    assert.match(preview.out.join("\n"), /Would install: ai/);
+    assert.match(preview.out.join("\n"), /write {3}ai\/rag\.py/);
     assert.deepEqual(await snapshot(root), before);
 
     const apply = io(root);
     apply.value.templateDir = templateDir;
-    assert.equal(await run(["install", "ai-chat"], apply.value), 0);
-    assert.match(apply.out.join("\n"), /^Installed: ai-chat$/m);
-    assert.ok((await snapshot(root)).has("toolkit/chat.py"));
+    assert.equal(await run(["install", "ai"], apply.value), 0);
+    assert.match(apply.out.join("\n"), /^Installed: ai$/m);
+    assert.ok((await snapshot(root)).has("ai/rag.py"));
   });
 
   it("rejects mixed options and non-projects", async () => {
     const parent = await scratch("not-project");
     for (const args of [
-      ["install", "ai-chat", "--stack", "php"],
-      ["uninstall", "ai-chat", "--with", "x"],
+      ["install", "ai", "--stack", "php"],
+      ["uninstall", "ai", "--with", "x"],
       ["list", "x"],
       ["list", "--dry-run"],
       ["list", "--dir", parent],

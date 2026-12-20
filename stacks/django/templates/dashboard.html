@@ -10,6 +10,7 @@
   <a class="button outline" href="{% url 'support_tickets:index' %}">Support tickets</a>
   <a class="button" href="{% url 'workspace:index' %}">Projects, files and notifications</a>
   <a class="button outline" href="{% url 'toolkit:index' %}">Workspace tools</a>
+  <a class="button outline" href="{% url 'ai:index' %}">AI RAG &amp; provider</a>
   {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Operator dashboard</a>{% endif %}
 </section>
 {% endblock %}

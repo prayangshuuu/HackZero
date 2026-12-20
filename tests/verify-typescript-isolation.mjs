@@ -25,8 +25,8 @@ const write = (path, text) => writeFileSync(join(app, path), text);
 const json = (path) => JSON.parse(read(path));
 const fixture = "tests/chat-absent.test.mjs";
 const owned = [
-  "app/dashboard/chat",
-  "app/api/v1/chat",
+  "app/dashboard/ai",
+  "app/api/v1/ai",
   "lib/ai",
   "tests/ai-provider.test.mjs",
 ];
@@ -77,7 +77,7 @@ try {
   assert.ok(!existsSync(join(app, ".git")));
 
   const manifest = json("features.json");
-  const chat = manifest.features.find((feature) => feature.id === "ai-chat");
+  const chat = manifest.features.find((feature) => feature.id === "ai");
   assert.ok(chat?.removable);
   assert.deepEqual(chat.ownedPaths, owned);
   assert.deepEqual(chat.packages, ["openai"]);
@@ -86,10 +86,10 @@ try {
     otherFeatures.every((feature) => !feature.requires.includes(chat.id)),
   );
 
-  console.log("Verifying the isolated stack after chat removal");
+  console.log("Verifying the isolated stack after ai removal");
   for (const path of owned) rmSync(join(app, path), { recursive: true });
   const nav = read(hooks[0]);
-  const reference = '  ["/dashboard/chat", "Workspace chat"],\n';
+  const reference = '  ["/dashboard/ai", "AI RAG & provider"],\n';
   assert.ok(nav.includes(reference));
   write(hooks[0], nav.replace(reference, ""));
   const env = read(hooks[1]).split("\n");
@@ -99,7 +99,7 @@ try {
     env
       .filter(
         (line) =>
-          !line.startsWith("# Optional operator-only OpenAI chat.") &&
+          !line.startsWith("# Optional AI provider for RAG generation.") &&
           !chat.environmentNames.some((name) => line.startsWith(name + "=")),
       )
       .join("\n"),
@@ -124,7 +124,7 @@ try {
     cpSync(join(source, path), join(app, path), { recursive: true });
   }
   assert.ok(
-    json("features.json").features.some((feature) => feature.id === "ai-chat"),
+    json("features.json").features.some((feature) => feature.id === "ai"),
   );
   assert.ok(json("package-lock.json").packages["node_modules/openai"]);
   verify();

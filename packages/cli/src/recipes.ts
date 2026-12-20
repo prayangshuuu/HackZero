@@ -89,16 +89,16 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "HACKZERO_SMTP_FROM=\nHACKZERO_SMTP_TO=\n",
       },
     ],
-    "ai-chat": [
+    ai: [
       {
         path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/chat", "Workspace chat"],\n',
+        find: '  ["/dashboard/ai", "AI RAG & provider"],\n',
       },
       {
         path: ".env.example",
         find:
-          "# Optional operator-only OpenAI chat. Both settings are needed to enable it.\n" +
-          "OPENAI_API_KEY=\nHACKZERO_OPENAI_MODEL=\n",
+          "# Optional AI provider for RAG generation. Leave blank for local RAG mode.\n" +
+          "AI_API_URL=\nAI_API_KEY=\nAI_MODEL=\n",
       },
     ],
     analytics: [
@@ -246,23 +246,19 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '  <a class="button outline" href="{% url \'toolkit:index\' %}">Workspace tools</a>\n',
       },
     ],
-    "ai-chat": [
+    ai: [
+      { path: "hackzero/settings/base.py", find: '    "ai",\n' },
       {
-        path: "toolkit/urls.py",
-        find: "from . import chat, views\n",
-        replace: "from . import views\n",
-      },
-      {
-        path: "toolkit/urls.py",
-        find: '    path("chat/", chat.chat, name="chat"),\n',
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/ai/", include("ai.urls")),\n',
       },
       {
         path: "hackzero/api_urls.py",
-        find: '    "toolkit.chat_api_urls",\n',
+        find: '    "ai.api_urls",\n',
       },
       {
-        path: "templates/toolkit/index.html",
-        find: '  <a class="button outline" href="{% url \'toolkit:chat\' %}">Workspace chat</a>\n',
+        path: "templates/dashboard.html",
+        find: '  <a class="button outline" href="{% url \'ai:index\' %}">AI RAG &amp; provider</a>\n',
       },
     ],
     dashboards: [
@@ -476,43 +472,48 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    <a class="button outline" href="{{ route(\'toolkit.index\') }}">Workspace tools</a>\n',
       },
     ],
-    "ai-chat": [
+    ai: [
       {
         path: "routes/web.php",
-        find: "use App\\Http\\Controllers\\ChatController;\n",
+        find: "use App\\Http\\Controllers\\AiController;\n",
       },
       {
         path: "routes/web.php",
-        find: "        Route::match(['get', 'post'], '/chat', ChatController::class)->middleware('throttle:20,1')->name('chat');\n",
+        find: "    Route::match(['get', 'post'], '/dashboard/ai', [AiController::class, 'index'])->name('ai.index');\n",
       },
       {
         path: "routes/api.php",
-        find: "use App\\Http\\Controllers\\Api\\ChatApiController;\n",
+        find: "use App\\Http\\Controllers\\Api\\AiApiController;\n",
       },
       {
         path: "routes/api.php",
         find:
-          "\n    // ai-chat\n" +
-          "    Route::get('/chat/messages', [ChatApiController::class, 'index']);\n" +
-          "    Route::post('/chat/messages', [ChatApiController::class, 'store']);\n",
+          "\n    // ai\n" +
+          "    Route::get('/ai/config', [AiApiController::class, 'config']);\n" +
+          "    Route::put('/ai/config', [AiApiController::class, 'updateConfig']);\n" +
+          "    Route::get('/ai/documents', [AiApiController::class, 'documents']);\n" +
+          "    Route::post('/ai/documents', [AiApiController::class, 'storeDocument']);\n" +
+          "    Route::delete('/ai/documents/{id}', [AiApiController::class, 'deleteDocument']);\n" +
+          "    Route::post('/ai/query', [AiApiController::class, 'query']);\n",
       },
       {
-        path: "resources/views/toolkit/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'toolkit.chat\') }}">Workspace chat</a>\n',
+        path: "resources/views/dashboard/index.blade.php",
+        find: '    <a class="button outline" href="{{ route(\'ai.index\') }}">AI RAG &amp; provider</a>\n',
       },
       {
         path: "config/hackzero.php",
         find:
-          "    'openai' => [\n" +
-          "        'key' => env('OPENAI_API_KEY'),\n" +
-          "        'model' => env('HACKZERO_OPENAI_MODEL'),\n" +
+          "    'ai' => [\n" +
+          "        'url' => env('AI_API_URL'),\n" +
+          "        'key' => env('AI_API_KEY', env('OPENAI_API_KEY')),\n" +
+          "        'model' => env('AI_MODEL', env('HACKZERO_OPENAI_MODEL', 'local-rag')),\n" +
           "    ],\n",
       },
       {
         path: ".env.example",
         find:
           "# Optional staff-only OpenAI replies. Local chat guidance needs neither value.\n" +
-          "OPENAI_API_KEY=\nHACKZERO_OPENAI_MODEL=\n",
+          "AI_API_URL=\nAI_API_KEY=\nAI_MODEL=\n",
       },
     ],
     dashboards: [
@@ -724,14 +725,14 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "      ('Toolkit', (_) => ToolkitScreen(client: widget.client)),\n",
       },
     ],
-    "ai-chat": [
+    ai: [
       {
         path: "lib/screens/home_screen.dart",
-        find: "import 'chat_screen.dart';\n",
+        find: "import 'ai_screen.dart';\n",
       },
       {
         path: "lib/screens/home_screen.dart",
-        find: "      ('AI Chat', (_) => ChatScreen(client: widget.client)),\n",
+        find: "      ('AI RAG', (_) => AiScreen(client: widget.client)),\n",
       },
     ],
   },

@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "support_tickets",
     "workspace",
     "toolkit",
+    "ai",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

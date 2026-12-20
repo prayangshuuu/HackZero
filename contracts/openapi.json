@@ -506,20 +506,64 @@
         }
       }
     },
-    "/chat/messages": {
+    "/ai/config": {
       "get": {
-        "operationId": "listChatMessages",
-        "x-hackzero-kit": "ai-chat",
+        "operationId": "getAiConfig",
+        "x-hackzero-kit": "ai",
         "responses": {
-          "200": { "description": "Chat history." },
+          "200": { "description": "Active AI provider and RAG experimentation configuration (API key masked)." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "put": {
+        "operationId": "updateAiConfig",
+        "x-hackzero-kit": "ai",
+        "responses": {
+          "200": { "description": "Updated AI provider and RAG configuration." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/ai/documents": {
+      "get": {
+        "operationId": "listAiDocuments",
+        "x-hackzero-kit": "ai",
+        "responses": {
+          "200": { "description": "Indexed RAG knowledge documents." },
           "401": { "$ref": "#/components/responses/ErrorResponse" }
         }
       },
       "post": {
-        "operationId": "sendChatMessage",
-        "x-hackzero-kit": "ai-chat",
+        "operationId": "indexAiDocument",
+        "x-hackzero-kit": "ai",
         "responses": {
-          "201": { "description": "Message and reply." },
+          "201": { "description": "Indexed RAG document." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/ai/documents/{id}": {
+      "delete": {
+        "operationId": "deleteAiDocument",
+        "x-hackzero-kit": "ai",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted RAG document." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/ai/query": {
+      "post": {
+        "operationId": "queryAiRag",
+        "x-hackzero-kit": "ai",
+        "responses": {
+          "200": { "description": "RAG retrieval and grounded AI response with cited sources." },
           "400": { "$ref": "#/components/responses/ErrorResponse" },
           "401": { "$ref": "#/components/responses/ErrorResponse" }
         }

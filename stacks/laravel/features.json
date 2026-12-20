@@ -276,39 +276,48 @@
       ]
     },
     {
-      "id": "ai-chat",
-      "name": "Local and optional provider chat",
+      "id": "ai",
+      "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "rag",
+        "ai-rag"
+      ],
       "removable": true,
       "ownedPaths": [
-        "app/Http/Controllers/ChatController.php",
-        "app/Http/Controllers/Api/ChatApiController.php",
-        "app/Toolkit/OpenAiReplies.php",
-        "resources/views/toolkit/chat.blade.php",
-        "tests/ChatTest.php"
+        "app/Http/Controllers/AiController.php",
+        "app/Http/Controllers/Api/AiApiController.php",
+        "app/Models/AiConfig.php",
+        "app/Models/AiDocument.php",
+        "app/Services/AiRagService.php",
+        "database/migrations/2026_01_01_000007_create_ai_rag_tables.php",
+        "resources/views/ai",
+        "tests/AiRagTest.php"
       ],
       "sharedHooks": [
         "web-routes",
         "api-routes",
-        "toolkit-navigation",
+        "dashboard-navigation",
         "configuration",
         "environment-example"
       ],
       "routes": [
-        "/dashboard/tools/chat",
-        "/api/v1/chat/messages"
+        "/dashboard/ai",
+        "/api/v1/ai/config",
+        "/api/v1/ai/documents",
+        "/api/v1/ai/query"
       ],
       "packages": [],
       "environmentNames": [
-        "OPENAI_API_KEY",
-        "HACKZERO_OPENAI_MODEL"
+        "AI_API_URL",
+        "AI_API_KEY",
+        "AI_MODEL"
       ],
       "requires": [
-        "toolkit"
+        "auth"
       ],
       "conflicts": [],
-      "dataNotes": "No conversation or prompts are stored by the app.",
+      "dataNotes": "Stores per-owner AI provider config and indexed RAG documents in ai_configs and ai_documents.",
       "verification": [
         "stack-smoke"
       ]

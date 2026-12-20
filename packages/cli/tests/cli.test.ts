@@ -135,7 +135,7 @@ describe("kit options", () => {
     const { value, out } = io({ templateDir: await templates() });
     assert.equal(await run(["list", "--stack", "django"], value), 0);
     const text = out.join("\n");
-    assert.match(text, /^ai-chat\t.*\(requires toolkit\)$/m);
+    assert.match(text, /^ai\t.*\(requires auth\)$/m);
     assert.match(text, /^auth\tAuthentication and dashboards$/m);
     assert.doesNotMatch(text, /^(core|ui|landing|health)\t/m);
   });
@@ -146,14 +146,14 @@ describe("kit options", () => {
     const chat = io({ cwd, templateDir });
     assert.equal(
       await run(
-        ["new", "chat-only", "-s", "php", "--with", "ai-chat"],
+        ["new", "chat-only", "-s", "php", "--with", "toolkit"],
         chat.value,
       ),
       0,
     );
     const text = chat.out.join("\n");
-    assert.match(text, /Installed kits: auth, workspace, toolkit, ai-chat/);
-    assert.match(text, /Required kits included: auth, workspace, toolkit/);
+    assert.match(text, /Installed kits: auth, workspace, toolkit/);
+    assert.match(text, /Required kits included: auth, workspace/);
 
     const unknown = io({ cwd, templateDir });
     assert.equal(

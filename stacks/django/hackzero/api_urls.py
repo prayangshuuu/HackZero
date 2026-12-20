@@ -11,7 +11,7 @@ KIT_URLS = [
     "support_tickets.api_urls",
     "workspace.api_urls",
     "toolkit.api_urls",
-    "toolkit.chat_api_urls",
+    "ai.api_urls",
 ]
 
 urlpatterns = [

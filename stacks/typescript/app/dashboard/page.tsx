@@ -9,7 +9,7 @@ const workspaceLinks: readonly (readonly [href: string, label: string])[] = [
   ["/dashboard/support", "Support tickets"],
   ["/dashboard/workspace", "Workspace"],
   ["/dashboard/updates", "Files and notifications"],
-  ["/dashboard/chat", "Workspace chat"],
+  ["/dashboard/ai", "AI RAG & provider"],
   ["/dashboard/analytics", "Analytics"],
   ["/dashboard/maps", "Maps"],
   ["/dashboard/tasks", "Tasks"],

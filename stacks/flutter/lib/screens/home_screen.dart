@@ -12,7 +12,7 @@ import 'audit_logs_screen.dart';
 import 'support_tickets_screen.dart';
 import 'workspace_screen.dart';
 import 'toolkit_screen.dart';
-import 'chat_screen.dart';
+import 'ai_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.client});
@@ -54,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),
       ('Workspace', (_) => WorkspaceScreen(client: widget.client)),
       ('Toolkit', (_) => ToolkitScreen(client: widget.client)),
-      ('AI Chat', (_) => ChatScreen(client: widget.client)),
+      ('AI RAG', (_) => AiScreen(client: widget.client)),
     ];
 
     return Scaffold(

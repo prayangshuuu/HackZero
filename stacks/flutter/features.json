@@ -314,30 +314,33 @@
       ]
     },
     {
-      "id": "ai-chat",
-      "name": "AI chat",
+      "id": "ai",
+      "name": "AI RAG and provider workbench",
       "status": "installed",
       "aliases": [
-        "chat"
+        "rag",
+        "ai-rag"
       ],
       "removable": true,
       "ownedPaths": [
-        "lib/screens/chat_screen.dart",
-        "test/chat_test.dart"
+        "lib/screens/ai_screen.dart",
+        "test/ai_test.dart"
       ],
       "sharedHooks": [
         "home-navigation"
       ],
       "routes": [
-        "/api/v1/chat/messages"
+        "/api/v1/ai/config",
+        "/api/v1/ai/documents",
+        "/api/v1/ai/query"
       ],
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "toolkit"
+        "auth"
       ],
       "conflicts": [],
-      "dataNotes": "Consumes /api/v1/chat/messages.",
+      "dataNotes": "Consumes /api/v1/ai/config, /api/v1/ai/documents, and /api/v1/ai/query.",
       "verification": [
         "stack-smoke"
       ]

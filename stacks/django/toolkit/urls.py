@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import chat, views
+from . import views
 
 app_name = "toolkit"
 urlpatterns = [
@@ -8,5 +8,4 @@ urlpatterns = [
     path("tasks/", views.tasks, name="tasks"),
     path("tasks/<int:pk>/", views.task_action, name="task-action"),
     path("text/", views.text_tools, name="text"),
-    path("chat/", chat.chat, name="chat"),
 ]

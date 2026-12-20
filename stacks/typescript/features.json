@@ -282,16 +282,17 @@
       ]
     },
     {
-      "id": "ai-chat",
-      "name": "Local and optional provider chat",
+      "id": "ai",
+      "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
       "aliases": [
-        "chat"
+        "rag",
+        "ai-rag"
       ],
       "removable": true,
       "ownedPaths": [
-        "app/dashboard/chat",
-        "app/api/v1/chat",
+        "app/dashboard/ai",
+        "app/api/v1/ai",
         "lib/ai",
         "tests/ai-provider.test.mjs"
       ],
@@ -301,23 +302,26 @@
         "stack-smoke"
       ],
       "routes": [
-        "/dashboard/chat",
-        "/dashboard/chat/reply",
-        "/api/v1/chat/messages"
+        "/dashboard/ai",
+        "/dashboard/ai/manage",
+        "/api/v1/ai/config",
+        "/api/v1/ai/documents",
+        "/api/v1/ai/query"
       ],
       "packages": [
         "openai"
       ],
       "environmentNames": [
-        "OPENAI_API_KEY",
-        "HACKZERO_OPENAI_MODEL"
+        "AI_API_URL",
+        "AI_API_KEY",
+        "AI_MODEL"
       ],
       "requires": [
         "database",
         "auth"
       ],
       "conflicts": [],
-      "dataNotes": "Recent conversation lives in the browser. Optional provider usage stores a daily count. Preserve the count table when removing code.",
+      "dataNotes": "Stores per-owner AI provider config, indexed RAG documents, and daily provider usage count. Preserve tables when removing code.",
       "verification": [
         "stack-smoke",
         "adapter-tests"

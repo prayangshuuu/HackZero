@@ -1,7 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\AiApiController;
 use App\Http\Controllers\Api\AuditLogsApiController;
-use App\Http\Controllers\Api\ChatApiController;
 use App\Http\Controllers\Api\DashboardsApiController;
 use App\Http\Controllers\Api\SupportTicketsApiController;
 use App\Http\Controllers\Api\SystemSettingsApiController;
@@ -50,7 +50,11 @@ Route::middleware(AuthenticateApiToken::class)->group(function (): void {
     Route::delete('/toolkit/tasks/{id}', [ToolkitApiController::class, 'deleteTask'])->whereNumber('id');
     Route::post('/toolkit/text/inspect', [ToolkitApiController::class, 'inspectText']);
 
-    // ai-chat
-    Route::get('/chat/messages', [ChatApiController::class, 'index']);
-    Route::post('/chat/messages', [ChatApiController::class, 'store']);
+    // ai
+    Route::get('/ai/config', [AiApiController::class, 'config']);
+    Route::put('/ai/config', [AiApiController::class, 'updateConfig']);
+    Route::get('/ai/documents', [AiApiController::class, 'documents']);
+    Route::post('/ai/documents', [AiApiController::class, 'storeDocument']);
+    Route::delete('/ai/documents/{id}', [AiApiController::class, 'deleteDocument']);
+    Route::post('/ai/query', [AiApiController::class, 'query']);
 });

@@ -20,12 +20,19 @@
       ],
       "sharedHooks": [],
       "routes": [],
-      "packages": ["flutter"],
-      "environmentNames": ["API_BASE_URL", "BACKEND_STACK"],
+      "packages": [
+        "flutter"
+      ],
+      "environmentNames": [
+        "API_BASE_URL",
+        "BACKEND_STACK"
+      ],
       "requires": [],
       "conflicts": [],
       "dataNotes": "Stateless REST client configured via Dart defines.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "landing",
@@ -33,15 +40,24 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["lib/screens/home_screen.dart"],
+      "ownedPaths": [
+        "lib/screens/home_screen.dart"
+      ],
       "sharedHooks": [],
-      "routes": ["/"],
+      "routes": [
+        "/"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core", "ui"],
+      "requires": [
+        "core",
+        "ui"
+      ],
       "conflicts": [],
       "dataNotes": "Home screen and installed kit navigation.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "health",
@@ -49,15 +65,23 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["lib/services/health_service.dart"],
+      "ownedPaths": [
+        "lib/services/health_service.dart"
+      ],
       "sharedHooks": [],
-      "routes": ["/api/v1/health"],
+      "routes": [
+        "/api/v1/health"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core"],
+      "requires": [
+        "core"
+      ],
       "conflicts": [],
       "dataNotes": "Calls GET /api/v1/health.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "ui",
@@ -65,150 +89,258 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["lib/theme/app_theme.dart"],
+      "ownedPaths": [
+        "lib/theme/app_theme.dart"
+      ],
       "sharedHooks": [],
       "routes": [],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core"],
+      "requires": [
+        "core"
+      ],
       "conflicts": [],
       "dataNotes": "Material 3 dark theme.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "auth",
       "name": "REST bearer authentication",
       "status": "installed",
-      "aliases": ["dashboard"],
+      "aliases": [
+        "dashboard"
+      ],
       "removable": true,
       "ownedPaths": [
         "lib/services/auth_service.dart",
         "lib/screens/sign_in_screen.dart",
         "test/auth_service_test.dart"
       ],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/auth/token", "/api/v1/me"],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/auth/token",
+        "/api/v1/me"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["ui"],
+      "requires": [
+        "ui"
+      ],
       "conflicts": [],
       "dataNotes": "Stores bearer token in memory and signs in via demo, password or operator intent.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "dashboards",
       "name": "Role-based user and admin dashboards",
       "status": "installed",
-      "aliases": ["role-dashboards"],
+      "aliases": [
+        "role-dashboards"
+      ],
       "removable": true,
       "ownedPaths": [
         "lib/screens/dashboards_screen.dart",
         "test/dashboards_test.dart"
       ],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/dashboards/user", "/api/v1/dashboards/admin"],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/dashboards/user",
+        "/api/v1/dashboards/admin"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": [
+        "auth"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/dashboards/user and /api/v1/dashboards/admin.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "system-settings",
       "name": "Platform-wide system settings",
       "status": "installed",
-      "aliases": ["settings"],
+      "aliases": [
+        "settings"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/system_settings_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/settings"],
+      "ownedPaths": [
+        "lib/screens/system_settings_screen.dart",
+        "test/system_settings_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/settings"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": [
+        "auth"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes GET and PATCH /api/v1/settings.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "audit-logs",
       "name": "Platform audit logs",
       "status": "installed",
-      "aliases": ["audit"],
+      "aliases": [
+        "audit"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/audit_logs_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/audit-logs"],
+      "ownedPaths": [
+        "lib/screens/audit_logs_screen.dart",
+        "test/audit_logs_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/audit-logs"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": [
+        "auth"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes GET /api/v1/audit-logs.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "support-tickets",
       "name": "Support tickets and queue assignment",
       "status": "installed",
-      "aliases": ["tickets", "support"],
+      "aliases": [
+        "tickets",
+        "support"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/support_tickets_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/support-tickets"],
+      "ownedPaths": [
+        "lib/screens/support_tickets_screen.dart",
+        "test/support_tickets_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/support-tickets"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": [
+        "auth"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/support-tickets.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "workspace",
       "name": "Workspace projects and notifications",
       "status": "installed",
-      "aliases": ["projects", "notifications"],
+      "aliases": [
+        "projects",
+        "notifications"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/workspace_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/workspace/projects"],
+      "ownedPaths": [
+        "lib/screens/workspace_screen.dart",
+        "test/workspace_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/workspace/projects"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": [
+        "auth"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/workspace/projects.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "toolkit",
       "name": "Toolkit tasks",
       "status": "installed",
-      "aliases": ["tasks"],
+      "aliases": [
+        "tasks"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/toolkit_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/toolkit/tasks"],
+      "ownedPaths": [
+        "lib/screens/toolkit_screen.dart",
+        "test/toolkit_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/toolkit/tasks"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["workspace"],
+      "requires": [
+        "workspace"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/toolkit/tasks.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "ai-chat",
       "name": "AI chat",
       "status": "installed",
-      "aliases": ["chat"],
+      "aliases": [
+        "chat"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/screens/chat_screen.dart"],
-      "sharedHooks": ["home-navigation"],
-      "routes": ["/api/v1/chat/messages"],
+      "ownedPaths": [
+        "lib/screens/chat_screen.dart",
+        "test/chat_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/chat/messages"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["toolkit"],
+      "requires": [
+        "toolkit"
+      ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/chat/messages.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

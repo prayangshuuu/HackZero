@@ -2,7 +2,7 @@
 them and install them again, and prove each state is standalone, deployable and
 data-safe.
 
-Usage: python tests/verify_cli_e2e.py [--prebuilt] [typescript|django|laravel ...]
+Usage: python tests/verify_cli_e2e.py [--prebuilt] [typescript|django|laravel|flutter ...]
 
 --prebuilt skips installing, bundling and building the CLI, for parallel runs.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 from feature_registry import ROOT, validate
 
 CLI = ROOT / "packages/cli"
-STACKS = ("typescript", "django", "laravel")
+STACKS = ("typescript", "django", "laravel", "flutter")
 SKILL = (ROOT / "skills/supertrack/SKILL.md").read_bytes()
 SCHEMA = (ROOT / "schemas/feature.schema.json").read_bytes()
 SKILL_COPIES = (
@@ -142,7 +142,18 @@ def laravel_gates(project):
     run(["composer", "audit", "--locked"], project)
 
 
-GATES = {"typescript": typescript_gates, "django": django_gates, "laravel": laravel_gates}
+def flutter_gates(project):
+    run(["flutter", "pub", "get"], project)
+    run(["flutter", "analyze"], project)
+    run(["flutter", "test"], project)
+
+
+GATES = {
+    "typescript": typescript_gates,
+    "django": django_gates,
+    "laravel": laravel_gates,
+    "flutter": flutter_gates,
+}
 
 
 def seed(project, stack):

@@ -1,6 +1,16 @@
 import { ActionButton, ActionLink, Page } from "../../components/ui";
 import { requireSession } from "../../lib/session";
 
+const workspaceLinks = [
+  ["/dashboard/workspace", "Workspace"],
+  ["/dashboard/updates", "Files and notifications"],
+  ["/dashboard/chat", "Workspace chat"],
+  ["/dashboard/analytics", "Analytics"],
+  ["/dashboard/maps", "Maps"],
+  ["/dashboard/tasks", "Tasks"],
+  ["/dashboard/file-tools", "File tools"],
+] as const;
+
 export default async function Dashboard() {
   const session = await requireSession();
   return (
@@ -8,13 +18,13 @@ export default async function Dashboard() {
       <p>
         {session.role === "member" ? "Demo workspace" : "Operator workspace"}
       </p>
-      <ActionLink href="/dashboard/workspace">Open workspace</ActionLink>
-      <ActionLink href="/dashboard/updates" secondary>
-        Files and notifications
-      </ActionLink>
-      <ActionLink href="/dashboard/chat" secondary>
-        Workspace chat
-      </ActionLink>
+      <nav aria-label="Workspace tools" className="flex flex-wrap gap-3">
+        {workspaceLinks.map(([href, label]) => (
+          <ActionLink key={href} href={href} secondary>
+            {label}
+          </ActionLink>
+        ))}
+      </nav>
       {session.role === "operator" && (
         <ActionLink href="/dashboard/admin">Operator dashboard</ActionLink>
       )}

@@ -28,6 +28,8 @@ From the dashboard, open **Workspace** to edit a profile, manage projects, or lo
 
 **Workspace chat** uses built-in local guidance by default. For optional OpenAI requests, set `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` on the server. Only the operator can select the provider mode, which sends recent messages to OpenAI and limits provider calls to 25 per UTC day per database. Local mode makes no provider calls.
 
+The dashboard also includes **Analytics** for private workspace counts, **Maps** for an on-demand OpenStreetMap coordinate view, **Tasks** for a private checklist, and **File tools** for inspecting local UTF-8 files and formatting JSON in the browser. Map viewing sends the coordinates to OpenStreetMap. The other tools work without an external provider.
+
 ### Django
 
 ```sh

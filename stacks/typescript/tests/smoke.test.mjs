@@ -362,3 +362,85 @@ test("local chat works without a provider and denies provider requests from memb
     403,
   );
 });
+
+test("analytics reports counts for the current workspace", async () => {
+  const owner = await demoCookie();
+  const visitor = await demoCookie();
+  await postForm("/dashboard/workspace/manage", owner, { intent: "seed" });
+  const read = async (cookie) =>
+    (
+      await fetch(`${baseUrl}/dashboard/analytics`, {
+        headers: { Cookie: cookie },
+      })
+    ).text();
+  assert.match(await read(owner), /Projects<\/h2><p[^>]*>1<\/p>/);
+  assert.match(await read(visitor), /Projects<\/h2><p[^>]*>0<\/p>/);
+});
+
+test("maps require valid and explicit coordinates before loading an external frame", async () => {
+  const cookie = await demoCookie();
+  const read = async (query = "") =>
+    (
+      await fetch(`${baseUrl}/dashboard/maps${query}`, {
+        headers: { Cookie: cookie },
+      })
+    ).text();
+  assert.doesNotMatch(await read(), /<iframe/);
+  assert.match(await read("?latitude=90&longitude=15"), /Enter valid latitude/);
+  assert.match(
+    await read("?latitude=3.139&longitude=101.6869"),
+    /<iframe[^>]*src="https:\/\/www\.openstreetmap\.org\/export\/embed\.html/,
+  );
+});
+
+test("tasks can be completed and reopened only by the owning session", async () => {
+  const owner = await demoCookie();
+  const visitor = await demoCookie();
+  const path = "/dashboard/tasks";
+  const manage = `${path}/manage`;
+  const read = async (cookie) =>
+    (await fetch(`${baseUrl}${path}`, { headers: { Cookie: cookie } })).text();
+  assert.equal(
+    (await postForm(manage, owner, { intent: "add", title: " " })).headers.get(
+      "location",
+    ),
+    `${path}?error=title`,
+  );
+  assert.equal(
+    (await postForm(manage, owner, { intent: "add", title: "Demo task" }))
+      .status,
+    303,
+  );
+  const id = (await read(owner)).match(
+    /name="id" value="([a-f0-9-]{36})"/,
+  )?.[1];
+  assert.ok(id);
+  assert.doesNotMatch(await read(visitor), /Demo task/);
+  assert.equal(
+    (await postForm(manage, visitor, { intent: "complete", id })).status,
+    404,
+  );
+  assert.equal(
+    (await postForm(manage, owner, { intent: "complete", id })).status,
+    303,
+  );
+  assert.match(await read(owner), /Reopen/);
+  assert.equal(
+    (await postForm(manage, owner, { intent: "reopen", id })).status,
+    303,
+  );
+  assert.match(await read(owner), /Complete/);
+  assert.equal(
+    (await postForm(manage, owner, { intent: "delete", id })).status,
+    303,
+  );
+  assert.doesNotMatch(await read(owner), /Demo task/);
+});
+
+test("file utilities explain browser-only processing", async () => {
+  const cookie = await demoCookie();
+  const response = await fetch(`${baseUrl}/dashboard/file-tools`, {
+    headers: { Cookie: cookie },
+  });
+  assert.match(await response.text(), /Files stay in this browser/);
+});

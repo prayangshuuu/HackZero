@@ -1,0 +1,19 @@
+# Architecture
+
+HackZero keeps Next.js, Django, and Laravel in separate directories under `stacks/`. Each directory owns its framework entry points, runtime dependencies, lockfile, routes and smoke tests. The apps run independently and use framework-native tooling. Next.js is Vercel-first. Django requires a Python WSGI host and Laravel a PHP host serving its public directory. Hosting and provider limits depend on the selected plan.
+
+The public surface for each edition is the landing page and the health endpoint. The starter health payload contains only `{"status":"ok"}`. Django isolates its development settings and local SQLite configuration from production. Laravel uses local in-memory sessions and server-side keys. Next.js has no integration configuration or provider credentials.
+
+## Feature manifests
+
+Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.
+
+An upstream catalog belongs outside the installed manifests. Its `catalog` kind supports `planned` entries. A future contract version must define compatible available templates before the CLI can install them. IDs and aliases are unique. Dependencies must resolve within the manifest and be acyclic. Installed features cannot conflict. Owned paths are stack-relative and are checked on disk, including symlink resolution. Explicit ownership is required before removing code. Shared hooks identify integration points that agents must inspect and edit narrowly. Verification values are identifiers and cannot be executed as commands.
+
+The separately distributed CLI will generate only the selected stack and its compatible features. Its runtime is required only for generation, and the app uses its own native runtime afterwards. The proposed interface is documented in [the CLI contract](../packages/cli/README.md).
+
+## Supertrack and Git
+
+The canonical Supertrack skill and both discovery copies are public. Operate on the selected stack, verify metadata against actual files, retain shared integrations, and run applicable quality gates after adding, replacing or removing code. Treat registry errors as a reason to inspect or repair ownership before changing code.
+
+Keep private planning records, reports, secrets, local data and caches outside the public diff. Runtime configuration belongs in host-managed environment variables or ignored local files. Track sanitized examples and dependency locks.

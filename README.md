@@ -1,0 +1,49 @@
+# HackZero
+
+Three standalone hackathon starters with a landing page and a JSON health endpoint at `/health`. Each starter runs locally without provider credentials.
+
+| Edition | Runtime | Lockfile |
+| --- | --- | --- |
+| Next.js 16 with TypeScript and Tailwind CSS | Node.js 24 or 26 with npm 11 | `stacks/typescript/package-lock.json` |
+| Django 5.2 LTS | Python 3.12–3.14 with uv | `stacks/django/uv.lock` |
+| Laravel 13 with Blade | PHP 8.3–8.5 with Composer 2.11.4 | `stacks/laravel/composer.lock` |
+
+## Run locally
+
+### Next.js
+
+```sh
+cd stacks/typescript
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a local production server. With a production build in place, `npm test` starts a separate server on a local port for smoke tests. For Vercel, select `stacks/typescript` as the project root and Node.js 24.
+
+### Django
+
+```sh
+cd stacks/django
+uv sync --locked
+uv run --locked python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000`. Run `uv run --locked python manage.py test` for tests. For production, use `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Supply a secret of at least 50 characters via `DJANGO_SECRET_KEY` and comma-separated hosts via `DJANGO_ALLOWED_HOSTS`. SQLite is configured only for local development. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1` and, if the domain meets the preload requirements, `DJANGO_HSTS_PRELOAD=1` only after validating HTTPS coverage for the host namespace.
+
+### Laravel
+
+```sh
+cd stacks/laravel
+composer install --no-interaction
+cp -n .env.example .env
+php artisan key:generate
+php artisan serve
+```
+
+Open `http://127.0.0.1:8000`. Run `composer test` for tests. The key is generated on your machine. For production, serve the `public/` directory with HTTPS, set `APP_ENV=production`, supply an application key using host-managed secrets, and configure `APP_URL` for the actual host. Blade renders the landing page without frontend build tooling.
+
+## Maintainer tools
+
+Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.
+
+See [architecture](docs/architecture.md), [quality gates](docs/quality-gates.md), [contributing](CONTRIBUTING.md), and the [planned CLI contract](packages/cli/README.md). The license remains a release decision for the owner.

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "kind": "installed",
+  "stack": "typescript",
+  "packageId": "hackzero-typescript",
+  "features": [
+    {
+      "id": "core",
+      "name": "Framework foundation",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": [
+        "package.json",
+        "app/layout.tsx",
+        "app/globals.css",
+        "app/loading.tsx",
+        "app/error.tsx"
+      ],
+      "sharedHooks": [],
+      "routes": [],
+      "packages": ["next", "react", "react-dom"],
+      "environmentNames": [],
+      "requires": [],
+      "conflicts": [],
+      "dataNotes": "No application data or migrations.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "landing",
+      "name": "Landing page",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": ["app/page.tsx"],
+      "sharedHooks": [],
+      "routes": ["/"],
+      "packages": [],
+      "environmentNames": [],
+      "requires": ["core"],
+      "conflicts": [],
+      "dataNotes": "No application data or migrations.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "health",
+      "name": "Health endpoint",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": ["app/health/route.ts"],
+      "sharedHooks": [],
+      "routes": ["/health"],
+      "packages": [],
+      "environmentNames": [],
+      "requires": ["core"],
+      "conflicts": [],
+      "dataNotes": "No application data or migrations.",
+      "verification": ["stack-smoke"]
+    }
+  ]
+}

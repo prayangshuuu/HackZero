@@ -1,0 +1,81 @@
+# Private agent execution artifacts
+/docs/promt/
+/docs/promt_report/
+/docs/promt_checklist.md
+/.agent-local/
+/.agent-cache/
+.codex/
+.claude/settings.local.json
+.agent-local/
+.agent-cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.db-wal
+*.db-shm
+*.sql.dump
+*.dump
+*.log
+.auth.json
+auth.json
+.npmrc.local
+*.local
+
+# Node / Next / frontend
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# PHP / Laravel generated files
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+/storage/logs/
+**/storage/logs/*.log
+**/storage/framework/cache/data/*
+!**/storage/framework/cache/data/.gitignore
+**/storage/framework/sessions/*
+!**/storage/framework/sessions/.gitignore
+**/storage/framework/views/*
+!**/storage/framework/views/.gitignore
+**/bootstrap/cache/*.php
+**/public/build/
+**/public/hot
+**/public/storage
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Framework output
+/stacks/typescript/next-env.d.ts
+/stacks/django/staticfiles/

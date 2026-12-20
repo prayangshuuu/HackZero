@@ -160,6 +160,10 @@ function dependencyOrder(catalog: Catalog, ids: ReadonlySet<string>): string[] {
   return order;
 }
 
+export function findFeature(catalog: Catalog, name: string): Feature {
+  return lookup(catalog, name);
+}
+
 export function selectFeatures(
   catalog: Catalog,
   request: FeatureRequest = {},
@@ -258,10 +262,18 @@ function routeNeedle(route: string): string {
  * hooks, manifest entries. Returns the packages that the stack's package
  * manager must also remove. Fails on drift or residual references.
  */
+export interface RemovalOptions {
+  /** Owned paths to keep, such as applied migration history. */
+  retain?: (path: string) => boolean;
+  /** Skip owned paths that are already absent instead of failing. */
+  allowMissing?: boolean;
+}
+
 export function removeFeatures(
   files: Map<string, TemplateFile>,
   catalog: Catalog,
   selection: Selection,
+  options: RemovalOptions = {},
 ): string[] {
   const byId = new Map(
     catalog.features.map((feature) => [feature.id, feature]),
@@ -279,12 +291,14 @@ export function removeFeatures(
       const matches = [...files.keys()].filter(
         (path) => path === owned || path.startsWith(`${owned}/`),
       );
-      if (matches.length === 0) {
+      if (matches.length === 0 && !options.allowMissing) {
         throw new GenerationError(
           `Feature ${id} owns ${owned}, which is missing from the template.`,
         );
       }
-      for (const path of matches) files.delete(path);
+      for (const path of matches) {
+        if (!options.retain?.(path)) files.delete(path);
+      }
     }
     for (const edit of recipe) {
       const file = files.get(edit.path);

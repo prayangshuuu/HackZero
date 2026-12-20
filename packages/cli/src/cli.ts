@@ -5,6 +5,14 @@ import { parseArgs } from "node:util";
 import { GenerationError, UsageError } from "./errors.ts";
 import type { Catalog, FeatureRequest } from "./features.ts";
 import { generate, loadCatalog, pendingDirectories } from "./generate.ts";
+import {
+  applyPlan,
+  describeProject,
+  openProject,
+  planAdd,
+  planRemove,
+  type Plan,
+} from "./project.ts";
 import { resolveStack, STACK_IDS, STACKS, type StackId } from "./stacks.ts";
 import { VERSION } from "./version.ts";
 
@@ -23,7 +31,73 @@ Options:
   -v, --version           Show the version
 
 Without --stack or a directory, an interactive terminal prompts for them.
-Core features are always included. Existing files are never overwritten.`;
+Core features are always included. Existing files are never overwritten.
+
+Change an existing project:
+  create-hackzero list [--dir <project>]
+  create-hackzero remove <ids...> [--dir <project>] [--dry-run]
+  create-hackzero add <ids...> [--dir <project>] [--dry-run]
+
+remove keeps migration history; add restores features from this CLI's
+templates and refuses files with local changes. To generate into a
+directory named list, add or remove, write it as ./list.`;
+
+const COMMANDS = new Set(["list", "add", "remove"]);
+
+function report(plan: Plan, dryRun: boolean, io: Io) {
+  const done = plan.action === "add" ? "Added" : "Removed";
+  io.stdout(
+    `${dryRun ? `Would ${plan.action}` : done}: ${plan.features.join(", ")}`,
+  );
+  if (plan.added.length)
+    io.stdout(`Required features included: ${plan.added.join(", ")}`);
+  for (const path of [...plan.writes.keys()].sort())
+    io.stdout(`  write   ${path}`);
+  for (const path of [...plan.deletes].sort()) io.stdout(`  delete  ${path}`);
+  for (const path of plan.retained.sort())
+    io.stdout(`  keep    ${path} (migration history)`);
+  for (const name of plan.removePackages) io.stdout(`  npm uninstall ${name}`);
+  for (const item of plan.addPackages)
+    io.stdout(`  npm install ${item.name}@${item.spec}`);
+  if (!dryRun && plan.project.stack !== "typescript" && plan.action === "add") {
+    io.stdout("Apply any new migrations before serving requests.");
+  }
+}
+
+async function projectCommand(
+  command: string,
+  names: string[],
+  directory: string,
+  dryRun: boolean,
+  io: Io,
+): Promise<number> {
+  const project = await openProject(directory);
+  if (command === "list") {
+    if (names.length) throw new UsageError("list takes no feature names.");
+    io.stdout(`${project.root} (${project.stack})`);
+    for (const row of await describeProject(project, io.templateDir)) {
+      const state = row.installed ? "installed" : "available";
+      const kind = row.removable ? "optional" : "core";
+      const requires = row.requires.length
+        ? ` requires ${row.requires.join(", ")};`
+        : "";
+      const needed = row.requiredBy.length
+        ? ` required by ${row.requiredBy.join(", ")}`
+        : "";
+      io.stdout(
+        `${row.id}\t${state}\t${kind}\t${row.name}${requires}${needed}`,
+      );
+    }
+    return 0;
+  }
+  const plan =
+    command === "add"
+      ? await planAdd(project, names, io.templateDir)
+      : await planRemove(project, names);
+  if (!dryRun) await applyPlan(plan);
+  report(plan, dryRun, io);
+  return 0;
+}
 
 function parseList(value: string): string[] {
   const items = value
@@ -92,6 +166,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
         without: { type: "string", short: "w" },
         "list-stacks": { type: "boolean" },
         "list-features": { type: "boolean" },
+        dir: { type: "string", short: "C" },
+        "dry-run": { type: "boolean" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
       },
@@ -109,6 +185,29 @@ export async function run(argv: string[], io: Io): Promise<number> {
         io.stdout(`${id}\t${STACKS[id].label}`);
       }
       return 0;
+    }
+    const [first, ...rest] = positionals;
+    if (first !== undefined && COMMANDS.has(first)) {
+      if (
+        values.stack ??
+        values.features ??
+        values.without ??
+        values["list-features"]
+      ) {
+        throw new UsageError(`${first} does not take generation options.`);
+      }
+      return await projectCommand(
+        first,
+        rest,
+        values.dir ?? io.cwd ?? ".",
+        values["dry-run"] ?? false,
+        io,
+      );
+    }
+    if (values.dir !== undefined || values["dry-run"]) {
+      throw new UsageError(
+        "--dir and --dry-run apply to list, add and remove.",
+      );
     }
     if (values["list-features"]) {
       if (values.stack === undefined) {

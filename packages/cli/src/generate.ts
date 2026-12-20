@@ -3,7 +3,6 @@ import {
   mkdir,
   mkdtemp,
   readdir,
-  readFile,
   rename,
   rm,
   rmdir,
@@ -12,8 +11,6 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { loadTemplate } from "./archive.ts";
 import {
   catalogFromFiles,
@@ -22,6 +19,7 @@ import {
   type FeatureRequest,
 } from "./features.ts";
 import { GenerationError, UsageError } from "./errors.ts";
+import { removeNodePackages } from "./npm.ts";
 import type { StackId } from "./stacks.ts";
 
 export const DEFAULT_TEMPLATE_DIR = fileURLToPath(
@@ -46,37 +44,6 @@ export interface GenerateResult {
   kept: string[];
   removed: string[];
   added: string[];
-}
-
-const run = promisify(execFile);
-
-/** Remove packages with npm itself so package.json and the lockfile stay consistent. */
-async function removeNodePackages(root: string, packages: string[]) {
-  const windows = process.platform === "win32";
-  await run(
-    windows ? "npm.cmd" : "npm",
-    [
-      "uninstall",
-      ...packages,
-      "--package-lock-only",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      "--offline",
-    ],
-    { cwd: root, shell: windows, timeout: 120_000 },
-  );
-  const manifest = JSON.parse(
-    await readFile(join(root, "package.json"), "utf8"),
-  ) as Record<string, Record<string, string> | undefined>;
-  const left = packages.filter(
-    (name) =>
-      manifest.dependencies?.[name] !== undefined ||
-      manifest.devDependencies?.[name] !== undefined,
-  );
-  if (left.length > 0) {
-    throw new GenerationError(`npm did not remove ${left.join(", ")}.`);
-  }
 }
 
 /** Temporary directories that must be removed if the process is interrupted. */

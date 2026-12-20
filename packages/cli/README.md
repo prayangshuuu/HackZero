@@ -18,6 +18,22 @@ Stacks are `typescript` (aliases `ts`, `next`, `nextjs`), `django` (`python`, `p
 
 The target receives only the selected stack's tracked files, with its lockfile and installed `features.json`. It also receives the Supertrack skill and its `.agents` and `.claude` discovery mirrors, `schemas/feature.schema.json`, a standalone `README.md`, `AGENTS.md`, `CLAUDE.md` and a stack `.gitignore`. Generated projects run without this repository or the CLI.
 
+## Change an existing project
+
+Run these inside a generated project, or pass `--dir <project>`:
+
+```sh
+node dist/cli.js list
+node dist/cli.js remove ai-chat --dry-run
+node dist/cli.js remove ai-chat
+node dist/cli.js add ai-chat
+```
+
+- `list` shows installed features, what each requires and what depends on it, and the features this CLI's template can add.
+- `remove` uses the same recipes as generation, so unrelated local edits are kept. It refuses core features, features that a kept feature still requires, and removals that would leave the feature's routes or settings referenced anywhere in the project source. Migration files are kept, because they may already be applied; existing tables and data are untouched. TypeScript packages are removed offline with npm.
+- `add` restores features, and their requirements, from this CLI version's bundled template. It works out how each integration file looks with and without the feature. It refuses a file that has local changes or a different existing file, and it changes nothing until every file can be updated. TypeScript packages are reinstalled with the template's version ranges, which needs registry access. Run new migrations afterwards for Django and Laravel.
+- Both commands support `--dry-run` and apply all changes as one transaction, rolled back on failure. They never read `.env` files, local databases, logs, dependency directories, build output or Laravel runtime storage, and refuse to write through symbolic links.
+
 ## Safety
 
 - `npm run bundle` reads files from the Git index, so stage your changes first. It rejects symbolic links and unmerged entries. It writes versioned, checksummed archives to the ignored `templates/` directory.

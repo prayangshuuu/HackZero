@@ -1,6 +1,6 @@
 # Quality gates
 
-GitHub Actions runs the four jobs below on pushes and pull requests. Shared changes trigger all four checks. Run the same gates locally before committing and verify the checks for the pushed commit.
+GitHub Actions runs the five jobs below on pushes and pull requests. Shared changes trigger all five checks. Run the same gates locally before committing and verify the checks for the pushed commit.
 
 ## TypeScript
 
@@ -59,6 +59,23 @@ composer audit --locked
 The routing and configuration check uses a temporary application key for encrypted sessions. Composer validation reports an advisory about the pending license decision.
 
 From the repository root, run `uv sync --locked --project tests` followed by `uv run --locked --project tests python tests/verify_laravel_isolation.py` after staging intended Laravel files. The check exports the staged stack to a temporary directory. It removes chat files, the route, navigation, configuration keys, environment declarations and the registry entry, and fails on any remaining reference. It then installs from the lockfile, runs lint, tests and a chat absence test, migrates a file database, and checks routes, cached configuration and the dependency audit. Finally, it restores chat from the same source, repeats the checks, and confirms that a saved project survived.
+
+## CLI
+
+Run in `packages/cli` with Node.js 24 or 26 and npm 11.
+
+```sh
+npm ci
+npm run lint
+npm run format:check
+npm run typecheck
+npm run build
+npm test
+npm audit
+npm pack --dry-run
+```
+
+Tests bundle templates from the Git index, so stage intended stack, skill, schema and CLI asset changes first. `npm pack --dry-run` runs the bundle and build and lists the package contents without publishing. The package is private and must not be published without owner authorization.
 
 ## Registry and security
 

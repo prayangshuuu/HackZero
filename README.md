@@ -71,4 +71,6 @@ The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on
 
 Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.
 
-See [architecture](docs/architecture.md), [quality gates](docs/quality-gates.md), [contributing](CONTRIBUTING.md), and the [planned CLI contract](packages/cli/README.md). The license remains a release decision for the owner.
+Generate a standalone copy of one stack with the local CLI: `cd packages/cli && npm ci && npm run bundle && npm run build && node dist/cli.js my-app --stack laravel`. The CLI is not published to npm. See the [CLI guide](packages/cli/README.md).
+
+See [architecture](docs/architecture.md), [quality gates](docs/quality-gates.md) and [contributing](CONTRIBUTING.md). The license remains a release decision for the owner.

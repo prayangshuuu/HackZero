@@ -80,3 +80,6 @@ vendor/
 # Framework output
 /stacks/typescript/next-env.d.ts
 /stacks/django/staticfiles/
+
+# Generated CLI template archives
+/packages/cli/templates/

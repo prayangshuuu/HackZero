@@ -1,0 +1,12 @@
+vendor/
+.env
+.env.*
+!.env.example
+*.sqlite
+.phpunit.cache/
+.phpunit.result.cache
+public/build/
+public/hot
+public/storage
+*.log
+.DS_Store

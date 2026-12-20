@@ -23,3 +23,7 @@ The separately distributed CLI will generate only the selected stack and its com
 The canonical Supertrack skill and both discovery copies are public. Operate on the selected stack, verify metadata against actual files, retain shared integrations, and run applicable quality gates after adding, replacing or removing code. Treat registry errors as a reason to inspect or repair ownership before changing code.
 
 Keep private planning records, reports, secrets, local data and caches outside the public diff. Runtime configuration belongs in host-managed environment variables or ignored local files. Track sanitized examples and dependency locks.
+
+## CLI
+
+`packages/cli` is an independent TypeScript package with no runtime dependencies. A bundle step reads each stack's staged files from the Git index, adds the Supertrack skill and its mirrors, the feature schema and stack-specific README, agent and ignore files, and writes one checksummed JSON archive per stack. Archives avoid npm's handling of dotfiles such as `.gitignore`. The generator verifies the whole archive before writing, stages the project in a temporary sibling directory, and renames it into a new or empty target, so a failed run leaves no partial project.

@@ -19,6 +19,8 @@ class RepositoryHygieneTests(unittest.TestCase):
             "stacks/typescript/node_modules/package/index.js",
             "stacks/django/db.sqlite3",
             "stacks/laravel/vendor/autoload.php",
+            "packages/cli/templates/laravel.json",
+            "packages/cli/dist/cli.js",
         ]
         result = subprocess.run(
             ["git", "check-ignore", "--no-index", "--stdin"],
@@ -36,6 +38,8 @@ class RepositoryHygieneTests(unittest.TestCase):
             "docs/quality-gates.md",
             "stacks/typescript/package-lock.json",
             "stacks/laravel/composer.lock",
+            "packages/cli/package-lock.json",
+            "packages/cli/assets/laravel/gitignore",
             "stacks/django/uv.lock",
             "stacks/laravel/.env.example",
             "stacks/laravel/storage/framework/views/.gitignore",

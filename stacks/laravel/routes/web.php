@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\WorkspaceController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -24,4 +25,17 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');
+    Route::prefix('dashboard/workspace')->name('workspace.')->where(['id' => '[0-9]{1,18}'])->group(function (): void {
+        Route::get('/', [WorkspaceController::class, 'index'])->name('index');
+        Route::post('/projects', [WorkspaceController::class, 'createProject'])->name('projects.create');
+        Route::get('/projects/{id}', [WorkspaceController::class, 'editProject'])->name('projects.edit');
+        Route::put('/projects/{id}', [WorkspaceController::class, 'updateProject'])->name('projects.update');
+        Route::delete('/projects/{id}', [WorkspaceController::class, 'deleteProject'])->name('projects.delete');
+        Route::post('/files', [WorkspaceController::class, 'upload'])->name('files.upload');
+        Route::get('/files/{id}', [WorkspaceController::class, 'download'])->name('files.download');
+        Route::delete('/files/{id}', [WorkspaceController::class, 'deleteFile'])->name('files.delete');
+        Route::post('/email', [WorkspaceController::class, 'email'])->middleware('throttle:8,1')->name('email');
+        Route::post('/notifications/read', [WorkspaceController::class, 'markRead'])->name('notifications.read');
+    });
+
 });

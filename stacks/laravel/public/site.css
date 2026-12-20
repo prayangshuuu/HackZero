@@ -150,3 +150,16 @@ textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.workspace-list {
+  list-style: none;
+  padding: 0;
+}
+.workspace-list > li {
+  border-top: 1px solid var(--line);
+  padding: 0.65rem 0;
+  overflow-wrap: anywhere;
+}
+.workspace-list > li p {
+  margin: 0.3rem 0;
+}

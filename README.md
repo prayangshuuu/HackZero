@@ -61,6 +61,8 @@ php artisan serve
 
 Open `http://127.0.0.1:8000/sign-in` for the local demo. Run `php artisan hackzero:operator operator@example.test` to create a staff account interactively. Laravel uses persistent database sessions and SQLite by default. Enable PHP PDO SQLite for local use. Run `composer test` to test against in-memory SQLite. The key is generated on your machine. For production, serve the `public/` directory with HTTPS, set `APP_ENV=production`, supply an application key using host-managed secrets, and configure `APP_URL` for the actual host. Apply migrations to the configured database. Existing local setups with `SESSION_DRIVER=array` use the database session driver outside tests. Production demo sessions are opt-in with `HACKZERO_DEMO=true`. Blade renders the landing page without frontend build tooling.
 
+Open **Projects, files and notifications** from the Laravel dashboard. Attachments are private and limited to 256 KiB each. Email previews work without SMTP. Staff delivery uses the fixed sender and recipient and the optional TLS SMTP configuration in `stacks/laravel/.env.example`.
+
 ## Maintainer tools
 
 Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.

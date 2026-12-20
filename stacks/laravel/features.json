@@ -179,6 +179,58 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "workspace",
+      "name": "Private projects, files, email and notifications",
+      "status": "installed",
+      "aliases": [
+        "projects",
+        "storage",
+        "email",
+        "notifications"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/WorkspaceController.php",
+        "app/Workspace/Records.php",
+        "app/Mail/WorkspaceTestMessage.php",
+        "resources/views/workspace",
+        "resources/views/mail/workspace-test.blade.php",
+        "database/migrations/2026_01_01_000001_create_workspace_tables.php",
+        "tests/WorkspaceTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "dashboard-navigation",
+        "css",
+        "configuration"
+      ],
+      "routes": [
+        "/dashboard/workspace",
+        "/dashboard/workspace/projects",
+        "/dashboard/workspace/projects/[id]",
+        "/dashboard/workspace/files",
+        "/dashboard/workspace/files/[id]",
+        "/dashboard/workspace/email",
+        "/dashboard/workspace/notifications/read"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "HACKZERO_SMTP_HOST",
+        "HACKZERO_SMTP_USER",
+        "HACKZERO_SMTP_PASSWORD",
+        "HACKZERO_SMTP_FROM",
+        "HACKZERO_SMTP_TO"
+      ],
+      "requires": [
+        "dashboard"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped project, file and notification tables. Preserve previously applied migrations and data when removing the feature.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

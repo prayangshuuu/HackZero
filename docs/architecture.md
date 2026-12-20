@@ -8,6 +8,8 @@ TypeScript workspace features scope records to the server-verified session owner
 
 The Django workspace uses ORM ownership checks for projects, attachments, and notifications. Attachments are stored as bounded database records and downloaded through an authenticated view. Staff-only SMTP is optional and uses a fixed server-configured recipient.
 
+The Laravel workspace uses owner-scoped queries and database-backed attachment storage. Files are returned through an authenticated attachment response. Email previews and recent notifications are private to the owner. Staff can optionally send test mail to a fixed server-configured recipient.
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

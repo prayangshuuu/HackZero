@@ -2,6 +2,9 @@ import { ActionButton, ActionLink, Page, Panel } from "../../../components/ui";
 import { requireSession } from "../../../lib/session";
 import { listSupportTickets } from "../../../lib/support-tickets";
 
+const inputClass =
+  "w-full rounded-2xl border border-[var(--ua-border)] bg-[var(--ua-bg)] px-4 py-2.5 text-sm";
+
 export default async function SupportTicketsPage() {
   const session = await requireSession();
   const isAdmin = session.role === "operator";
@@ -10,46 +13,66 @@ export default async function SupportTicketsPage() {
     isAdmin,
   });
 
+  const openCount = tickets.filter((t) => t.status === "open").length;
+  const activeCount = tickets.filter((t) => t.status === "in_progress").length;
+  const solvedCount = tickets.filter(
+    (t) => t.status === "resolved" || t.status === "closed",
+  ).length;
+
   return (
-    <Page title="Support Tickets">
-      <Panel title="Submit a support request">
+    <Page title="Support" subtitle="Ask us anything. We answer here.">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Panel title="Open" heading="h3">
+          <p className="text-2xl font-bold">{openCount}</p>
+        </Panel>
+        <Panel title="In progress" heading="h3">
+          <p className="text-2xl font-bold">{activeCount}</p>
+        </Panel>
+        <Panel title="Solved" heading="h3">
+          <p className="text-2xl font-bold">{solvedCount}</p>
+        </Panel>
+      </div>
+
+      <Panel title="Ask a question">
         <form
           action="/dashboard/support/manage"
           method="post"
           className="space-y-4"
         >
           <input type="hidden" name="intent" value="create" />
-          <label className="block space-y-1">
-            <span className="text-sm text-slate-300">Subject</span>
-            <input
-              name="subject"
-              required
-              maxLength={160}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-            />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm text-slate-300">Description</span>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block space-y-1.5">
+              <span className="text-sm font-semibold">Subject</span>
+              <input
+                name="subject"
+                required
+                maxLength={160}
+                className={inputClass}
+              />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-sm font-semibold">Priority</span>
+              <select
+                name="priority"
+                defaultValue="medium"
+                className={inputClass}
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </label>
+          </div>
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold">Description</span>
             <textarea
               name="description"
               required
               maxLength={4000}
               rows={3}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+              className={inputClass}
             />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm text-slate-300">Priority</span>
-            <select
-              name="priority"
-              defaultValue="medium"
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
           </label>
           <ActionButton type="submit">Create ticket</ActionButton>
         </form>
@@ -57,22 +80,24 @@ export default async function SupportTicketsPage() {
 
       <Panel title={isAdmin ? "Support queue" : "My support tickets"}>
         {tickets.length === 0 ? (
-          <p className="text-slate-400">No support tickets yet.</p>
+          <p className="text-sm opacity-75">
+            No questions yet. Write to us above and we&apos;ll help.
+          </p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="space-y-3">
             {tickets.map((ticket) => (
               <li
                 key={ticket.id}
-                className="space-y-2 rounded-lg border border-slate-800 bg-slate-950 p-4"
+                className="space-y-2 rounded-2xl border border-[var(--ua-border)] bg-[var(--ua-bg)] p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong>{ticket.subject}</strong>
-                  <span className="text-xs uppercase text-emerald-300">
+                  <span className="ui-badge">
                     {ticket.status} · {ticket.priority}
                   </span>
                 </div>
-                <p className="text-sm text-slate-300">{ticket.description}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm opacity-80">{ticket.description}</p>
+                <p className="text-xs opacity-65">
                   Requester: {ticket.requesterName} · Assigned:{" "}
                   {ticket.assignedToName ?? "Unassigned"}
                 </p>
@@ -87,7 +112,7 @@ export default async function SupportTicketsPage() {
                     <select
                       name="status"
                       defaultValue={ticket.status}
-                      className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-sm"
+                      className="rounded-xl border border-[var(--ua-border)] bg-[var(--ua-panel)] px-3 py-1.5 text-sm"
                     >
                       <option value="open">Open</option>
                       <option value="in_progress">In progress</option>
@@ -98,7 +123,7 @@ export default async function SupportTicketsPage() {
                       name="assignedToName"
                       defaultValue={ticket.assignedToName ?? ""}
                       placeholder="Assign staff name"
-                      className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-sm"
+                      className="rounded-xl border border-[var(--ua-border)] bg-[var(--ua-panel)] px-3 py-1.5 text-sm"
                     />
                     <ActionButton type="submit" secondary>
                       Update queue

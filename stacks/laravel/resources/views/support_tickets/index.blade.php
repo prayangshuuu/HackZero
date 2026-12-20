@@ -2,11 +2,7 @@
 
 @section('title', 'Support | HackZero')
 @section('content')
-<section class="panel" style="margin-bottom:1.25rem">
-    <p class="ua-kicker">Help &amp; queue</p>
-    <h1 style="margin-top:0.6rem;margin-bottom:0.4rem">Support</h1>
-    <p style="margin:0;opacity:0.75">Ask us anything. We answer here.</p>
-</section>
+@include('layouts.page-heading', ['heading' => 'Support', 'description' => 'Open a ticket or follow an existing conversation.'])
 
 <section class="panel">
     <h2>Ask a question</h2>

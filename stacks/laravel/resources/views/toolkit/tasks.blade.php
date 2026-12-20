@@ -2,7 +2,7 @@
 
 @section('title', 'Tasks | HackZero')
 @section('content')
-<h1>Tasks</h1>
+@include('layouts.page-heading', ['heading' => 'Tasks'])
 @if ($errors->any())
     <ul class="error" role="alert">
         @foreach ($errors->all() as $error)

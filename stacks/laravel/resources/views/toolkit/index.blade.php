@@ -2,7 +2,7 @@
 
 @section('title', 'Workspace tools | HackZero')
 @section('content')
-<h1>Workspace tools</h1>
+@include('layouts.page-heading', ['heading' => 'Workspace tools', 'description' => 'Review workspace activity and open your utilities.'])
 <div class="actions">
     <a class="button" href="{{ route('toolkit.tasks') }}">Tasks</a>
     <a class="button outline" href="{{ route('toolkit.text') }}">Text and JSON</a>

@@ -2,7 +2,7 @@
 
 @section('title', 'Edit project | HackZero')
 @section('content')
-<h1>Edit project</h1>
+@include('layouts.page-heading', ['heading' => 'Edit project'])
 <section class="panel">
     <form method="post" action="{{ route('workspace.projects.update', $project->id) }}">
         @csrf

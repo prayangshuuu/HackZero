@@ -5,6 +5,7 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 final class AccountTest extends TestCase
@@ -76,6 +77,74 @@ final class AccountTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_registration_creates_a_member_and_signs_them_in(): void
+    {
+        $password = bin2hex(random_bytes(16));
+
+        $this->get('/sign-in')->assertOk()->assertSee('Create a free account');
+        $this->get('/register')->assertOk()->assertSee('Create your account');
+        $this->post('/register', [
+            'name' => 'New member',
+            'email' => 'MEMBER@example.test',
+            'password' => $password,
+            'password_confirmation' => $password,
+            'is_staff' => true,
+            'is_demo' => true,
+        ])->assertRedirect('/dashboard');
+
+        $user = User::query()->sole();
+        $this->assertSame('member@example.test', $user->email);
+        $this->assertFalse($user->is_demo);
+        $this->assertFalse($user->is_staff);
+        $this->assertTrue(Hash::check($password, $user->password));
+        $this->assertAuthenticatedAs($user);
+        $this->get('/dashboard/operator')->assertForbidden();
+        $this->get('/register')->assertRedirect('/dashboard');
+    }
+
+    public function test_registration_validates_confirmation_length_and_email_uniqueness(): void
+    {
+        $password = bin2hex(random_bytes(16));
+        $member = new User;
+        $member->name = 'Existing member';
+        $member->email = 'member@example.test';
+        $member->password = $password;
+        $member->save();
+
+        $details = ['name' => 'New member', 'email' => 'MEMBER@example.test'];
+        $this->from('/register')->post('/register', $details + [
+            'password' => $password,
+            'password_confirmation' => 'does not match',
+        ])->assertRedirect('/register')->assertSessionHasErrors(['email', 'password'])
+            ->assertSessionMissing('_old_input.password')
+            ->assertSessionMissing('_old_input.password_confirmation');
+
+        $longPassword = str_repeat('é', 37);
+        $this->from('/register')->post('/register', [
+            'name' => 'New member',
+            'email' => 'another@example.test',
+            'password' => $longPassword,
+            'password_confirmation' => $longPassword,
+        ])->assertRedirect('/register')->assertSessionHasErrors('password');
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_successful_login_can_remember_a_member(): void
+    {
+        $password = bin2hex(random_bytes(16));
+        $member = new User;
+        $member->name = 'Existing member';
+        $member->email = 'member@example.test';
+        $member->password = $password;
+        $member->save();
+
+        $this->post('/sign-in', ['email' => $member->email, 'password' => $password, 'remember' => '1'])
+            ->assertRedirect('/dashboard')
+            ->assertCookie(Auth::guard('web')->getRecallerName());
+        $this->assertAuthenticatedAs($member);
+    }
+
     public function test_demo_can_be_disabled(): void
     {
         config(['hackzero.demo' => false]);
@@ -89,6 +158,7 @@ final class AccountTest extends TestCase
         $this->app->instance('env', 'local');
 
         $this->post('/demo')->assertStatus(419);
+        $this->post('/register')->assertStatus(419);
         $this->assertDatabaseCount('users', 0);
     }
 }

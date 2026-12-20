@@ -26,6 +26,7 @@ HOOKS = (
     "routes/web.php",
     "routes/api.php",
     "resources/views/dashboard/index.blade.php",
+    "resources/views/layouts/sidebar.blade.php",
     "config/hackzero.php",
     ".env.example",
     "features.json",
@@ -78,8 +79,12 @@ def remove_chat(app):
     )
     cut(
         app / "resources/views/dashboard/index.blade.php",
-        '    <a class="button outline" href="{{ route(\'ai.index\') }}">'
-        "AI RAG &amp; provider</a>\n",
+        "        ['route' => 'ai.index', 'tag' => 'AI', 'title' => 'AI RAG & provider', "
+        "'description' => 'Ask questions and browse the document tools.'],\n",
+    )
+    cut(
+        app / "resources/views/layouts/sidebar.blade.php",
+        "            ['ai.index', 'AI RAG & provider'],\n",
     )
     cut(
         app / "config/hackzero.php",

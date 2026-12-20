@@ -1,0 +1,256 @@
+.settings-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.settings-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: #343434;
+  color: #fff8f3;
+}
+
+.settings-hero::before,
+.settings-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.settings-hero::before {
+  inset: -7rem -4rem auto auto;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 50%;
+  background: rgb(255 127 80 / 20%);
+}
+
+.settings-hero::after {
+  inset: auto 33.333% 0;
+  height: 1px;
+  background: rgb(255 127 80 / 60%);
+}
+
+.settings-hero-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  border: 1px solid rgb(255 248 243 / 15%);
+  border-radius: 1rem;
+  background: rgb(255 248 243 / 10%);
+  color: var(--coral);
+}
+
+.settings-hero-copy h1 {
+  margin: 0;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.settings-hero-copy p {
+  margin: 0.25rem 0 0;
+  color: rgb(255 248 243 / 75%);
+  font-size: 0.875rem;
+}
+
+.settings-hero-copy .settings-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.settings-card,
+.settings-tabs,
+.settings-feedback {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+.settings-card,
+.settings-feedback {
+  padding: 1.5rem;
+}
+
+.settings-page .settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0.5rem;
+}
+
+.settings-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-tabs a:hover {
+  background: var(--surface);
+}
+
+.settings-tabs a[aria-current="page"] {
+  background: #343434;
+  color: #fff8f3;
+}
+
+.settings-card h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.settings-description {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.settings-form,
+.settings-values {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.settings-form .settings-field label {
+  font-size: 0.875rem;
+}
+
+.settings-form .settings-field input {
+  width: 100%;
+  max-width: none;
+  min-height: 2.5rem;
+  margin: 0.375rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+  font-size: 0.875rem;
+}
+
+.settings-form .settings-field input[type="color"] {
+  width: 4rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface) 60%, var(--panel));
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.settings-switch-row small,
+.settings-field small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.settings-form input.settings-switch {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0.125rem;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.settings-form input.settings-switch::before {
+  content: "";
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: #fff8f3;
+}
+
+.settings-form input.settings-switch:checked {
+  border-color: #bc5635;
+  background: var(--coral);
+}
+
+.settings-form input.settings-switch:checked::before {
+  justify-self: end;
+}
+
+.settings-form .settings-save {
+  min-height: 2.5rem;
+  padding-inline: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.settings-values {
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.settings-values > div {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.settings-values dt,
+.settings-values dd {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.settings-values dd {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+}
+
+@media (min-width: 40rem) {
+  .settings-hero {
+    flex-direction: row;
+    align-items: center;
+    min-height: 12rem;
+  }
+
+  .settings-hero-tile {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .settings-hero-copy h1 {
+    font-size: 1.875rem;
+  }
+}

@@ -2,7 +2,7 @@
 
 @section('title', 'Audit Logs | HackZero')
 @section('content')
-<h1>Audit Logs</h1>
+@include('layouts.page-heading', ['heading' => 'Audit Logs', 'description' => 'Review recent platform activity.'])
 <section class="panel">
     <h2>Recent platform activity</h2>
     @if ($logs->isNotEmpty())

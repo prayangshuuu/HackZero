@@ -5,7 +5,9 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 final class DashboardsTest extends TestCase
 {
@@ -29,6 +31,42 @@ final class DashboardsTest extends TestCase
         ])->save();
 
         return $user;
+    }
+
+    public function test_web_dashboards_show_owner_scoped_activity_and_staff_tools(): void
+    {
+        $member = $this->makeUser('member@example.test', false);
+        $staff = $this->makeUser('staff@example.test', true);
+        $projectsInstalled = Schema::hasTable('workspace_projects');
+        if ($projectsInstalled) {
+            DB::table('workspace_projects')->insert([
+                ['user_id' => $member->id, 'title' => 'Member project'],
+                ['user_id' => $staff->id, 'title' => 'Staff project'],
+            ]);
+        }
+
+        $this->actingAs($member)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Welcome back,')
+            ->assertViewHas('member.projects', $projectsInstalled ? 1 : 0)
+            ->assertDontSee('Operator dashboard');
+        $this->get('/dashboard/dashboards')
+            ->assertOk()
+            ->assertSee('User Dashboard')
+            ->assertDontSee('Admin Dashboard')
+            ->assertViewHas('operator', fn ($operator) => $operator === null);
+        $this->get('/dashboard/operator')->assertForbidden();
+
+        $this->actingAs($staff)
+            ->get('/dashboard/dashboards')
+            ->assertOk()
+            ->assertSee('Admin Dashboard')
+            ->assertSee('Operator console');
+        $this->get('/dashboard/operator')
+            ->assertOk()
+            ->assertSee('Operator dashboard')
+            ->assertViewHas('operator.users', 2);
     }
 
     public function test_role_based_dashboards_api(): void

@@ -18,7 +18,7 @@ use Throwable;
 /** Renders every exception under /api in the shared contract's error format. */
 final class ApiErrors
 {
-    public static function register(Exceptions $exceptions): void
+    public static function configure(Exceptions $exceptions): void
     {
         $exceptions->render(function (Throwable $error, Request $request): ?JsonResponse {
             return $request->is('api', 'api/*') ? self::render($error) : null;

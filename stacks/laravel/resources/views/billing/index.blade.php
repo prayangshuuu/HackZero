@@ -2,7 +2,7 @@
 
 @section('title', 'Billing & Plans | HackZero')
 @section('content')
-<h1>Billing &amp; Plans</h1>
+@include('layouts.page-heading', ['heading' => 'Billing & Plans'])
 @if ($message !== '')
     <p class="panel">{{ $message }}</p>
 @endif

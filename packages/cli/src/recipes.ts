@@ -363,6 +363,8 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "\nRoute::middleware('guest')->group(function (): void {\n" +
           "    Route::view('/sign-in', 'auth.login')->name('login');\n" +
           "    Route::post('/sign-in', [SessionController::class, 'store'])->middleware('throttle:8,1')->name('login.store');\n" +
+          "    Route::view('/register', 'auth.register')->name('register');\n" +
+          "    Route::post('/register', [SessionController::class, 'register'])->middleware('throttle:8,1,register')->name('register.store');\n" +
           "    Route::post('/demo', [SessionController::class, 'demo'])->middleware('throttle:8,1')->name('demo');\n" +
           "});\n" +
           "\nRoute::middleware('auth')->group(function (): void {\n" +
@@ -378,15 +380,29 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "resources/views/layouts/app.blade.php",
         find:
-          "            <a href=\"{{ route('dashboard') }}\">Dashboard</a>\n" +
-          "            @auth\n" +
-          '                <form method="post" action="{{ route(\'logout\') }}">\n' +
-          "                    @csrf\n" +
-          '                    <button class="outline" type="submit">Sign out</button>\n' +
-          "                </form>\n" +
-          "            @else\n" +
-          '                <a class="button outline" href="{{ route(\'login\') }}">Sign in</a>\n' +
-          "            @endauth\n",
+          "    @auth\n" +
+          '        <link rel="stylesheet" href="{{ asset(\'navigation.css\') }}">\n' +
+          "        <script src=\"{{ asset('navigation.js') }}\" defer></script>\n" +
+          "    @endauth\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find: "@auth\n" + "    @include('layouts.navigation')\n" + "@else\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find:
+          "                @if (Route::has('login'))\n" +
+          '                    <a class="button outline" href="{{ route(\'login\') }}">Sign in</a>\n' +
+          '                    <a class="button" href="{{ route(\'register\') }}">Create account</a>\n' +
+          "                @endif\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find:
+          "@endauth\n" +
+          '<main id="main" tabindex="-1" @auth class="app-main" @endauth>',
+        replace: '<main id="main" tabindex="-1">',
       },
       {
         path: "resources/views/home.blade.php",
@@ -418,6 +434,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     workspace: [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['workspace.index', 'Projects and files', 'workspace.*'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\WorkspaceController;\n",
@@ -454,7 +474,11 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button" href="{{ route(\'workspace.index\') }}">Projects, files and notifications</a>\n',
+        find: "        ['route' => 'workspace.index', 'tag' => 'Workspace', 'title' => 'Projects, files and notifications', 'description' => 'Manage your projects and their attachments.'],\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find: "    if (Route::has('workspace.index')) {\n        $heroLinks[] = ['route' => 'workspace.index', 'label' => 'Open workspace'];\n    }\n",
       },
       {
         path: ".env.example",
@@ -465,6 +489,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     toolkit: [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['toolkit.index', 'Workspace tools', 'toolkit.*'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\ToolkitController;\n",
@@ -496,10 +524,14 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'toolkit.index\') }}">Workspace tools</a>\n',
+        find: "        ['route' => 'toolkit.index', 'tag' => 'Toolkit', 'title' => 'Workspace tools', 'description' => 'Track tasks and inspect text.'],\n",
       },
     ],
     ai: [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['ai.index', 'AI RAG & provider'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\AiController;\n",
@@ -525,7 +557,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'ai.index\') }}">AI RAG &amp; provider</a>\n',
+        find: "        ['route' => 'ai.index', 'tag' => 'AI', 'title' => 'AI RAG & provider', 'description' => 'Ask questions and browse the document tools.'],\n",
       },
       {
         path: "config/hackzero.php",
@@ -544,6 +576,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     dashboards: [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['dashboards.index', 'Role dashboards'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\RoleDashboardsController;\n",
@@ -565,10 +601,14 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button" href="{{ route(\'dashboards.index\') }}">Role dashboards</a>\n',
+        find: "        ['route' => 'dashboards.index', 'title' => 'Role dashboards', 'description' => 'Review your workspace activity.', 'icon' => 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],\n",
       },
     ],
     "system-settings": [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['settings.index', 'System settings'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\SystemSettingsController;\n",
@@ -592,10 +632,18 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'settings.index\') }}">System settings</a>\n',
+        find: "        ['route' => 'settings.index', 'title' => 'System settings', 'description' => 'Review platform configuration.', 'icon' => 'M4 7h16M4 17h16M8 4v6m8 4v6'],\n",
+      },
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'settings.index', 'tag' => 'Settings', 'title' => 'System settings', 'description' => 'Manage platform settings and feature availability.'],\n",
       },
     ],
     "audit-logs": [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['audit_logs.index', 'Audit logs'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\AuditLogsController;\n",
@@ -617,13 +665,18 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find:
-          "    @if (auth()->user()->is_staff)\n" +
-          '        <a class="button outline" href="{{ route(\'audit_logs.index\') }}">Audit logs</a>\n' +
-          "    @endif\n",
+        find: "        $shortcuts[] = ['route' => 'audit_logs.index', 'title' => 'Audit logs', 'description' => 'Review platform changes.', 'icon' => 'M5 3h10l4 4v14H5zM9 12h6m-6 4h6'];\n",
+      },
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'audit_logs.index', 'tag' => 'Activity', 'title' => 'Audit logs', 'description' => 'Review recorded changes to the platform.'],\n",
       },
     ],
     "support-tickets": [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['support.index', 'Support tickets'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\SupportTicketsController;\n",
@@ -650,10 +703,18 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'support.index\') }}">Support tickets</a>\n',
+        find: "        ['route' => 'support.index', 'tag' => 'Support', 'title' => 'Support tickets', 'description' => 'Open a request or check on an existing ticket.'],\n",
+      },
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'support.index', 'tag' => 'Support', 'title' => 'Support queue', 'description' => 'Review open and in-progress tickets.'],\n",
       },
     ],
     billing: [
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['billing.index', 'Billing & plans'],\n",
+      },
       {
         path: "routes/web.php",
         find: "use App\\Http\\Controllers\\BillingController;\n",
@@ -678,7 +739,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/dashboard/index.blade.php",
-        find: '    <a class="button outline" href="{{ route(\'billing.index\') }}">Billing &amp; plans</a>\n',
+        find: "        ['route' => 'billing.index', 'title' => 'Billing & plans', 'description' => 'View your existing plans and invoices.', 'icon' => 'M3 7h18v11H3zM3 10h18M7 14h3'],\n",
       },
       {
         path: "config/hackzero.php",

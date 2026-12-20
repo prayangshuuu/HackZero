@@ -1,0 +1,33 @@
+<aside class="app-sidebar">
+    @include('layouts.sidebar')
+</aside>
+
+<dialog class="app-drawer" id="app-drawer" aria-label="Navigation">
+    <form method="dialog" class="drawer-close">
+        <button class="icon-button" type="submit" aria-label="Close navigation" autofocus>×</button>
+    </form>
+    @include('layouts.sidebar')
+</dialog>
+
+<header class="app-topbar">
+    <button class="icon-button drawer-toggle" type="button" aria-label="Open navigation" aria-controls="app-drawer" aria-expanded="false">
+        <span class="menu-icon" aria-hidden="true"></span>
+    </button>
+    <div class="app-account-actions">
+        @include('layouts.theme-toggle')
+        <details class="account-menu">
+            <summary>
+                <span class="account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                <span class="account-name">{{ auth()->user()->name }}</span>
+            </summary>
+            <div class="account-menu-body">
+                <strong>{{ auth()->user()->name }}</strong>
+                <span>{{ auth()->user()->email }}</span>
+                <form method="post" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="button outline" type="submit">Sign out</button>
+                </form>
+            </div>
+        </details>
+    </div>
+</header>

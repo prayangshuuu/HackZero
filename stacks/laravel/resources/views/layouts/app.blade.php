@@ -3,32 +3,43 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF8F3">
     <title>@yield('title', 'HackZero')</title>
+    <script src="{{ asset('site.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('site.css') }}">
+    @auth
+        <link rel="stylesheet" href="{{ asset('navigation.css') }}">
+        <script src="{{ asset('navigation.js') }}" defer></script>
+    @endauth
+    @stack('styles')
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header>
-    <nav aria-label="Primary">
-        <a class="brand" href="{{ route('home') }}">HackZero</a>
-        <div class="actions">
-            <a href="{{ route('dashboard') }}">Dashboard</a>
-            @auth
-                <form method="post" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="outline" type="submit">Sign out</button>
-                </form>
-            @else
-                <a class="button outline" href="{{ route('login') }}">Sign in</a>
-            @endauth
-        </div>
-    </nav>
-</header>
-<main id="main">
+@auth
+    @include('layouts.navigation')
+@else
+    <header class="public-header">
+        <nav aria-label="Primary">
+            <a class="brand" href="{{ route('home') }}">HackZero</a>
+            <div class="actions">
+                @include('layouts.theme-toggle')
+                @if (Route::has('login'))
+                    <a class="button outline" href="{{ route('login') }}">Sign in</a>
+                    <a class="button" href="{{ route('register') }}">Create account</a>
+                @endif
+            </div>
+        </nav>
+    </header>
+@endauth
+<main id="main" tabindex="-1" @auth class="app-main" @endauth>
     @if (session('status'))
         <p class="notice" role="status">{{ session('status') }}</p>
     @endif
     @yield('content')
 </main>
+<footer class="site-footer">
+    <a class="brand" href="{{ route('home') }}">HackZero</a>
+    <a href="{{ url('/health') }}">System health</a>
+</footer>
 </body>
 </html>

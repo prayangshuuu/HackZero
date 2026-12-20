@@ -103,7 +103,12 @@
       "removable": false,
       "ownedPaths": [
         "public/site.css",
-        "resources/views/layouts"
+        "public/site.js",
+        "public/fonts",
+        "resources/views/layouts/app.blade.php",
+        "resources/views/layouts/page-heading.blade.php",
+        "resources/views/layouts/theme-toggle.blade.php",
+        ".editorconfig"
       ],
       "sharedHooks": [
         "layout-navigation"
@@ -132,6 +137,15 @@
         "app/Models/User.php",
         "app/Http/Controllers/SessionController.php",
         "resources/views/auth",
+        "resources/views/layouts/navigation.blade.php",
+        "resources/views/layouts/sidebar.blade.php",
+        "public/auth.css",
+        "public/auth.js",
+        "public/dashboard.css",
+        "public/navigation.css",
+        "public/navigation.js",
+        "app/Dashboard/Metrics.php",
+        "tests/NavigationTest.php",
         "routes/console.php",
         "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php",
         "tests/AccountTest.php",
@@ -154,6 +168,7 @@
       ],
       "routes": [
         "/sign-in",
+        "/register",
         "/sign-out",
         "/demo",
         "/dashboard",
@@ -370,6 +385,7 @@
         "app/Http/Controllers/SystemSettingsController.php",
         "app/Http/Controllers/Api/SystemSettingsApiController.php",
         "resources/views/settings",
+        "public/settings.css",
         "database/migrations/2026_01_01_000004_create_system_settings.php",
         "tests/SystemSettingsTest.php"
       ],

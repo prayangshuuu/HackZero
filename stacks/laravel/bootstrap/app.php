@@ -13,6 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware()
     ->withExceptions(function (Exceptions $exceptions): void {
-        ApiErrors::register($exceptions);
+        ApiErrors::configure($exceptions);
     })
     ->create();

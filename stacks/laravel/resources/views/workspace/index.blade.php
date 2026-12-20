@@ -2,7 +2,7 @@
 
 @section('title', 'Workspace | HackZero')
 @section('content')
-<h1>Workspace</h1>
+@include('layouts.page-heading', ['heading' => 'Workspace', 'description' => 'Manage your projects, private files, and notifications.'])
 @if ($errors->any())
     <ul class="error" role="alert">
         @foreach ($errors->all() as $error)

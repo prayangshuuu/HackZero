@@ -2,7 +2,7 @@
 
 @section('title', 'Text and JSON | HackZero')
 @section('content')
-<h1>Text and JSON</h1>
+@include('layouts.page-heading', ['heading' => 'Text and JSON'])
 @if ($errors->any())
     <ul class="error" role="alert">
         @foreach ($errors->all() as $error)

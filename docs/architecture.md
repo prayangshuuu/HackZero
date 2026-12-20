@@ -12,6 +12,8 @@ The Django workspace uses ORM ownership checks for projects, attachments, and no
 
 The Laravel workspace uses owner-scoped queries and database-backed attachment storage. Files are returned through an authenticated attachment response. Email previews and recent notifications are private to the owner. Staff can optionally send test mail to a fixed server-configured recipient. Laravel workspace tools derive counts from owner-scoped queries and store only task records. Text inspection and chat render their results directly, so submitted text is not flashed to the session store. The optional staff-only OpenAI adapter uses the framework HTTP client with fixed endpoint, timeouts, no redirects and a bounded response body.
 
+The Laravel UI uses Blade and the self-hosted Manrope, Coral, Floral White and Jet design system. The base app ships the public layout and saved light/dark theme. The auth kit owns sign-in, registration and responsive member/operator navigation. Installed kits add their links to that navigation. The [Laravel starter guide](../packages/cli/assets/laravel/README.md#blade-design-workflow) documents the frontend workflow.
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

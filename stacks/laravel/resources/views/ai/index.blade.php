@@ -2,7 +2,7 @@
 
 @section('title', 'AI RAG & Provider | HackZero')
 @section('content')
-<h1>AI RAG &amp; Provider</h1>
+@include('layouts.page-heading', ['heading' => 'AI RAG & Provider'])
 @if ($message !== '')
     <p class="panel">{{ $message }}</p>
 @endif

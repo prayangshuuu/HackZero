@@ -1,53 +1,48 @@
-@extends('layouts.app')
+@extends('auth.layout')
 
-@section('title', 'Sign in | HackZero')
-@section('content')
-<div class="auth-split">
-    <section class="panel">
-        <p class="ua-kicker">Your account</p>
-        <h1 style="margin-top:0.75rem">Sign in</h1>
-        <p>Use your Laravel account or continue with the demo workspace.</p>
-        <form method="post" action="{{ route('login.store') }}">
-            @csrf
-            <label for="email">Email address</label>
-            <input id="email" name="email" type="email" autocomplete="username" value="{{ old('email') }}" required>
-            @error('email') <p class="error" role="alert">{{ $message }}</p> @enderror
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
-            @error('password') <p class="error" role="alert">{{ $message }}</p> @enderror
-            <button type="submit">Sign in</button>
-        </form>
-        @if (config('hackzero.demo'))
-            <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
-            <p class="ua-label" style="margin-bottom:0.25rem">Demo accounts</p>
-            <p style="margin-top:0;font-size:0.85rem;opacity:0.8">Pick one to sign in instantly.</p>
-            <div style="display:grid;gap:0.5rem">
-                <form method="post" action="{{ route('demo') }}" style="margin:0">
-                    @csrf
-                    <input type="hidden" name="role" value="member">
-                    <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
-                        <span>Demo Member</span>
-                        <span style="font-size:0.8rem;opacity:0.75">member@demo.local →</span>
-                    </button>
-                </form>
-                <form method="post" action="{{ route('demo') }}" style="margin:0">
-                    @csrf
-                    <input type="hidden" name="role" value="admin">
-                    <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
-                        <span>Demo Admin</span>
-                        <span style="font-size:0.8rem;opacity:0.75">admin@demo.local →</span>
-                    </button>
-                </form>
-            </div>
-        @endif
-    </section>
-    <aside class="auth-aside">
-        <p class="edition" style="margin:0">HackZero Workspace</p>
-        <div>
-            <h2 style="font-size:1.75rem;margin-bottom:0.75rem">Ship any MVP from one modular boilerplate.</h2>
-            <p style="opacity:0.8">Role-based dashboards, system settings, billing, audit logs, support tickets, and configurable AI RAG — synced across TypeScript, Django, Laravel, and Flutter.</p>
-        </div>
-        <p style="font-size:0.8rem;opacity:0.7;margin:0">Free-tier-first · Server-verified sessions</p>
-    </aside>
+@section('title', 'Sign in')
+@section('form')
+<div class="auth-intro">
+    <p class="auth-label">Your account</p>
+    <h1 id="auth-title">Sign in</h1>
+    <p class="auth-lede">Use the email you signed up with.</p>
 </div>
+@if (session('status'))
+    <p role="status">{{ session('status') }}</p>
+@endif
+<form method="post" action="{{ route('login.store') }}" class="auth-fields">
+    @csrf
+    @include('auth.field', [
+        'id' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'username',
+        'maxlength' => 254, 'placeholder' => 'you@example.com', 'autofocus' => true,
+    ])
+    @include('auth.field', [
+        'id' => 'password', 'label' => 'Password', 'type' => 'password', 'autocomplete' => 'current-password',
+    ])
+    <label class="auth-remember" for="remember">
+        <input id="remember" type="checkbox" name="remember" value="1" @checked(old('remember'))>
+        <span>Keep me signed in for 30 days</span>
+    </label>
+    <button type="submit" class="auth-submit">Sign in</button>
+</form>
+<p class="auth-switch">New here? <a href="{{ route('register') }}">Create a free account</a></p>
+
+@if (config('hackzero.demo'))
+    <div class="auth-demo">
+        <h2 class="auth-label">Demo accounts</h2>
+        <p class="auth-small">Pick one to sign in instantly.</p>
+        <div class="auth-demo-choices">
+            @foreach (['member' => 'Demo Member', 'admin' => 'Demo Admin'] as $role => $label)
+                <form method="post" action="{{ route('demo') }}">
+                    @csrf
+                    <input type="hidden" name="role" value="{{ $role }}">
+                    <button type="submit">
+                        <span>{{ $label }}</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+            @endforeach
+        </div>
+    </div>
+@endif
 @endsection

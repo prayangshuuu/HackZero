@@ -43,3 +43,11 @@ composer audit --locked
 ## Deploy
 
 Serve the `public/` directory over HTTPS with `APP_ENV=production`, an application key from host-managed secrets, and `APP_URL` set to the real host. Apply migrations to the configured database. Installed kits list their settings in `.env.example` and under `environmentNames` in `features.json`.
+
+## Blade design workflow
+
+Use Manrope, Floral White surfaces, Jet text and Coral for primary actions. In dark mode, use Jet for the canvas, a lighter Jet surface for cards and Floral White for text. Use Jet text on Coral buttons in both modes. Use hairline borders and flat surfaces, with pill buttons, rounded fields and rounded cards.
+
+Extend `layouts.app` for new pages. Use the shared page heading for workbench screens, `.panel` for related fields or records, and `.button` or `.button.outline` for links that act as buttons. The auth kit has a dedicated guest layout for account forms. Keep navigation entries and views inside their owning kit or document the shared integration in the manifest and its CLI removal recipe.
+
+Use real links for navigation and native forms for mutations. Apply authorization and validation in the controller, include CSRF protection, and make success, errors and empty states readable without relying on color. Give buttons accessible names and preserve visible focus. Load page-specific CSS through the `styles` stack and keep JavaScript in local assets. Test the narrow viewport and both themes, then run the checks above.

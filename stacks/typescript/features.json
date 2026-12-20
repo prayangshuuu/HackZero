@@ -15,7 +15,8 @@
         "app/layout.tsx",
         "app/globals.css",
         "app/loading.tsx",
-        "app/error.tsx"
+        "app/error.tsx",
+        ".env.example"
       ],
       "sharedHooks": [],
       "routes": [],
@@ -65,7 +66,6 @@
       "aliases": [],
       "removable": false,
       "ownedPaths": [
-        ".env.example",
         "app/sign-in",
         "app/auth/session",
         "lib/session.ts",
@@ -115,6 +115,42 @@
       "requires": ["core"],
       "conflicts": [],
       "dataNotes": "Presentation only.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "database",
+      "name": "Local and remote workspace database",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": ["lib/database.ts"],
+      "sharedHooks": ["environment-example"],
+      "routes": [],
+      "packages": ["@libsql/client"],
+      "environmentNames": [
+        "HACKZERO_DATABASE_URL",
+        "HACKZERO_DATABASE_TOKEN",
+        "HACKZERO_DATABASE_FILE"
+      ],
+      "requires": ["core"],
+      "conflicts": [],
+      "dataNotes": "SQLite file by default. Optional hosted libSQL. Features own their schema.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "workspace",
+      "name": "Workspace projects, profiles and fixtures",
+      "status": "installed",
+      "aliases": ["projects", "profiles"],
+      "removable": true,
+      "ownedPaths": ["lib/workspace", "app/dashboard/workspace"],
+      "sharedHooks": ["dashboard-navigation"],
+      "routes": ["/dashboard/workspace", "/dashboard/workspace/manage"],
+      "packages": [],
+      "environmentNames": [],
+      "requires": ["database", "dashboard"],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped profiles and projects. Keep existing tables and data when removing the feature.",
       "verification": ["stack-smoke"]
     }
   ]

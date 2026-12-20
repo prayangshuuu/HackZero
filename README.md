@@ -22,6 +22,8 @@ Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a 
 
 Open `/sign-in` for an isolated member demo. The optional operator dashboard needs two independently generated high-entropy values: a stable `HACKZERO_SESSION_KEY` and `HACKZERO_OPERATOR_TOKEN`. Keep the operator token unset on public demo instances. Without a session key, a single local server generates an ephemeral signing key. Set a shared key of at least 32 bytes on multi-instance hosts such as Vercel, and set `HACKZERO_ORIGIN` to the exact HTTPS origin if needed behind a proxy. Sessions expire after 30 minutes. Signing out clears the browser cookie. Rotate the session key to invalidate existing sessions.
 
+From the dashboard, open **Workspace** to edit a profile, manage projects, or load fictional samples. In a local checkout the database defaults to the ignored `.hackzero.db` file. Configure `HACKZERO_DATABASE_FILE` for a persistent volume or use `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for a shared libSQL database. The no-credentials Vercel demo uses instance-local scratch storage. Shared or durable data on Vercel requires a remote database. Signing in to a new demo creates a new workspace identity.
+
 ### Django
 
 ```sh

@@ -19,3 +19,13 @@ export function redirectTo(path: string) {
     headers: { Location: path, "Cache-Control": "no-store" },
   });
 }
+
+export function hasFormBody(request: Request, type: string, limit: number) {
+  const length = Number(request.headers.get("content-length"));
+  return (
+    request.headers.get("content-type")?.split(";")[0] === type &&
+    Number.isInteger(length) &&
+    length > 0 &&
+    length <= limit
+  );
+}

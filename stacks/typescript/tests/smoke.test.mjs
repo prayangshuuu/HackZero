@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer } from "node:net";
 import { after, before, test } from "node:test";
 import { setTimeout } from "node:timers/promises";
@@ -9,8 +12,10 @@ import { setTimeout } from "node:timers/promises";
 const operatorToken = randomBytes(32).toString("hex");
 let server;
 let baseUrl;
+let dataDirectory;
 
 before(async () => {
+  dataDirectory = await mkdtemp(join(tmpdir(), "hackzero-test-"));
   const reservation = createServer().listen(0, "127.0.0.1");
   await once(reservation, "listening");
   const { port } = reservation.address();
@@ -33,6 +38,9 @@ before(async () => {
         HACKZERO_SESSION_KEY: randomBytes(32).toString("hex"),
         HACKZERO_OPERATOR_TOKEN: operatorToken,
         HACKZERO_ORIGIN: baseUrl,
+        HACKZERO_DATABASE_URL: "",
+        HACKZERO_DATABASE_TOKEN: "",
+        HACKZERO_DATABASE_FILE: join(dataDirectory, "workspace.db"),
       },
     },
   );
@@ -58,6 +66,7 @@ after(async () => {
     server.kill();
     await exited;
   }
+  if (dataDirectory) await rm(dataDirectory, { recursive: true, force: true });
 });
 
 test("landing identifies the edition", async () => {
@@ -149,4 +158,102 @@ test("cross-origin sign-in is rejected", async () => {
   const response = await signIn({ intent: "demo" }, "https://example.invalid");
   assert.equal(response.status, 403);
   assert.equal(response.headers.get("set-cookie"), null);
+});
+
+async function demoCookie() {
+  const response = await signIn({ intent: "demo" });
+  return response.headers.get("set-cookie").split(";")[0];
+}
+
+function postForm(path, cookie, form, origin = baseUrl) {
+  return fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: origin },
+    body: new URLSearchParams(form),
+    redirect: "manual",
+  });
+}
+
+test("workspace profiles, CRUD, samples and object authorization", async () => {
+  const owner = await demoCookie();
+  const visitor = await demoCookie();
+  const path = "/dashboard/workspace";
+  const read = async (cookie) =>
+    (await fetch(`${baseUrl}${path}`, { headers: { Cookie: cookie } })).text();
+  const mutate = (cookie, form, origin) =>
+    postForm(`${path}/manage`, cookie, form, origin);
+
+  assert.equal(
+    (await mutate(owner, { intent: "save-profile", name: "Ada Demo" })).status,
+    303,
+  );
+  assert.equal(
+    (await mutate(owner, { intent: "add-project", title: "Owner project" }))
+      .status,
+    303,
+  );
+  const content = await read(owner);
+  assert.match(content, /Ada Demo/);
+  assert.match(content, /Owner project/);
+  const id = content.match(/name="id" value="([a-f0-9-]{36})"/)?.[1];
+  assert.ok(id);
+
+  assert.doesNotMatch(await read(visitor), /Ada Demo|Owner project/);
+  assert.equal(
+    (await mutate(visitor, { intent: "delete-project", id })).status,
+    404,
+  );
+  assert.equal(
+    (
+      await mutate(visitor, {
+        intent: "rename-project",
+        id,
+        title: "Visitor edit",
+      })
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await mutate(
+        owner,
+        { intent: "delete-project", id },
+        "https://example.invalid",
+      )
+    ).status,
+    403,
+  );
+
+  const invalid = await mutate(owner, { intent: "add-project", title: "  " });
+  assert.equal(invalid.headers.get("location"), `${path}?error=title`);
+  assert.equal(
+    (
+      await mutate(owner, {
+        intent: "rename-project",
+        id,
+        title: "Edited project",
+      })
+    ).status,
+    303,
+  );
+  assert.match(await read(owner), /Edited project/);
+  assert.equal(
+    (await mutate(owner, { intent: "delete-project", id })).status,
+    303,
+  );
+  assert.doesNotMatch(await read(owner), /Edited project/);
+
+  for (const attempt of [1, 2]) {
+    assert.equal(
+      (await mutate(owner, { intent: "seed" })).status,
+      303,
+      `Seed ${attempt}`,
+    );
+  }
+  const seeded = await read(owner);
+  assert.equal(
+    (seeded.match(/name="id" value="sample-project"/g) ?? []).length,
+    1,
+  );
+  assert.match(seeded, /Ada Demo/);
 });

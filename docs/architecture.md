@@ -4,6 +4,8 @@ HackZero keeps Next.js, Django, and Laravel in separate directories under `stack
 
 Each edition exposes a landing page and a health endpoint. Next.js also provides sign-in and server-guarded member and operator dashboards. The starter health payload contains only `{"status":"ok"}`. Django isolates its development settings and local SQLite configuration from production. Laravel uses local in-memory sessions and server-side keys. Next.js uses server-side session configuration and requires no external provider credentials.
 
+TypeScript workspace features scope records to the server-verified session owner. Local SQLite and optional remote libSQL share parameterized queries. Each feature manages its schema. Use a shared database for persistent multi-instance deployments.
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

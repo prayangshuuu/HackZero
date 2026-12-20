@@ -59,6 +59,9 @@ const SKIPPED_PATHS: Record<StackId, readonly string[]> = {
   django: ["media"],
   laravel: ["storage", "bootstrap/cache", "public/storage"],
 };
+/** Generated build and test caches, which are rebuilt and never hold source. */
+const SKIPPED_FILES =
+  /(?:\.tsbuildinfo|^next-env\.d\.ts|^\.phpunit\.result\.cache|^\.coverage)$/;
 const MAX_SCANNED_FILE = 2 * 1024 * 1024;
 
 export interface Project {
@@ -132,7 +135,7 @@ async function readProjectFiles(
         }
         continue;
       }
-      if (!entry.isFile()) continue;
+      if (!entry.isFile() || SKIPPED_FILES.test(entry.name)) continue;
       try {
         checkTemplatePath(path);
       } catch {

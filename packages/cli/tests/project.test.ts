@@ -222,6 +222,10 @@ describe("transactions and private files", () => {
       join(root, "storage/framework/sessions/abc"),
       "dashboard/tools/chat",
     );
+    await writeFile(
+      join(root, ".phpunit.result.cache"),
+      '{"ChatTest":"dashboard/tools/chat"}',
+    );
     const plan = await remove(root, ["ai-chat"]);
     assert.ok(
       ![...plan.writes.keys(), ...plan.deletes].some(
@@ -236,6 +240,17 @@ describe("transactions and private files", () => {
 });
 
 describe("TypeScript packages", () => {
+  it("ignores stale build caches when checking for references", async () => {
+    const root = await create("typescript", "cache");
+    await writeFile(
+      join(root, "tsconfig.tsbuildinfo"),
+      '{"root":["./app/dashboard/maps/page.tsx"]}',
+    );
+    await writeFile(join(root, "next-env.d.ts"), "// dashboard/maps\n");
+    const plan = await remove(root, ["maps"]);
+    assert.deepEqual(plan.features, ["maps"]);
+  });
+
   it("uninstalls offline and reinstalls from the template's ranges", async () => {
     const root = await create("typescript", "packages");
     const before = JSON.parse(

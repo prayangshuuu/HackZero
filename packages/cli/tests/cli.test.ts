@@ -107,3 +107,66 @@ describe("run", () => {
     );
   });
 });
+
+describe("feature options", () => {
+  it("lists a stack's features", async () => {
+    const { value, out } = io({ templateDir: await templates() });
+    assert.equal(await run(["--list-features", "-s", "django"], value), 0);
+    assert.match(
+      out.join("\n"),
+      /^ai-chat\toptional\t.*\(requires toolkit\)$/m,
+    );
+    assert.match(out.join("\n"), /^auth\tcore\t/m);
+    const missing = io();
+    assert.equal(await run(["--list-features"], missing.value), 2);
+  });
+
+  it("generates with --features and --without and rejects both together", async () => {
+    const cwd = await scratch("features");
+    const templateDir = await templates();
+    const only = io({ cwd, templateDir });
+    assert.equal(
+      await run(["chat-only", "-s", "php", "-f", "ai-chat"], only.value),
+      0,
+    );
+    assert.match(
+      only.out.join("\n"),
+      /Added required features: workspace, toolkit/,
+    );
+
+    const none = io({ cwd, templateDir });
+    assert.equal(
+      await run(["bare", "-s", "django", "--features", "none"], none.value),
+      0,
+    );
+    assert.match(none.out.join("\n"), /Left out: ai-chat, toolkit, workspace/);
+    assert.ok(!(await readdir(join(cwd, "bare"))).includes("toolkit"));
+
+    const blocked = io({ cwd, templateDir });
+    assert.equal(
+      await run(["x", "-s", "php", "--without", "workspace"], blocked.value),
+      2,
+    );
+    assert.match(blocked.err.join("\n"), /toolkit requires workspace/);
+    assert.deepEqual((await readdir(cwd)).sort(), ["bare", "chat-only"]);
+
+    const both = io({ cwd, templateDir });
+    assert.equal(
+      await run(["y", "-s", "php", "-f", "a", "-w", "b"], both.value),
+      2,
+    );
+  });
+
+  it("prompts for features after a prompted stack", async () => {
+    const cwd = await scratch("prompt-features");
+    const { value, out } = io({
+      cwd,
+      templateDir: await templates(),
+      interactive: true,
+      answers: ["picked", "laravel", "toolkit"],
+    });
+    assert.equal(await run([], value), 0);
+    assert.match(out.join("\n"), /Optional features:/);
+    assert.match(out.join("\n"), /Left out: ai-chat/);
+  });
+});

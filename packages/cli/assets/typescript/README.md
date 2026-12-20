@@ -1,6 +1,6 @@
 # HackZero: Next.js and TypeScript
 
-A standalone Next.js 16 starter with sign-in, member and operator dashboards, a private workspace, files and notifications, optional AI chat, analytics, maps, tasks and file tools. It runs locally without provider credentials.
+A standalone Next.js 16 starter with sign-in, member and operator dashboards and the optional features listed in `features.json`. It runs locally without provider credentials.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000` and use `/sign-in` for an isolated member demo. Copy `.env.example` to `.env.local` only to configure optional settings. Without a session key, a single local server generates an ephemeral signing key. The workspace database defaults to the ignored `.hackzero.db` file.
+Open `http://localhost:3000` and use `/sign-in` for an isolated member demo. Copy `.env.example` to `.env.local` only to configure optional settings. Without a session key, a single local server generates an ephemeral signing key. The local database defaults to the ignored `.hackzero.db` file.
 
 ## Checks
 
@@ -30,7 +30,7 @@ npm audit
 
 ## Deploy
 
-On Vercel, use the Next.js preset. `vercel.json` runs `npm ci` and `npm run build`. Set a generated `HACKZERO_SESSION_KEY` of at least 32 bytes. Configure `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for shared libSQL storage. Without them, hosted demos use instance-local scratch storage that may disappear. Keep `HACKZERO_OPERATOR_TOKEN` unset on public demos. SMTP and OpenAI settings in `.env.example` are optional and operator-only. Provider free tiers and limits change, so check them before relying on one.
+On Vercel, use the Next.js preset. `vercel.json` runs `npm ci` and `npm run build`. Set a generated `HACKZERO_SESSION_KEY` of at least 32 bytes. Configure `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for shared libSQL storage. Without them, hosted demos use instance-local scratch storage that may disappear. Keep `HACKZERO_OPERATOR_TOKEN` unset on public demos. Other settings in `.env.example` are optional. Provider free tiers and limits change, so check them before relying on one.
 
 ## Features
 

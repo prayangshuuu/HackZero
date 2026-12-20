@@ -1,6 +1,6 @@
 # HackZero: Django and Python
 
-A standalone Django 5.2 LTS starter with sign-in, member and operator dashboards, private projects, files and notifications, workspace tools and optional AI chat. It runs locally without provider credentials.
+A standalone Django 5.2 LTS starter with sign-in, member and operator dashboards and the optional features listed in `features.json`. It runs locally without provider credentials.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ uv run --locked pip-audit
 
 ## Deploy
 
-Serve `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Set `DJANGO_SECRET_KEY` (at least 50 characters), `DJANGO_ALLOWED_HOSTS`, and the PostgreSQL settings `DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER` and `DJANGO_DB_PASSWORD`. Run migrations before serving requests. Set `DJANGO_ALLOW_DEMO=1` only for public demo sessions. SMTP (`DJANGO_SMTP_*`) and OpenAI (`OPENAI_API_KEY`, `DJANGO_OPENAI_MODEL`) are optional and staff-only.
+Serve `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Set `DJANGO_SECRET_KEY` (at least 50 characters), `DJANGO_ALLOWED_HOSTS`, and the PostgreSQL settings `DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER` and `DJANGO_DB_PASSWORD`. Run migrations before serving requests. Set `DJANGO_ALLOW_DEMO=1` only for public demo sessions. Optional feature settings are listed under `environmentNames` in `features.json`.
 
 ## Features
 

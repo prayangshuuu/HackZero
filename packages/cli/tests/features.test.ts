@@ -1,0 +1,212 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { loadTemplate, type TemplateFile } from "../src/archive.ts";
+import { GenerationError, UsageError } from "../src/errors.ts";
+import {
+  catalogFromFiles,
+  removeFeatures,
+  selectFeatures,
+  type Catalog,
+} from "../src/features.ts";
+import { generate } from "../src/generate.ts";
+import { RECIPES } from "../src/recipes.ts";
+import { STACK_IDS, type StackId } from "../src/stacks.ts";
+import { scratch, templates } from "./helpers.ts";
+
+async function project(stack: StackId) {
+  const files = await loadTemplate(await templates(), stack);
+  return { files, catalog: catalogFromFiles(files, stack) };
+}
+
+/** Every set of optional features that can be left out without breaking a kept feature. */
+function validExclusions(catalog: Catalog): string[][] {
+  const optional = catalog.features.filter((feature) => feature.removable);
+  const sets: string[][] = [];
+  for (let mask = 0; mask < 2 ** optional.length; mask++) {
+    const excluded = optional
+      .filter((_, index) => mask & (1 << index))
+      .map((f) => f.id);
+    const ok = catalog.features.every(
+      (feature) =>
+        excluded.includes(feature.id) ||
+        feature.requires.every((id) => !excluded.includes(id)),
+    );
+    if (ok) sets.push(excluded);
+  }
+  return sets;
+}
+
+describe("feature catalog", () => {
+  for (const stack of STACK_IDS) {
+    it(`has a removal recipe for exactly the optional ${stack} features`, async () => {
+      const { catalog } = await project(stack);
+      const optional = catalog.features
+        .filter((f) => f.removable)
+        .map((f) => f.id);
+      assert.deepEqual(Object.keys(RECIPES[stack]).sort(), optional.sort());
+    });
+
+    it(`removes every valid combination of ${stack} features cleanly`, async () => {
+      const { files, catalog } = await project(stack);
+      const combinations = validExclusions(catalog);
+      assert.ok(combinations.length > 1);
+      for (const excluded of combinations) {
+        const map = new Map<string, TemplateFile>(
+          files.map((file) => [file.path, file]),
+        );
+        const selection = selectFeatures(catalog, { exclude: excluded });
+        const packages = removeFeatures(map, catalog, selection);
+        const label = excluded.join(",") || "(none)";
+
+        const manifest = JSON.parse(
+          map.get("features.json")?.data.toString() ?? "",
+        ) as {
+          features: { id: string }[];
+        };
+        assert.deepEqual(
+          manifest.features.map((feature) => feature.id).sort(),
+          [...selection.kept].sort(),
+          label,
+        );
+        for (const id of excluded) {
+          const feature = catalog.features.find((item) => item.id === id);
+          for (const owned of feature?.ownedPaths ?? []) {
+            assert.ok(
+              ![...map.keys()].some(
+                (path) => path === owned || path.startsWith(`${owned}/`),
+              ),
+              `${label}: ${owned}`,
+            );
+          }
+        }
+        const expected = catalog.features
+          .filter((feature) => excluded.includes(feature.id))
+          .flatMap((feature) => feature.packages);
+        assert.deepEqual(packages.sort(), [...new Set(expected)].sort(), label);
+      }
+    });
+  }
+});
+
+describe("feature selection", () => {
+  it("adds requirements to an include list and keeps core features", async () => {
+    const { catalog } = await project("typescript");
+    const selection = selectFeatures(catalog, { include: ["analytics"] });
+    assert.deepEqual(selection.added.sort(), ["updates", "workspace"]);
+    assert.ok(
+      selection.kept.includes("auth") && selection.kept.includes("analytics"),
+    );
+    assert.ok(!selection.kept.includes("maps"));
+    const none = selectFeatures(catalog, { include: [] });
+    assert.ok(
+      none.kept.every(
+        (id) => !catalog.features.find((f) => f.id === id)?.removable,
+      ),
+    );
+  });
+
+  it("removes dependents before the features they require", async () => {
+    const { catalog } = await project("django");
+    const { removed } = selectFeatures(catalog, { include: [] });
+    assert.deepEqual(removed, ["ai-chat", "toolkit", "workspace"]);
+  });
+
+  it("refuses unknown, core and still-needed features", async () => {
+    const { catalog } = await project("laravel");
+    assert.throws(
+      () => selectFeatures(catalog, { include: ["payments"] }),
+      /Unknown laravel feature "payments"/,
+    );
+    assert.throws(
+      () => selectFeatures(catalog, { exclude: ["auth"] }),
+      /core laravel feature/,
+    );
+    assert.throws(
+      () => selectFeatures(catalog, { exclude: ["workspace"] }),
+      /toolkit requires workspace/,
+    );
+    assert.throws(
+      () => selectFeatures(catalog, { include: [], exclude: [] }),
+      UsageError,
+    );
+  });
+
+  it("detects drift between recipes and templates", async () => {
+    const { files, catalog } = await project("laravel");
+    const map = new Map(files.map((file) => [file.path, file]));
+    const routes = map.get("routes/web.php");
+    assert.ok(routes);
+    map.set("routes/web.php", { ...routes, data: Buffer.from("<?php\n") });
+    assert.throws(
+      () =>
+        removeFeatures(
+          map,
+          catalog,
+          selectFeatures(catalog, { exclude: ["ai-chat"] }),
+        ),
+      /integration point in routes\/web.php/,
+    );
+  });
+
+  it("detects references a recipe leaves behind", async () => {
+    const { files, catalog } = await project("django");
+    const map = new Map(files.map((file) => [file.path, file]));
+    map.set("docs/notes.md", {
+      path: "docs/notes.md",
+      mode: 0o644,
+      data: Buffer.from("Set OPENAI_API_KEY for chat."),
+    });
+    assert.throws(
+      () =>
+        removeFeatures(
+          map,
+          catalog,
+          selectFeatures(catalog, { exclude: ["ai-chat"] }),
+        ),
+      GenerationError,
+    );
+  });
+});
+
+describe("selective generation", () => {
+  it("removes TypeScript packages with npm and keeps the lockfile consistent", async () => {
+    const parent = await scratch("select");
+    const result = await generate({
+      stack: "typescript",
+      target: "lean",
+      cwd: parent,
+      templateDir: await templates(),
+      features: { exclude: ["analytics", "updates", "ai-chat"] },
+    });
+    assert.deepEqual([...result.removed].sort(), [
+      "ai-chat",
+      "analytics",
+      "updates",
+    ]);
+    assert.ok(
+      result.removed.indexOf("analytics") < result.removed.indexOf("updates"),
+    );
+    const read = (path: string) => readFile(join(result.root, path), "utf8");
+    const pkg = JSON.parse(await read("package.json")) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    for (const name of ["openai", "nodemailer"])
+      assert.equal(pkg.dependencies[name], undefined);
+    assert.equal(pkg.devDependencies["@types/nodemailer"], undefined);
+    assert.ok(pkg.dependencies.next);
+    const lock = JSON.parse(await read("package-lock.json")) as {
+      packages: Record<string, unknown>;
+    };
+    for (const name of ["openai", "nodemailer", "@types/nodemailer"]) {
+      assert.equal(lock.packages[`node_modules/${name}`], undefined, name);
+    }
+    assert.doesNotMatch(await read(".env.example"), /OPENAI|SMTP/);
+    assert.match(await read(".env.example"), /HACKZERO_SESSION_KEY=/);
+    const nav = await read("app/dashboard/page.tsx");
+    assert.doesNotMatch(nav, /chat|analytics|updates/);
+    assert.match(nav, /\/dashboard\/workspace/);
+  });
+});

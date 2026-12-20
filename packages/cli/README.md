@@ -24,4 +24,17 @@ The target receives only the selected stack's tracked files, with its lockfile a
 - Before writing anything, the generator checks the archive format, every checksum and every path. It rejects absolute paths, traversal, case-insensitive duplicates, file and directory clashes, and paths for dependencies, version control, environment files other than `*.example`, keys, databases and logs.
 - The target must be new or an empty directory. Existing files, file targets and symbolic-link targets are refused, and nothing is overwritten. Files are written to a temporary sibling directory and renamed into place only when complete. A failure or `Ctrl-C` removes the temporary directory.
 
-Feature selection (choosing a subset of features) is not implemented yet.
+## Features
+
+Each template's `features.json` is the catalog for that stack. Core features are always generated. Optional features can be chosen:
+
+```sh
+node dist/cli.js --list-features --stack django
+node dist/cli.js my-app --stack typescript --features workspace,tasks
+node dist/cli.js my-app --stack laravel --without ai-chat
+node dist/cli.js my-app --stack django --features none
+```
+
+`--features` keeps only the named optional features and adds what they require, reporting each addition. `--without` leaves features out and refuses when a kept feature still requires one of them. The two cannot be combined. In an interactive terminal, a prompted stack is followed by a feature prompt.
+
+Left-out features are removed completely before anything is written: owned files and tests, routes, navigation links, configuration, environment declarations and manifest entries. For TypeScript, npm removes exclusive packages with `npm uninstall --package-lock-only --offline`, so `package.json` and the lockfile stay consistent without network access. Each removal uses a recipe in `src/recipes.ts`. Every edit must match exactly once, and generation fails if a removed route or environment name is still referenced. The generated `features.json` is the installed manifest and lists only what was generated.

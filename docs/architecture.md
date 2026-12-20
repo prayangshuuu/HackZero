@@ -27,3 +27,5 @@ Keep private planning records, reports, secrets, local data and caches outside t
 ## CLI
 
 `packages/cli` is an independent TypeScript package with no runtime dependencies. A bundle step reads each stack's staged files from the Git index, adds the Supertrack skill and its mirrors, the feature schema and stack-specific README, agent and ignore files, and writes one checksummed JSON archive per stack. Archives avoid npm's handling of dotfiles such as `.gitignore`. The generator verifies the whole archive before writing, stages the project in a temporary sibling directory, and renames it into a new or empty target, so a failed run leaves no partial project.
+
+The template's installed manifest doubles as the stack catalog. Selection resolves IDs and aliases, adds requirements to include lists, rejects exclusions that a kept feature needs, and removes features with dependents first. Removal recipes in the CLI hold only shared-hook edits written against each stack's files. Owned paths, packages and environment names come from the manifest. Tests apply every valid exclusion set for each stack.

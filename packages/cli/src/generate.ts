@@ -3,6 +3,7 @@ import {
   mkdir,
   mkdtemp,
   readdir,
+  readFile,
   rename,
   rm,
   rmdir,
@@ -11,7 +12,15 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { loadTemplate } from "./archive.ts";
+import {
+  catalogFromFiles,
+  removeFeatures,
+  selectFeatures,
+  type FeatureRequest,
+} from "./features.ts";
 import { GenerationError, UsageError } from "./errors.ts";
 import type { StackId } from "./stacks.ts";
 
@@ -26,6 +35,7 @@ export interface GenerateOptions {
   target: string;
   cwd?: string;
   templateDir?: string;
+  features?: FeatureRequest;
   /** Test hook called after each written file. */
   afterWrite?: (written: number) => void;
 }
@@ -33,6 +43,40 @@ export interface GenerateOptions {
 export interface GenerateResult {
   root: string;
   files: number;
+  kept: string[];
+  removed: string[];
+  added: string[];
+}
+
+const run = promisify(execFile);
+
+/** Remove packages with npm itself so package.json and the lockfile stay consistent. */
+async function removeNodePackages(root: string, packages: string[]) {
+  const windows = process.platform === "win32";
+  await run(
+    windows ? "npm.cmd" : "npm",
+    [
+      "uninstall",
+      ...packages,
+      "--package-lock-only",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--offline",
+    ],
+    { cwd: root, shell: windows, timeout: 120_000 },
+  );
+  const manifest = JSON.parse(
+    await readFile(join(root, "package.json"), "utf8"),
+  ) as Record<string, Record<string, string> | undefined>;
+  const left = packages.filter(
+    (name) =>
+      manifest.dependencies?.[name] !== undefined ||
+      manifest.devDependencies?.[name] !== undefined,
+  );
+  if (left.length > 0) {
+    throw new GenerationError(`npm did not remove ${left.join(", ")}.`);
+  }
 }
 
 /** Temporary directories that must be removed if the process is interrupted. */
@@ -82,6 +126,13 @@ async function inspectTarget(root: string): Promise<boolean> {
   }
 }
 
+export async function loadCatalog(
+  stack: StackId,
+  templateDir = DEFAULT_TEMPLATE_DIR,
+) {
+  return catalogFromFiles(await loadTemplate(templateDir, stack), stack);
+}
+
 /**
  * Move the staged project into place. POSIX rename replaces only an empty
  * directory and fails on a non-empty one, so concurrent writes are never lost.
@@ -103,10 +154,20 @@ export async function generate(
 ): Promise<GenerateResult> {
   validateProjectName(options.target);
   const root = resolve(options.cwd ?? process.cwd(), options.target);
-  const files = await loadTemplate(
+  const template = await loadTemplate(
     options.templateDir ?? DEFAULT_TEMPLATE_DIR,
     options.stack,
   );
+  const catalog = catalogFromFiles(template, options.stack);
+  const selection = selectFeatures(catalog, options.features);
+  const project = new Map(template.map((file) => [file.path, file]));
+  const packages = removeFeatures(project, catalog, selection);
+  if (packages.length > 0 && options.stack !== "typescript") {
+    throw new GenerationError(
+      `Removing ${options.stack} packages (${packages.join(", ")}) is not supported.`,
+    );
+  }
+  const files = [...project.values()];
   const created = await inspectTarget(root);
 
   const staging = await mkdtemp(
@@ -122,9 +183,18 @@ export async function generate(
       written += 1;
       options.afterWrite?.(written);
     }
+    if (packages.length > 0) {
+      await removeNodePackages(staging, packages);
+    }
     await commit(staging, root, created);
     pendingDirectories.delete(staging);
-    return { root, files: written };
+    return {
+      root,
+      files: written,
+      kept: selection.kept,
+      removed: selection.removed,
+      added: selection.added,
+    };
   } catch (error) {
     await rm(staging, { recursive: true, force: true });
     pendingDirectories.delete(staging);

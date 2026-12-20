@@ -1,6 +1,6 @@
 # HackZero: Laravel and PHP
 
-A standalone Laravel 13 starter with Blade, sign-in, member and operator dashboards, private projects, files and notifications, workspace tools and optional AI chat. It needs no frontend build step and runs locally without provider credentials.
+A standalone Laravel 13 starter with Blade, sign-in, member and operator dashboards and the optional features listed in `features.json`. It needs no frontend build step and runs locally without provider credentials.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ composer audit --locked
 
 ## Deploy
 
-Serve the `public/` directory over HTTPS with `APP_ENV=production`, an application key from host-managed secrets, and `APP_URL` set to the real host. Apply migrations to the configured database. Production demo sessions are opt-in with `HACKZERO_DEMO=true`. SMTP (`HACKZERO_SMTP_*`) and OpenAI (`OPENAI_API_KEY`, `HACKZERO_OPENAI_MODEL`) are optional and staff-only.
+Serve the `public/` directory over HTTPS with `APP_ENV=production`, an application key from host-managed secrets, and `APP_URL` set to the real host. Apply migrations to the configured database. Production demo sessions are opt-in with `HACKZERO_DEMO=true`. Optional feature settings are listed in `.env.example` and under `environmentNames` in `features.json`.
 
 ## Features
 

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in | HackZero{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<div class="columns">
+  <section class="panel" aria-labelledby="account-title">
+    <h2 id="account-title">Django account</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+  {% if demo_enabled %}
+    <section class="panel" aria-labelledby="demo-title">
+      <h2 id="demo-title">Demo workspace</h2>
+      <p>Try the member dashboard without an existing account.</p>
+      <form method="post" action="{% url 'demo' %}">
+        {% csrf_token %}
+        <button type="submit">Continue with demo</button>
+      </form>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

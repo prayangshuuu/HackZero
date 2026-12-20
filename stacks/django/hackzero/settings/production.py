@@ -25,3 +25,18 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get("DJANGO_HSTS_INCLUDE_SUBDOMAINS"
 SECURE_HSTS_PRELOAD = (
     SECURE_HSTS_INCLUDE_SUBDOMAINS and os.environ.get("DJANGO_HSTS_PRELOAD") == "1"
 )
+
+HACKZERO_DEMO = os.environ.get("DJANGO_ALLOW_DEMO") == "1"
+if os.environ.get("DJANGO_TRUST_PROXY_HTTPS") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("DJANGO_DB_NAME", "hackzero"),
+        "USER": os.environ.get("DJANGO_DB_USER", "hackzero"),
+        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+        "HOST": os.environ.get("DJANGO_DB_HOST", "localhost"),
+        "PORT": os.environ.get("DJANGO_DB_PORT", "5432"),
+        "OPTIONS": {"sslmode": os.environ.get("DJANGO_DB_SSLMODE", "verify-full")},
+    }
+}

@@ -10,3 +10,4 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     },
 }
+HACKZERO_DEMO = True

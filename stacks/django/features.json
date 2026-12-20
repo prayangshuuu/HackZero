@@ -19,17 +19,25 @@
       "sharedHooks": [],
       "routes": [],
       "packages": [
-        "Django"
+        "Django",
+        "psycopg[binary]"
       ],
       "environmentNames": [
         "DJANGO_SECRET_KEY",
         "DJANGO_ALLOWED_HOSTS",
         "DJANGO_HSTS_INCLUDE_SUBDOMAINS",
-        "DJANGO_HSTS_PRELOAD"
+        "DJANGO_HSTS_PRELOAD",
+        "DJANGO_DB_HOST",
+        "DJANGO_DB_PORT",
+        "DJANGO_DB_NAME",
+        "DJANGO_DB_USER",
+        "DJANGO_DB_PASSWORD",
+        "DJANGO_DB_SSLMODE",
+        "DJANGO_TRUST_PROXY_HTTPS"
       ],
       "requires": [],
       "conflicts": [],
-      "dataNotes": "No application data or migrations.",
+      "dataNotes": "Uses SQLite for local development and PostgreSQL in production.",
       "verification": [
         "stack-smoke"
       ]
@@ -52,7 +60,8 @@
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "core"
+        "core",
+        "ui"
       ],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
@@ -80,6 +89,95 @@
       ],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "ui",
+      "name": "Native templates and stylesheet",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": [
+        "templates/base.html",
+        "static/hackzero/site.css"
+      ],
+      "sharedHooks": [
+        "settings",
+        "layout-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "core"
+      ],
+      "conflicts": [],
+      "dataNotes": "Presentation only.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "auth",
+      "name": "Django account and demo sessions",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": [
+        "hackzero/accounts.py",
+        "templates/registration/login.html",
+        "hackzero/test_accounts.py"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "layout-navigation"
+      ],
+      "routes": [
+        "/sign-in/",
+        "/sign-out/",
+        "/demo/"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "DJANGO_ALLOW_DEMO"
+      ],
+      "requires": [
+        "ui"
+      ],
+      "conflicts": [],
+      "dataNotes": "Run the Django authentication, content types, and sessions migrations.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "dashboard",
+      "name": "Member and operator dashboards",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": [
+        "templates/dashboard.html",
+        "templates/operator.html"
+      ],
+      "sharedHooks": [
+        "urlconf",
+        "account-views"
+      ],
+      "routes": [
+        "/dashboard/",
+        "/dashboard/operator/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Operator access uses the Django staff flag.",
       "verification": [
         "stack-smoke"
       ]

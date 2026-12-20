@@ -14,7 +14,9 @@ class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.project = ROOT / "stacks/django"
         self.manifest = json.loads((self.project / "features.json").read_text())
-        self.core, self.landing, self.health = self.manifest["features"]
+        features_by_id = {feature["id"]: feature for feature in self.manifest["features"]}
+        self.core = features_by_id["core"]
+        self.health = features_by_id["health"]
 
     def test_actual_manifests(self):
         Draft202012Validator.check_schema(SCHEMA)

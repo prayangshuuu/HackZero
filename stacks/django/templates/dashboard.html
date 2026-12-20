@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | HackZero{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<section class="panel" aria-labelledby="workspace-title">
+  <h2 id="workspace-title">{% if user.is_staff %}Operator workspace{% else %}Member workspace{% endif %}</h2>
+  {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Operator dashboard</a>{% endif %}
+</section>
+{% endblock %}

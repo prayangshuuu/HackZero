@@ -65,6 +65,8 @@ Open **Projects, files and notifications** from the Laravel dashboard. Attachmen
 
 Laravel **Workspace tools** shows private activity counts, a task list, and text and JSON inspection. Local chat gives built-in guidance. Staff can explicitly send a message to OpenAI when `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` are configured on the server. Provider requests are bounded and paused for 15 seconds per account. The app does not retain chat prompts or submitted text.
 
+The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on its own and run the setup commands above; it does not read sibling stacks or the repository root. To remove optional chat, delete the `ai-chat` paths listed in `features.json`, its route and tools link, the `openai` block in `config/hackzero.php`, the two OpenAI lines in `.env.example`, and its manifest entry. Applied migrations and workspace data are unaffected. `tests/verify_laravel_isolation.py` repeats this removal and restoration.
+
 ## Maintainer tools
 
 Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.

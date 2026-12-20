@@ -16,15 +16,15 @@ HOOKS = ("toolkit/urls.py", "templates/toolkit/index.html", "features.json")
 ABSENCE_TEST = "toolkit/test_chat_absent.py"
 
 
-def export_index(destination):
+def export_index(destination, stack=STACK):
     entries = subprocess.check_output(
-        ["git", "ls-files", "-z", "--stage", "--", STACK], cwd=ROOT
+        ["git", "ls-files", "-z", "--stage", "--", stack], cwd=ROOT
     )
     for entry in entries.rstrip(b"\0").split(b"\0"):
         attributes, path_bytes = entry.split(b"\t", 1)
         mode, _, stage = attributes.split()
         path = os.fsdecode(path_bytes)
-        relative = Path(path).relative_to(STACK)
+        relative = Path(path).relative_to(stack)
         if (
             mode not in {b"100644", b"100755"}
             or stage != b"0"

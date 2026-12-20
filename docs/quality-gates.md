@@ -1,6 +1,6 @@
 # Quality gates
 
-GitHub Actions runs the five jobs below on pushes and pull requests. Shared changes trigger all five checks. Run the same gates locally before committing and verify the checks for the pushed commit.
+GitHub Actions runs the jobs below on pushes and pull requests. Shared changes trigger every check. Run the same gates locally before committing and verify the checks for the pushed commit.
 
 ## TypeScript
 
@@ -76,6 +76,12 @@ npm pack --dry-run
 ```
 
 Tests bundle templates from the Git index, so stage intended stack, skill, schema and CLI asset changes first. `npm pack --dry-run` runs the bundle and build and lists the package contents without publishing. The package is private and must not be published without owner authorization.
+
+## End-to-end CLI
+
+From the repository root, with Node.js, uv and the runtime of each tested stack, run `uv sync --locked --project tests` followed by `uv run --locked --project tests python tests/verify_cli_e2e.py [typescript|django|laravel ...]` after staging intended changes. CI runs one job per stack.
+
+For each stack, the gate installs, bundles and builds the CLI and generates a full project. It checks the Supertrack contract: identical skill copies, the bundled schema, the `AGENTS.md` pointer and the manifest validated against the schema and project files. It runs the stack's gates, including deployment checks: Vercel-mode tests for TypeScript, `check --deploy` for Django, and a production migration, routes and cached configuration for Laravel. It then stores fictional records for Django and Laravel and removes every optional feature with the CLI. It proves the result matches a fresh minimal generation with only migration history kept, and runs the gates again. Finally, it restores every feature and proves the source matches a fresh full generation. TypeScript `package.json` and the lockfile are exempt from that comparison, because npm resolves the template's ranges. It runs the gates again and confirms the records survived both changes.
 
 ## Registry and security
 

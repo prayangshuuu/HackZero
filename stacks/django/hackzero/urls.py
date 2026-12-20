@@ -20,11 +20,18 @@ def health(request):
 urlpatterns = [
     path("", landing, name="home"),
     path("health", health, name="health"),
+    path("api/v1/", include("hackzero.api_urls")),
     path("sign-in/", accounts.SignIn.as_view(), name="signin"),
     path("sign-out/", LogoutView.as_view(), name="signout"),
     path("demo/", accounts.start_demo, name="demo"),
     path("dashboard/", accounts.dashboard, name="dashboard"),
+    path("dashboard/dashboards/", include("dashboards.urls")),
+    path("dashboard/settings/", include("system_settings.urls")),
+    path("dashboard/audit-logs/", include("audit_logs.urls")),
+    path("dashboard/support/", include("support_tickets.urls")),
     path("dashboard/workspace/", include("workspace.urls")),
     path("dashboard/tools/", include("toolkit.urls")),
     path("dashboard/operator/", accounts.operator_dashboard, name="operator"),
 ]
+
+handler404 = "hackzero.api.not_found"

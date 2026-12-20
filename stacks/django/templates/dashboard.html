@@ -4,6 +4,10 @@
 <h1>Dashboard</h1>
 <section class="panel" aria-labelledby="workspace-title">
   <h2 id="workspace-title">{% if user.is_staff %}Operator workspace{% else %}Member workspace{% endif %}</h2>
+  <a class="button" href="{% url 'dashboards:index' %}">Role dashboards</a>
+  <a class="button outline" href="{% url 'system_settings:index' %}">System settings</a>
+  {% if user.is_staff %}<a class="button outline" href="{% url 'audit_logs:index' %}">Audit logs</a>{% endif %}
+  <a class="button outline" href="{% url 'support_tickets:index' %}">Support tickets</a>
   <a class="button" href="{% url 'workspace:index' %}">Projects, files and notifications</a>
   <a class="button outline" href="{% url 'toolkit:index' %}">Workspace tools</a>
   {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Operator dashboard</a>{% endif %}

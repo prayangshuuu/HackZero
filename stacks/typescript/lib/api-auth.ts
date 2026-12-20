@@ -1,0 +1,47 @@
+import "server-only";
+import { apiError } from "./api";
+import { readSession } from "./session";
+
+export interface ApiUser {
+  id: string;
+  name: string;
+  role: "admin" | "user";
+}
+
+export type ApiAuthResult =
+  | { ok: true; user: ApiUser }
+  | { ok: false; response: ReturnType<typeof apiError> };
+
+export async function requireApiUser(
+  request: Request,
+  requiredRole?: "admin" | "user",
+): Promise<ApiAuthResult> {
+  const header = request.headers.get("authorization") ?? "";
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  const token = match?.[1]?.trim();
+  if (!token) {
+    return {
+      ok: false,
+      response: apiError(401, "unauthorized", "Authentication is required."),
+    };
+  }
+  const session = await readSession(token);
+  if (!session) {
+    return {
+      ok: false,
+      response: apiError(401, "unauthorized", "Invalid or expired token."),
+    };
+  }
+  const user: ApiUser = {
+    id: session.id,
+    name: session.role === "operator" ? "Operator" : "Demo Member",
+    role: session.role === "operator" ? "admin" : "user",
+  };
+  if (requiredRole && user.role !== requiredRole) {
+    return {
+      ok: false,
+      response: apiError(403, "forbidden", "Admin access is required."),
+    };
+  }
+  return { ok: true, user };
+}

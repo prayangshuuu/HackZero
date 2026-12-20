@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Support Tickets | HackZero{% endblock %}
+{% block content %}
+<h1>Support Tickets</h1>
+<section class="panel" aria-labelledby="new-ticket-title">
+  <h2 id="new-ticket-title">Submit a support request</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="intent" value="create">
+    <label>Subject <input name="subject" required maxlength="160"></label>
+    <label>Description <textarea name="description" required maxlength="4000"></textarea></label>
+    <label>Priority
+      <select name="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+      </select>
+    </label>
+    <button class="button" type="submit">Create ticket</button>
+  </form>
+</section>
+<section class="panel" aria-labelledby="ticket-list-title">
+  <h2 id="ticket-list-title">{% if user.is_staff %}Support queue{% else %}My support tickets{% endif %}</h2>
+  {% if tickets %}
+  <ul>
+    {% for ticket in tickets %}
+    <li>
+      <strong>{{ ticket.subject }}</strong> ({{ ticket.status }} / {{ ticket.priority }}) — Assigned: {{ ticket.assigned_to_name|default:"Unassigned" }}
+      {% if user.is_staff %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="intent" value="update">
+        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+        <select name="status">
+          <option value="open" {% if ticket.status == "open" %}selected{% endif %}>Open</option>
+          <option value="in_progress" {% if ticket.status == "in_progress" %}selected{% endif %}>In progress</option>
+          <option value="resolved" {% if ticket.status == "resolved" %}selected{% endif %}>Resolved</option>
+          <option value="closed" {% if ticket.status == "closed" %}selected{% endif %}>Closed</option>
+        </select>
+        <input name="assigned_to_name" value="{{ ticket.assigned_to_name|default:'' }}" placeholder="Assign staff name">
+        <button class="button outline" type="submit">Update queue</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No support tickets yet.</p>
+  {% endif %}
+</section>
+<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+{% endblock %}

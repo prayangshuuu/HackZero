@@ -1,0 +1,763 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HackZero API",
+    "version": "1.1.0",
+    "description": "Shared REST contract implemented identically by the TypeScript, Django and Laravel stacks and consumed by the Flutter app. Each operation names the kit that provides it in x-hackzero-kit; an operation is served only when its kit is installed. Clients send JSON and authenticate with an `Authorization: Bearer <token>` header."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "x-hackzero-kit": "base",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The app responds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": { "const": "ok" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "operationId": "createToken",
+        "x-hackzero-kit": "auth",
+        "security": [],
+        "description": "Issue a bearer token. `demo` starts an isolated demo account where demo access is enabled. `password` signs in a stored account (Django: username, Laravel: email) and is not offered by the TypeScript stack. `operator` exchanges the configured operator token for an admin token and is offered only by the TypeScript stack.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Token issued.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Token" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" },
+          "429": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "delete": {
+        "operationId": "revokeToken",
+        "x-hackzero-kit": "auth",
+        "responses": {
+          "204": { "description": "Revoked." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "getMe",
+        "x-hackzero-kit": "auth",
+        "responses": {
+          "200": {
+            "description": "The signed-in user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["user"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "user": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/dashboards/user": {
+      "get": {
+        "operationId": "getUserDashboard",
+        "x-hackzero-kit": "dashboards",
+        "responses": {
+          "200": {
+            "description": "Role-based user dashboard summary.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserDashboard" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/dashboards/admin": {
+      "get": {
+        "operationId": "getAdminDashboard",
+        "x-hackzero-kit": "dashboards",
+        "responses": {
+          "200": {
+            "description": "Role-based admin dashboard summary.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminDashboard" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "getSystemSettings",
+        "x-hackzero-kit": "system-settings",
+        "responses": {
+          "200": {
+            "description": "Current platform-wide settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["settings"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "settings": { "$ref": "#/components/schemas/SystemSettings" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "patch": {
+        "operationId": "updateSystemSettings",
+        "x-hackzero-kit": "system-settings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SystemSettingsUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated platform-wide settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["settings"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "settings": { "$ref": "#/components/schemas/SystemSettings" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/audit-logs": {
+      "get": {
+        "operationId": "listAuditLogs",
+        "x-hackzero-kit": "audit-logs",
+        "parameters": [
+          { "name": "action", "in": "query", "schema": { "type": "string" } },
+          { "name": "resourceType", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit log entries (admin only).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["logs"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "logs": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/AuditLog" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/audit-logs/{id}": {
+      "get": {
+        "operationId": "getAuditLog",
+        "x-hackzero-kit": "audit-logs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single audit log entry (admin only).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["log"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "log": { "$ref": "#/components/schemas/AuditLog" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/support-tickets": {
+      "get": {
+        "operationId": "listSupportTickets",
+        "x-hackzero-kit": "support-tickets",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Support tickets visible to the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["tickets"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tickets": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/SupportTicket" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "post": {
+        "operationId": "createSupportTicket",
+        "x-hackzero-kit": "support-tickets",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["subject", "description"],
+                "additionalProperties": false,
+                "properties": {
+                  "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                  "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ticket"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ticket": { "$ref": "#/components/schemas/SupportTicket" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/support-tickets/{id}": {
+      "get": {
+        "operationId": "getSupportTicket",
+        "x-hackzero-kit": "support-tickets",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket detail.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ticket"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ticket": { "$ref": "#/components/schemas/SupportTicket" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "patch": {
+        "operationId": "updateSupportTicket",
+        "x-hackzero-kit": "support-tickets",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+                  "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                  "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+                  "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+                  "assignedToId": { "type": ["string", "null"] },
+                  "assignedToName": { "type": ["string", "null"] },
+                  "staffNotes": { "type": "string", "maxLength": 2000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ticket"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ticket": { "$ref": "#/components/schemas/SupportTicket" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/workspace/projects": {
+      "get": {
+        "operationId": "listWorkspaceProjects",
+        "x-hackzero-kit": "workspace",
+        "responses": {
+          "200": { "description": "Owner-scoped projects." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "post": {
+        "operationId": "createWorkspaceProject",
+        "x-hackzero-kit": "workspace",
+        "responses": {
+          "201": { "description": "Project created." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/workspace/projects/{id}": {
+      "delete": {
+        "operationId": "deleteWorkspaceProject",
+        "x-hackzero-kit": "workspace",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Deleted." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/workspace/notifications": {
+      "get": {
+        "operationId": "listWorkspaceNotifications",
+        "x-hackzero-kit": "workspace",
+        "responses": {
+          "200": { "description": "Owner-scoped notifications." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/workspace/notifications/read": {
+      "post": {
+        "operationId": "markWorkspaceNotificationsRead",
+        "x-hackzero-kit": "workspace",
+        "responses": {
+          "200": { "description": "Marked read." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/toolkit/tasks": {
+      "get": {
+        "operationId": "listToolkitTasks",
+        "x-hackzero-kit": "toolkit",
+        "responses": {
+          "200": { "description": "Owner-scoped tasks." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "post": {
+        "operationId": "createToolkitTask",
+        "x-hackzero-kit": "toolkit",
+        "responses": {
+          "201": { "description": "Task created." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/toolkit/tasks/{id}": {
+      "patch": {
+        "operationId": "toggleToolkitTask",
+        "x-hackzero-kit": "toolkit",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Task updated." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteToolkitTask",
+        "x-hackzero-kit": "toolkit",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Deleted." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/toolkit/text/inspect": {
+      "post": {
+        "operationId": "inspectText",
+        "x-hackzero-kit": "toolkit",
+        "responses": {
+          "200": { "description": "Text metrics." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/chat/messages": {
+      "get": {
+        "operationId": "listChatMessages",
+        "x-hackzero-kit": "ai-chat",
+        "responses": {
+          "200": { "description": "Chat history." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "post": {
+        "operationId": "sendChatMessage",
+        "x-hackzero-kit": "ai-chat",
+        "responses": {
+          "201": { "description": "Message and reply." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "ErrorResponse": {
+        "description": "Structured contract error.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_request",
+                  "unauthorized",
+                  "invalid_credentials",
+                  "forbidden",
+                  "demo_disabled",
+                  "not_found",
+                  "method_not_allowed",
+                  "rate_limited"
+                ]
+              },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": ["id", "name", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "enum": ["admin", "user"] }
+        }
+      },
+      "TokenRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["intent"],
+            "additionalProperties": false,
+            "properties": {
+              "intent": { "const": "demo" }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["intent", "login", "password"],
+            "additionalProperties": false,
+            "x-hackzero-stacks": ["django", "laravel"],
+            "properties": {
+              "intent": { "const": "password" },
+              "login": { "type": "string", "maxLength": 254 },
+              "password": { "type": "string", "maxLength": 128 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["intent", "token"],
+            "additionalProperties": false,
+            "x-hackzero-stacks": ["typescript"],
+            "properties": {
+              "intent": { "const": "operator" },
+              "token": { "type": "string", "maxLength": 512 }
+            }
+          }
+        ]
+      },
+      "Token": {
+        "type": "object",
+        "required": ["token", "tokenType", "expiresAt", "user"],
+        "additionalProperties": false,
+        "properties": {
+          "token": { "type": "string" },
+          "tokenType": { "const": "Bearer" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "user": { "$ref": "#/components/schemas/User" }
+        }
+      },
+      "UserDashboard": {
+        "type": "object",
+        "required": ["role", "user", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "type": "string", "enum": ["admin", "user"] },
+          "user": { "$ref": "#/components/schemas/User" },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "projects": { "type": "integer" },
+              "tasks": { "type": "integer" },
+              "openTickets": { "type": "integer" },
+              "unreadNotifications": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "AdminDashboard": {
+        "type": "object",
+        "required": ["role", "user", "summary", "queues"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "const": "admin" },
+          "user": { "$ref": "#/components/schemas/User" },
+          "summary": {
+            "type": "object",
+            "required": ["openTickets", "auditEvents", "maintenanceMode"],
+            "properties": {
+              "totalUsers": { "type": "integer" },
+              "openTickets": { "type": "integer" },
+              "auditEvents": { "type": "integer" },
+              "maintenanceMode": { "type": "boolean" }
+            }
+          },
+          "queues": {
+            "type": "object",
+            "required": ["open", "inProgress", "resolved", "closed"],
+            "properties": {
+              "open": { "type": "integer" },
+              "inProgress": { "type": "integer" },
+              "resolved": { "type": "integer" },
+              "closed": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "SystemSettings": {
+        "type": "object",
+        "required": ["appName", "tagline", "primaryColor", "supportEmail", "maintenanceMode", "allowDemoAccess", "integrations", "updatedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "appName": { "type": "string" },
+          "tagline": { "type": "string" },
+          "primaryColor": { "type": "string" },
+          "supportEmail": { "type": "string" },
+          "maintenanceMode": { "type": "boolean" },
+          "allowDemoAccess": { "type": "boolean" },
+          "integrations": {
+            "type": "object",
+            "required": ["webhooksEnabled", "webhookUrl", "emailNotifications", "aiAssistantEnabled"],
+            "properties": {
+              "webhooksEnabled": { "type": "boolean" },
+              "webhookUrl": { "type": "string" },
+              "emailNotifications": { "type": "boolean" },
+              "aiAssistantEnabled": { "type": "boolean" }
+            }
+          },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SystemSettingsUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "appName": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "tagline": { "type": "string", "maxLength": 160 },
+          "primaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "supportEmail": { "type": "string", "maxLength": 254 },
+          "maintenanceMode": { "type": "boolean" },
+          "allowDemoAccess": { "type": "boolean" },
+          "integrations": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "webhooksEnabled": { "type": "boolean" },
+              "webhookUrl": { "type": "string", "maxLength": 300 },
+              "emailNotifications": { "type": "boolean" },
+              "aiAssistantEnabled": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "AuditLog": {
+        "type": "object",
+        "required": ["id", "actorId", "actorName", "actorRole", "action", "resourceType", "resourceId", "summary", "changes", "createdAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "actorId": { "type": "string" },
+          "actorName": { "type": "string" },
+          "actorRole": { "type": "string", "enum": ["admin", "user"] },
+          "action": { "type": "string" },
+          "resourceType": { "type": "string" },
+          "resourceId": { "type": "string" },
+          "summary": { "type": "string" },
+          "changes": { "type": "object" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SupportTicket": {
+        "type": "object",
+        "required": ["id", "subject", "description", "status", "priority", "requesterId", "requesterName", "assignedToId", "assignedToName", "staffNotes", "createdAt", "updatedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "subject": { "type": "string" },
+          "description": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+          "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+          "requesterId": { "type": "string" },
+          "requesterName": { "type": "string" },
+          "assignedToId": { "type": ["string", "null"] },
+          "assignedToName": { "type": ["string", "null"] },
+          "staffNotes": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "security": [
+    { "bearer": [] }
+  ]
+}

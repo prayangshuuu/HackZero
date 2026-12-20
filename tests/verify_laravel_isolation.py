@@ -14,12 +14,14 @@ from verify_django_isolation import export_index
 STACK = "stacks/laravel/"
 CHAT = (
     "app/Http/Controllers/ChatController.php",
+    "app/Http/Controllers/Api/ChatApiController.php",
     "app/Toolkit/OpenAiReplies.php",
     "resources/views/toolkit/chat.blade.php",
     "tests/ChatTest.php",
 )
 HOOKS = (
     "routes/web.php",
+    "routes/api.php",
     "resources/views/toolkit/index.blade.php",
     "config/hackzero.php",
     ".env.example",
@@ -56,6 +58,13 @@ def remove_chat(app):
         "use App\\Http\\Controllers\\ChatController;\n",
         "        Route::match(['get', 'post'], '/chat', ChatController::class)"
         "->middleware('throttle:20,1')->name('chat');\n",
+    )
+    cut(
+        app / "routes/api.php",
+        "use App\\Http\\Controllers\\Api\\ChatApiController;\n",
+        "\n    // ai-chat\n"
+        "    Route::get('/chat/messages', [ChatApiController::class, 'index']);\n"
+        "    Route::post('/chat/messages', [ChatApiController::class, 'store']);\n",
     )
     cut(
         app / "resources/views/toolkit/index.blade.php",

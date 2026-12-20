@@ -11,8 +11,19 @@ from pathlib import Path
 from feature_registry import ROOT, validate
 
 STACK = "stacks/django/"
-CHAT = ("toolkit/chat.py", "toolkit/test_chat.py", "templates/toolkit/chat.html")
-HOOKS = ("toolkit/urls.py", "templates/toolkit/index.html", "features.json")
+CHAT = (
+    "toolkit/chat.py",
+    "toolkit/chat_api.py",
+    "toolkit/chat_api_urls.py",
+    "toolkit/test_chat.py",
+    "templates/toolkit/chat.html",
+)
+HOOKS = (
+    "toolkit/urls.py",
+    "hackzero/api_urls.py",
+    "templates/toolkit/index.html",
+    "features.json",
+)
 ABSENCE_TEST = "toolkit/test_chat_absent.py"
 
 
@@ -60,7 +71,11 @@ def remove_chat(app):
             line, "from . import views" if line.startswith("from ") else ""
         )
     urlconf.write_text(urlconf_text)
-    navigation = app / HOOKS[1]
+    api_urls = app / HOOKS[1]
+    api_urls.write_text(
+        api_urls.read_text().replace('    "toolkit.chat_api_urls",\n', "")
+    )
+    navigation = app / HOOKS[2]
     link = '  <a class="button outline" href="{% url \'toolkit:chat\' %}">Workspace chat</a>\n'
     html = navigation.read_text()
     assert link in html

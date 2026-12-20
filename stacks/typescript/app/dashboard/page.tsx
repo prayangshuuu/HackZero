@@ -3,6 +3,10 @@ import { requireSession } from "../../lib/session";
 
 const workspaceLinks: readonly (readonly [href: string, label: string])[] = [
   // Optional feature links. HackZero tooling adds and removes these entries.
+  ["/dashboard/dashboards", "Role dashboards"],
+  ["/dashboard/settings", "System settings"],
+  ["/dashboard/audit-logs", "Audit logs"],
+  ["/dashboard/support", "Support tickets"],
   ["/dashboard/workspace", "Workspace"],
   ["/dashboard/updates", "Files and notifications"],
   ["/dashboard/chat", "Workspace chat"],

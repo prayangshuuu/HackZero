@@ -80,6 +80,9 @@ vendor/
 # Framework output
 /stacks/typescript/next-env.d.ts
 /stacks/django/staticfiles/
+/stacks/flutter/.dart_tool/
+/stacks/flutter/build/
+/stacks/flutter/pubspec.lock
 
 # Generated CLI template archives
 /packages/cli/templates/

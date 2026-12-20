@@ -17,7 +17,8 @@
         "app/loading.tsx",
         "app/error.tsx",
         ".env.example",
-        "vercel.json"
+        "vercel.json",
+        "lib/api.ts"
       ],
       "sharedHooks": [],
       "routes": [],
@@ -67,11 +68,13 @@
       "aliases": [],
       "removable": false,
       "ownedPaths": [
-        "app/health/route.ts"
+        "app/health/route.ts",
+        "app/api/v1/health"
       ],
       "sharedHooks": [],
       "routes": [
-        "/health"
+        "/health",
+        "/api/v1/health"
       ],
       "packages": [],
       "environmentNames": [],
@@ -96,10 +99,13 @@
         "app/sign-in",
         "app/auth/session",
         "lib/session.ts",
+        "lib/api-auth.ts",
         "lib/form-request.ts",
         "proxy.ts",
         "app/dashboard/page.tsx",
         "app/dashboard/admin",
+        "app/api/v1/auth",
+        "app/api/v1/me",
         "tests/auth.test.mjs",
         "tests/auth-support.mjs"
       ],
@@ -112,7 +118,9 @@
         "/sign-in",
         "/auth/session",
         "/dashboard",
-        "/dashboard/admin"
+        "/dashboard/admin",
+        "/api/v1/auth/token",
+        "/api/v1/me"
       ],
       "packages": [
         "jose"
@@ -201,6 +209,7 @@
       "ownedPaths": [
         "lib/workspace",
         "app/dashboard/workspace",
+        "app/api/v1/workspace/projects",
         "tests/workspace.test.mjs"
       ],
       "sharedHooks": [
@@ -208,7 +217,9 @@
       ],
       "routes": [
         "/dashboard/workspace",
-        "/dashboard/workspace/manage"
+        "/dashboard/workspace/manage",
+        "/api/v1/workspace/projects",
+        "/api/v1/workspace/projects/[id]"
       ],
       "packages": [],
       "environmentNames": [],
@@ -234,6 +245,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/updates",
+        "app/api/v1/workspace/notifications",
         "lib/updates",
         "tests/updates.test.mjs"
       ],
@@ -244,7 +256,9 @@
       "routes": [
         "/dashboard/updates",
         "/dashboard/updates/manage",
-        "/dashboard/updates/files/[id]"
+        "/dashboard/updates/files/[id]",
+        "/api/v1/workspace/notifications",
+        "/api/v1/workspace/notifications/read"
       ],
       "packages": [
         "nodemailer",
@@ -277,6 +291,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/chat",
+        "app/api/v1/chat",
         "lib/ai",
         "tests/ai-provider.test.mjs"
       ],
@@ -287,7 +302,8 @@
       ],
       "routes": [
         "/dashboard/chat",
-        "/dashboard/chat/reply"
+        "/dashboard/chat/reply",
+        "/api/v1/chat/messages"
       ],
       "packages": [
         "openai"
@@ -315,6 +331,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/analytics",
+        "app/api/v1/analytics",
         "tests/analytics.test.mjs"
       ],
       "sharedHooks": [
@@ -322,7 +339,8 @@
         "stack-smoke"
       ],
       "routes": [
-        "/dashboard/analytics"
+        "/dashboard/analytics",
+        "/api/v1/analytics"
       ],
       "packages": [],
       "environmentNames": [],
@@ -344,6 +362,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/maps",
+        "app/api/v1/maps",
         "tests/maps.test.mjs"
       ],
       "sharedHooks": [
@@ -351,7 +370,8 @@
         "stack-smoke"
       ],
       "routes": [
-        "/dashboard/maps"
+        "/dashboard/maps",
+        "/api/v1/maps"
       ],
       "packages": [],
       "environmentNames": [],
@@ -372,6 +392,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/tasks",
+        "app/api/v1/toolkit/tasks",
         "lib/tasks",
         "tests/tasks.test.mjs"
       ],
@@ -381,7 +402,9 @@
       ],
       "routes": [
         "/dashboard/tasks",
-        "/dashboard/tasks/manage"
+        "/dashboard/tasks/manage",
+        "/api/v1/toolkit/tasks",
+        "/api/v1/toolkit/tasks/[id]"
       ],
       "packages": [],
       "environmentNames": [],
@@ -403,6 +426,7 @@
       "removable": true,
       "ownedPaths": [
         "app/dashboard/file-tools",
+        "app/api/v1/toolkit/text",
         "tests/file-tools.test.mjs",
         "tests/file-tools-page.test.mjs"
       ],
@@ -411,7 +435,8 @@
         "stack-smoke"
       ],
       "routes": [
-        "/dashboard/file-tools"
+        "/dashboard/file-tools",
+        "/api/v1/toolkit/text/inspect"
       ],
       "packages": [],
       "environmentNames": [],
@@ -420,6 +445,143 @@
       ],
       "conflicts": [],
       "dataNotes": "Processes local text in the browser without uploads.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "dashboards",
+      "name": "Role-based user and admin dashboards",
+      "status": "installed",
+      "aliases": [
+        "role-dashboards"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/dashboards",
+        "app/api/v1/dashboards",
+        "tests/dashboards.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/dashboards",
+        "/api/v1/dashboards/user",
+        "/api/v1/dashboards/admin"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Reads role-scoped summary counts from installed workspace tables.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "system-settings",
+      "name": "Platform-wide system settings",
+      "status": "installed",
+      "aliases": [
+        "settings"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/system-settings",
+        "app/dashboard/settings",
+        "app/api/v1/settings",
+        "tests/system-settings.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/settings",
+        "/dashboard/settings/manage",
+        "/api/v1/settings"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores platform preferences, branding and integration toggles in system_settings.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "audit-logs",
+      "name": "Platform audit logs",
+      "status": "installed",
+      "aliases": [
+        "audit"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/audit-logs",
+        "app/dashboard/audit-logs",
+        "app/api/v1/audit-logs",
+        "tests/audit-logs.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/audit-logs",
+        "/api/v1/audit-logs",
+        "/api/v1/audit-logs/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores platform action and staff activity records in audit_logs.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "support-tickets",
+      "name": "Support tickets and queue assignment",
+      "status": "installed",
+      "aliases": [
+        "tickets",
+        "support"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/support-tickets",
+        "app/dashboard/support",
+        "app/api/v1/support-tickets",
+        "tests/support-tickets.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/support",
+        "/dashboard/support/manage",
+        "/api/v1/support-tickets",
+        "/api/v1/support-tickets/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores support requests, queue status and staff ownership in support_tickets.",
       "verification": [
         "stack-smoke"
       ]

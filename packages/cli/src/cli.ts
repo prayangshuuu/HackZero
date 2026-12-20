@@ -25,6 +25,7 @@ Manage starter kits inside a project:
   hackzero list                  Show installed and available kits
   hackzero install <kits...>     Install kits and the kits they need
   hackzero uninstall <kits...>   Remove kits (migration history is kept)
+  hackzero sync-flutter <dir>    Sync a Flutter app's kits with a backend app
 
 Other commands:
   hackzero stacks                Show the available stacks
@@ -33,7 +34,8 @@ Other commands:
 Options:
   -s, --stack <stack>     ${STACK_IDS.join(", ")}
       --with <kits>       Install these kits right away (comma-separated)
-  -C, --dir <project>     Project directory for list, install and uninstall
+      --flutter <dir>     Sync kits with a companion Flutter app directory
+  -C, --dir <project>     Project directory for list, install, uninstall, sync-flutter
       --dry-run           Show what install or uninstall would change
   -h, --help              Show this help
   -v, --version           Show the version
@@ -43,7 +45,12 @@ a directory, an interactive terminal prompts for them. Existing files are
 never overwritten, and install refuses files with local changes.`;
 
 const PROJECT_COMMANDS = new Set(["list", "install", "uninstall"]);
-const COMMANDS = new Set(["new", "stacks", ...PROJECT_COMMANDS]);
+const COMMANDS = new Set([
+  "new",
+  "stacks",
+  "sync-flutter",
+  ...PROJECT_COMMANDS,
+]);
 
 function report(plan: Plan, dryRun: boolean, io: Io) {
   const done = plan.action === "add" ? "Installed" : "Uninstalled";
@@ -69,11 +76,59 @@ function requirementText(requires: readonly string[], kits: Set<string>) {
   return needed.length ? ` (requires ${needed.join(", ")})` : "";
 }
 
+async function syncFlutterProject(
+  backendDir: string,
+  flutterDir: string,
+  io: Io,
+): Promise<void> {
+  const backend = await openProject(backendDir);
+  if (backend.stack === "flutter") {
+    throw new UsageError("Backend project cannot be the flutter stack.");
+  }
+  const flutter = await openProject(flutterDir);
+  if (flutter.stack !== "flutter") {
+    throw new UsageError(
+      `Target "${flutterDir}" is a ${flutter.stack} project, not flutter.`,
+    );
+  }
+  const backendRows = await describeProject(backend, io.templateDir);
+  const wanted = new Set(
+    backendRows
+      .filter((r) => r.removable && r.installed)
+      .map((r) => (r.id === "tasks" ? "toolkit" : r.id)),
+  );
+  const flutterRows = await describeProject(flutter, io.templateDir);
+  const flutterAvailable = new Set(
+    flutterRows.filter((r) => r.removable).map((r) => r.id),
+  );
+  const flutterInstalled = new Set(
+    flutterRows.filter((r) => r.removable && r.installed).map((r) => r.id),
+  );
+  const toInstall = [...wanted].filter(
+    (id) => flutterAvailable.has(id) && !flutterInstalled.has(id),
+  );
+  const toRemove = [...flutterInstalled].filter((id) => !wanted.has(id));
+  if (toRemove.length > 0) {
+    const plan = await planRemove(flutter, toRemove);
+    await applyPlan(plan);
+    report(plan, false, io);
+  }
+  if (toInstall.length > 0) {
+    const plan = await planAdd(flutter, toInstall, io.templateDir);
+    await applyPlan(plan);
+    report(plan, false, io);
+  }
+  if (toInstall.length === 0 && toRemove.length === 0) {
+    io.stdout(`Flutter app at ${flutter.root} is already in sync.`);
+  }
+}
+
 async function projectCommand(
   command: string,
   names: string[],
   directory: string,
   dryRun: boolean,
+  flutterDir: string | undefined,
   io: Io,
 ): Promise<number> {
   const project = await openProject(directory);
@@ -107,7 +162,12 @@ async function projectCommand(
     command === "install"
       ? await planAdd(project, names, io.templateDir)
       : await planRemove(project, names);
-  if (!dryRun) await applyPlan(plan);
+  if (!dryRun) {
+    await applyPlan(plan);
+    if (flutterDir && project.stack !== "flutter") {
+      await syncFlutterProject(project.root, flutterDir, io);
+    }
+  }
   report(plan, dryRun, io);
   return 0;
 }
@@ -172,6 +232,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       options: {
         stack: { type: "string", short: "s" },
         with: { type: "string" },
+        flutter: { type: "string" },
         dir: { type: "string", short: "C" },
         "dry-run": { type: "boolean" },
         help: { type: "boolean", short: "h" },
@@ -208,6 +269,16 @@ export async function run(argv: string[], io: Io): Promise<number> {
       );
       return 0;
     }
+    if (command === "sync-flutter") {
+      const [flutterTarget] = rest;
+      if (rest.length !== 1 || !flutterTarget) {
+        throw new UsageError(
+          "sync-flutter requires the Flutter project directory.",
+        );
+      }
+      await syncFlutterProject(values.dir ?? io.cwd ?? ".", flutterTarget, io);
+      return 0;
+    }
     if (command !== undefined && PROJECT_COMMANDS.has(command)) {
       if (values.with !== undefined || values.stack !== undefined) {
         throw new UsageError(`${command} does not take --stack or --with.`);
@@ -220,6 +291,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         rest,
         values.dir ?? io.cwd ?? ".",
         values["dry-run"] ?? false,
+        values.flutter,
         io,
       );
     }
@@ -277,6 +349,27 @@ export async function run(argv: string[], io: Io): Promise<number> {
     io.stdout("  npx hackzero list            # see the starter kits");
     io.stdout("  npx hackzero install <kit>   # add one");
     io.stdout("\nSee README.md for configuration and deployment notes.");
+    if (values.flutter && stack !== "flutter") {
+      const flutterCatalog = await loadCatalog("flutter", io.templateDir);
+      const flutterKits = new Set(
+        flutterCatalog.features.filter((f) => f.removable).map((f) => f.id),
+      );
+      const syncedKits = result.kits
+        .map((id) => (id === "tasks" ? "toolkit" : id))
+        .filter((id) => flutterKits.has(id));
+      const flutterResult = await generate({
+        stack: "flutter",
+        target: values.flutter,
+        features: { include: syncedKits },
+        ...(io.cwd === undefined ? {} : { cwd: io.cwd }),
+        ...(io.templateDir === undefined
+          ? {}
+          : { templateDir: io.templateDir }),
+      });
+      io.stdout(
+        `Created paired flutter app with ${String(flutterResult.files)} files in ${flutterResult.root}`,
+      );
+    }
     return 0;
   } catch (error) {
     if (

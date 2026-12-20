@@ -16,9 +16,29 @@ node ../dist/cli.js install auth
 
 Stacks are `typescript` (aliases `ts`, `next`, `nextjs`), `django` (`python`, `py`) and `laravel` (`php`). Run `node dist/cli.js stacks` or `--help` for details. In an interactive terminal, `hackzero` or `hackzero new` prompts for a missing directory, stack and kits. Elsewhere, the directory and stack are required, and missing or unknown values exit with status 2.
 
+## Commands and options
+
+```sh
+hackzero new <directory> --stack <stack> [--with <kits>]
+hackzero list [-C <project>]
+hackzero list --stack <stack>
+hackzero install <kits...> [-C <project>] [--dry-run]
+hackzero uninstall <kits...> [-C <project>] [--dry-run]
+hackzero stacks
+```
+
+| Option                | Description                                                                       |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `-s, --stack <stack>` | `typescript`, `django`, or `laravel` (with `new` or `list --stack`)               |
+| `--with <kits>`       | Comma-separated kits to install during `new`                                      |
+| `-C, --dir <project>` | Target project directory for `list`, `install`, and `uninstall` (defaults to `.`) |
+| `--dry-run`           | Preview changes for `install` or `uninstall` without modifying files              |
+| `-h, --help`          | Show CLI help                                                                     |
+| `-v, --version`       | Show CLI version                                                                  |
+
 ## Blank apps
 
-`new` creates a blank app: the stack's framework setup, styled layout, landing page and `/health`. It runs and passes its own checks with no kit installed. `--with auth,workspace` installs kits at creation time, together with the kits they need.
+`new` creates a blank app: the stack's framework setup, styled layout, landing page and `/health` (plus `/api/v1/health` in Django and Laravel). It runs and passes its own checks with no kit installed. `--with auth,workspace` installs kits at creation time, together with the kits they need.
 
 The target receives only the selected stack's files, with its lockfile and installed `features.json`. It also receives the Supertrack skill and its `.agents` and `.claude` discovery mirrors, `schemas/feature.schema.json`, a standalone `README.md`, `AGENTS.md`, `CLAUDE.md` and a stack `.gitignore`. Generated projects run without this repository or the CLI.
 
@@ -34,12 +54,12 @@ node dist/cli.js uninstall ai-chat
 node dist/cli.js list --stack django   # kits of a stack, outside a project
 ```
 
-| Kit                                                                                               | TypeScript | Django   | Laravel  |
-| ------------------------------------------------------------------------------------------------- | ---------- | -------- | -------- |
-| `auth` (sign-in, demo sessions, operator role, member and operator dashboards; alias `dashboard`) | yes        | yes      | yes      |
-| `database` (libSQL storage used by the data kits)                                                 | yes        | built in | built in |
-| `workspace`, `updates`, `tasks`, `analytics`, `maps`, `file-tools`, `ai-chat`                     | yes        |          |          |
-| `workspace`, `toolkit`, `ai-chat`                                                                 |            | yes      | yes      |
+| Kit                                                                                                                                                                 | TypeScript | Django   | Laravel  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- | -------- |
+| `auth` (sign-in, demo sessions, operator role, member and operator dashboards, plus `/api/v1/auth/token` and `/api/v1/me` in Django and Laravel; alias `dashboard`) | yes        | yes      | yes      |
+| `database` (libSQL storage used by the data kits)                                                                                                                   | yes        | built in | built in |
+| `workspace`, `updates`, `tasks`, `analytics`, `maps`, `file-tools`, `ai-chat`                                                                                       | yes        |          |          |
+| `workspace`, `toolkit`, `ai-chat`                                                                                                                                   |            | yes      | yes      |
 
 `list` shows the base app, each kit as installed or available, what it requires and what needs it.
 

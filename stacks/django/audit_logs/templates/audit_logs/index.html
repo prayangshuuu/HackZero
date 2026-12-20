@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs | HackZero{% endblock %}
+{% block content %}
+<h1>Audit Logs</h1>
+<section class="panel" aria-labelledby="audit-title">
+  <h2 id="audit-title">Recent platform activity</h2>
+  {% if logs %}
+  <ul>
+    {% for log in logs %}
+    <li>
+      <strong>{{ log.action }}</strong> — {{ log.summary }}
+      ({{ log.actor_name }}, {{ log.resource_type }}#{{ log.resource_id }})
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No audit events recorded yet.</p>
+  {% endif %}
+</section>
+<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+{% endblock %}

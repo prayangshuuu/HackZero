@@ -14,13 +14,16 @@
         "pyproject.toml",
         "manage.py",
         "hackzero/settings",
-        "hackzero/wsgi.py"
+        "hackzero/wsgi.py",
+        "hackzero/api.py",
+        "hackzero/api_urls.py"
       ],
       "sharedHooks": [],
       "routes": [],
       "packages": [
         "Django",
-        "psycopg[binary]"
+        "psycopg[binary]",
+        "djangorestframework"
       ],
       "environmentNames": [
         "DJANGO_SECRET_KEY",
@@ -80,7 +83,8 @@
         "urlconf"
       ],
       "routes": [
-        "/health"
+        "/health",
+        "/api/v1/health"
       ],
       "packages": [],
       "environmentNames": [],
@@ -132,20 +136,24 @@
         "templates/registration/login.html",
         "hackzero/test_accounts.py",
         "templates/dashboard.html",
-        "templates/operator.html"
+        "templates/operator.html",
+        "tokens"
       ],
       "sharedHooks": [
         "settings",
         "urlconf",
         "layout-navigation",
-        "landing-navigation"
+        "landing-navigation",
+        "api-urlconf"
       ],
       "routes": [
         "/sign-in/",
         "/sign-out/",
         "/demo/",
         "/dashboard/",
-        "/dashboard/operator/"
+        "/dashboard/operator/",
+        "/api/v1/auth/token",
+        "/api/v1/me"
       ],
       "packages": [],
       "environmentNames": [
@@ -155,7 +163,7 @@
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Uses Django's built-in user and session tables, which stay in the base app.",
+      "dataNotes": "Uses Django's built-in user and session tables, which stay in the base app, and adds the tokens_apitoken table for hashed, revocable API tokens.",
       "verification": [
         "stack-smoke"
       ]
@@ -178,7 +186,8 @@
       "sharedHooks": [
         "dashboard-navigation",
         "settings",
-        "urlconf"
+        "urlconf",
+        "api-urlconf"
       ],
       "routes": [
         "/dashboard/workspace/",
@@ -189,7 +198,11 @@
         "/dashboard/workspace/files/[pk]/",
         "/dashboard/workspace/files/[pk]/delete/",
         "/dashboard/workspace/email/",
-        "/dashboard/workspace/notifications/read/"
+        "/dashboard/workspace/notifications/read/",
+        "/api/v1/workspace/projects",
+        "/api/v1/workspace/projects/[pk]",
+        "/api/v1/workspace/notifications",
+        "/api/v1/workspace/notifications/read"
       ],
       "packages": [],
       "environmentNames": [
@@ -219,6 +232,8 @@
         "toolkit/models.py",
         "toolkit/views.py",
         "toolkit/urls.py",
+        "toolkit/api.py",
+        "toolkit/api_urls.py",
         "toolkit/tests.py",
         "toolkit/migrations",
         "templates/toolkit/index.html",
@@ -228,13 +243,17 @@
       "sharedHooks": [
         "settings",
         "urlconf",
+        "api-urlconf",
         "dashboard-navigation"
       ],
       "routes": [
         "/dashboard/tools/",
         "/dashboard/tools/tasks/",
         "/dashboard/tools/tasks/[pk]/",
-        "/dashboard/tools/text/"
+        "/dashboard/tools/text/",
+        "/api/v1/toolkit/tasks",
+        "/api/v1/toolkit/tasks/[pk]",
+        "/api/v1/toolkit/text/inspect"
       ],
       "packages": [],
       "environmentNames": [],
@@ -255,15 +274,19 @@
       "removable": true,
       "ownedPaths": [
         "toolkit/chat.py",
+        "toolkit/chat_api.py",
+        "toolkit/chat_api_urls.py",
         "toolkit/test_chat.py",
         "templates/toolkit/chat.html"
       ],
       "sharedHooks": [
         "toolkit-navigation",
-        "toolkit-urlconf"
+        "toolkit-urlconf",
+        "api-urlconf"
       ],
       "routes": [
-        "/dashboard/tools/chat/"
+        "/dashboard/tools/chat/",
+        "/api/v1/chat/messages"
       ],
       "packages": [],
       "environmentNames": [
@@ -275,6 +298,138 @@
       ],
       "conflicts": [],
       "dataNotes": "No conversation or prompts are stored by the app.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "dashboards",
+      "name": "Role-based user and admin dashboards",
+      "status": "installed",
+      "aliases": [
+        "role-dashboards"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "dashboards"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "api-urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/dashboards/",
+        "/api/v1/dashboards/user",
+        "/api/v1/dashboards/admin"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Reads role-scoped summary counts from installed apps.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "system-settings",
+      "name": "Platform-wide system settings",
+      "status": "installed",
+      "aliases": [
+        "settings"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "system_settings"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "api-urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/settings/",
+        "/api/v1/settings"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Apply the system_settings migration. Stores platform preferences and integrations.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "audit-logs",
+      "name": "Platform audit logs",
+      "status": "installed",
+      "aliases": [
+        "audit"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "audit_logs"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "api-urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/audit-logs/",
+        "/api/v1/audit-logs",
+        "/api/v1/audit-logs/[pk]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Apply the audit_logs migration. Stores platform actions and staff activity.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "support-tickets",
+      "name": "Support tickets and queue assignment",
+      "status": "installed",
+      "aliases": [
+        "tickets",
+        "support"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "support_tickets"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "api-urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/support/",
+        "/api/v1/support-tickets",
+        "/api/v1/support-tickets/[pk]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Apply the support_tickets migration. Stores support requests and staff assignment.",
       "verification": [
         "stack-smoke"
       ]

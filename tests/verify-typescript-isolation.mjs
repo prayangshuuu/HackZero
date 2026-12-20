@@ -24,7 +24,12 @@ const read = (path) => readFileSync(join(app, path), "utf8");
 const write = (path, text) => writeFileSync(join(app, path), text);
 const json = (path) => JSON.parse(read(path));
 const fixture = "tests/chat-absent.test.mjs";
-const owned = ["app/dashboard/chat", "lib/ai", "tests/ai-provider.test.mjs"];
+const owned = [
+  "app/dashboard/chat",
+  "app/api/v1/chat",
+  "lib/ai",
+  "tests/ai-provider.test.mjs",
+];
 const hooks = [
   "app/dashboard/page.tsx",
   ".env.example",

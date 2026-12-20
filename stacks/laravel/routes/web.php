@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AuditLogsController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RoleDashboardsController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\SupportTicketsController;
+use App\Http\Controllers\SystemSettingsController;
 use App\Http\Controllers\ToolkitController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,6 +31,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');
+    Route::get('/dashboard/dashboards', [RoleDashboardsController::class, 'index'])->name('dashboards.index');
+    Route::get('/dashboard/settings', [SystemSettingsController::class, 'index'])->name('settings.index');
+    Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');
+    Route::get('/dashboard/audit-logs', [AuditLogsController::class, 'index'])->name('audit_logs.index');
+    Route::get('/dashboard/support', [SupportTicketsController::class, 'index'])->name('support.index');
+    Route::post('/dashboard/support', [SupportTicketsController::class, 'store'])->name('support.store');
+    Route::post('/dashboard/support/{id}', [SupportTicketsController::class, 'update'])->whereNumber('id')->name('support.update');
     Route::prefix('dashboard/workspace')->name('workspace.')->where(['id' => '[0-9]{1,18}'])->group(function (): void {
         Route::get('/', [WorkspaceController::class, 'index'])->name('index');
         Route::post('/projects', [WorkspaceController::class, 'createProject'])->name('projects.create');

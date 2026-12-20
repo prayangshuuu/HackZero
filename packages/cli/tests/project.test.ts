@@ -119,12 +119,16 @@ describe("remove and restore", () => {
     assert.match(withAuth.get(".env.example") ?? "", /HACKZERO_DEMO=/);
 
     const plan = await remove(root, ["auth"]);
-    const migration =
-      "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php";
-    assert.deepEqual(plan.retained, [migration]);
+    const migrations = [
+      "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php",
+      "database/migrations/2026_01_01_000003_create_api_tokens.php",
+    ];
+    assert.deepEqual(plan.retained, migrations);
     const after = await snapshot(root);
-    assert.ok(after.has(migration));
-    after.delete(migration);
+    for (const m of migrations) {
+      assert.ok(after.has(m));
+      after.delete(m);
+    }
     assert.deepEqual(after, blank);
   });
 

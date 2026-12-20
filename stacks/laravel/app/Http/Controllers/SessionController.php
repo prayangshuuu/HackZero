@@ -34,13 +34,7 @@ final class SessionController
     public function demo(Request $request): RedirectResponse
     {
         abort_unless(config('hackzero.demo'), 404);
-        $user = new User;
-        $user->name = 'Demo member';
-        $user->email = 'demo-'.Str::uuid().'@example.invalid';
-        $user->is_demo = true;
-        $user->save();
-
-        Auth::login($user);
+        Auth::login(User::createDemo());
         $request->session()->regenerate();
 
         return redirect()->route('dashboard');

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}System Settings | HackZero{% endblock %}
+{% block content %}
+<h1>System Settings</h1>
+<section class="panel" aria-labelledby="settings-view-title">
+  <h2 id="settings-view-title">Branding and preferences</h2>
+  <ul>
+    <li>App name: {{ settings_obj.app_name }}</li>
+    <li>Tagline: {{ settings_obj.tagline }}</li>
+    <li>Primary color: {{ settings_obj.primary_color }}</li>
+    <li>Support email: {{ settings_obj.support_email }}</li>
+    <li>Maintenance mode: {{ settings_obj.maintenance_mode }}</li>
+    <li>Demo access: {{ settings_obj.allow_demo_access }}</li>
+  </ul>
+</section>
+{% if user.is_staff %}
+<section class="panel" aria-labelledby="settings-edit-title">
+  <h2 id="settings-edit-title">Update settings</h2>
+  <form method="post">
+    {% csrf_token %}
+    <label>App name <input name="app_name" value="{{ settings_obj.app_name }}" required maxlength="80"></label>
+    <label>Tagline <input name="tagline" value="{{ settings_obj.tagline }}" maxlength="160"></label>
+    <label>Primary color <input name="primary_color" value="{{ settings_obj.primary_color }}" maxlength="7"></label>
+    <label>Support email <input name="support_email" type="email" value="{{ settings_obj.support_email }}" maxlength="254"></label>
+    <label><input type="checkbox" name="maintenance_mode" {% if settings_obj.maintenance_mode %}checked{% endif %}> Maintenance mode</label>
+    <label><input type="checkbox" name="allow_demo_access" {% if settings_obj.allow_demo_access %}checked{% endif %}> Allow demo access</label>
+    <label><input type="checkbox" name="webhooks_enabled" {% if settings_obj.webhooks_enabled %}checked{% endif %}> Webhooks enabled</label>
+    <button class="button" type="submit">Save settings</button>
+  </form>
+</section>
+{% endif %}
+<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+{% endblock %}

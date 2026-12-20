@@ -33,6 +33,15 @@ export const STACKS = {
       "php artisan serve",
     ],
   },
+  flutter: {
+    label:
+      "Flutter and Dart (REST API client for TypeScript, Django, or Laravel)",
+    aliases: ["dart", "mobile"],
+    nextSteps: [
+      "flutter pub get",
+      "flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=BACKEND_STACK=django",
+    ],
+  },
 } as const satisfies Record<string, StackDefinition>;
 
 export type StackId = keyof typeof STACKS;

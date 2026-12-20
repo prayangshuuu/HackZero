@@ -125,6 +125,30 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '  ["/dashboard/file-tools", "File tools"],\n',
       },
     ],
+    dashboards: [
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/dashboards", "Role dashboards"],\n',
+      },
+    ],
+    "system-settings": [
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/settings", "System settings"],\n',
+      },
+    ],
+    "audit-logs": [
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/audit-logs", "Audit logs"],\n',
+      },
+    ],
+    "support-tickets": [
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/support", "Support tickets"],\n',
+      },
+    ],
   },
   django: {
     auth: [
@@ -149,6 +173,19 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "hackzero/settings/base.py",
         find: 'LOGIN_URL = "signin"\nLOGIN_REDIRECT_URL = "dashboard"\nLOGOUT_REDIRECT_URL = "home"\n',
       },
+      {
+        path: "hackzero/settings/base.py",
+        find: '    "tokens",\n',
+      },
+      {
+        path: "hackzero/settings/base.py",
+        find: '        "tokens.authentication.BearerTokenAuthentication",\n',
+      },
+      {
+        path: "hackzero/settings/base.py",
+        find: 'HACKZERO_API_TOKEN_DAYS = 30\nHACKZERO_API_TOKEN_RATE = "10/min"\n',
+      },
+      { path: "hackzero/api_urls.py", find: '    "tokens.urls",\n' },
       {
         path: "hackzero/settings/development.py",
         find: "HACKZERO_DEMO = True\n",
@@ -186,10 +223,8 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    path("dashboard/workspace/", include("workspace.urls")),\n',
       },
       {
-        // The toolkit, which also includes URLs, is always removed first.
-        path: "hackzero/urls.py",
-        find: "from django.urls import include, path\n",
-        replace: "from django.urls import path\n",
+        path: "hackzero/api_urls.py",
+        find: '    "workspace.api_urls",\n',
       },
       {
         path: "templates/dashboard.html",
@@ -201,6 +236,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "hackzero/urls.py",
         find: '    path("dashboard/tools/", include("toolkit.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "toolkit.api_urls",\n',
       },
       {
         path: "templates/dashboard.html",
@@ -218,8 +257,72 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    path("chat/", chat.chat, name="chat"),\n',
       },
       {
+        path: "hackzero/api_urls.py",
+        find: '    "toolkit.chat_api_urls",\n',
+      },
+      {
         path: "templates/toolkit/index.html",
         find: '  <a class="button outline" href="{% url \'toolkit:chat\' %}">Workspace chat</a>\n',
+      },
+    ],
+    dashboards: [
+      { path: "hackzero/settings/base.py", find: '    "dashboards",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/dashboards/", include("dashboards.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "dashboards.api_urls",\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  <a class="button" href="{% url \'dashboards:index\' %}">Role dashboards</a>\n',
+      },
+    ],
+    "system-settings": [
+      { path: "hackzero/settings/base.py", find: '    "system_settings",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/settings/", include("system_settings.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "system_settings.api_urls",\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  <a class="button outline" href="{% url \'system_settings:index\' %}">System settings</a>\n',
+      },
+    ],
+    "audit-logs": [
+      { path: "hackzero/settings/base.py", find: '    "audit_logs",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/audit-logs/", include("audit_logs.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "audit_logs.api_urls",\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  {% if user.is_staff %}<a class="button outline" href="{% url \'audit_logs:index\' %}">Audit logs</a>{% endif %}\n',
+      },
+    ],
+    "support-tickets": [
+      { path: "hackzero/settings/base.py", find: '    "support_tickets",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/support/", include("support_tickets.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "support_tickets.api_urls",\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  <a class="button outline" href="{% url \'support_tickets:index\' %}">Support tickets</a>\n',
       },
     ],
   },
@@ -271,6 +374,25 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "    'demo' => env('HACKZERO_DEMO', env('APP_ENV') === 'local'),\n",
       },
       { path: ".env.example", find: "HACKZERO_DEMO=true\n" },
+      {
+        path: "config/hackzero.php",
+        find: "    'api_token_days' => 30,\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "use App\\Http\\Controllers\\Api\\TokenController;\n" +
+          "use App\\Http\\Middleware\\AuthenticateApiToken;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\nRoute::post('/auth/token', [TokenController::class, 'store'])->middleware('throttle:10,1');\n" +
+          "Route::middleware(AuthenticateApiToken::class)->group(function (): void {\n" +
+          "    Route::delete('/auth/token', [TokenController::class, 'destroy']);\n" +
+          "    Route::get('/me', [TokenController::class, 'me']);\n" +
+          "});\n",
+      },
     ],
     workspace: [
       {
@@ -292,6 +414,20 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "        Route::post('/email', [WorkspaceController::class, 'email'])->middleware('throttle:8,1')->name('email');\n" +
           "        Route::post('/notifications/read', [WorkspaceController::class, 'markRead'])->name('notifications.read');\n" +
           "    });\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\WorkspaceApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // workspace\n" +
+          "    Route::get('/workspace/projects', [WorkspaceApiController::class, 'projects']);\n" +
+          "    Route::post('/workspace/projects', [WorkspaceApiController::class, 'createProject']);\n" +
+          "    Route::delete('/workspace/projects/{id}', [WorkspaceApiController::class, 'deleteProject'])->whereNumber('id');\n" +
+          "    Route::get('/workspace/notifications', [WorkspaceApiController::class, 'notifications']);\n" +
+          "    Route::post('/workspace/notifications/read', [WorkspaceApiController::class, 'markRead']);\n",
       },
       {
         path: "resources/views/dashboard/index.blade.php",
@@ -322,6 +458,20 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "    });\n",
       },
       {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\ToolkitApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // toolkit\n" +
+          "    Route::get('/toolkit/tasks', [ToolkitApiController::class, 'tasks']);\n" +
+          "    Route::post('/toolkit/tasks', [ToolkitApiController::class, 'createTask']);\n" +
+          "    Route::patch('/toolkit/tasks/{id}', [ToolkitApiController::class, 'updateTask'])->whereNumber('id');\n" +
+          "    Route::delete('/toolkit/tasks/{id}', [ToolkitApiController::class, 'deleteTask'])->whereNumber('id');\n" +
+          "    Route::post('/toolkit/text/inspect', [ToolkitApiController::class, 'inspectText']);\n",
+      },
+      {
         path: "resources/views/dashboard/index.blade.php",
         find: '    <a class="button outline" href="{{ route(\'toolkit.index\') }}">Workspace tools</a>\n',
       },
@@ -334,6 +484,17 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "routes/web.php",
         find: "        Route::match(['get', 'post'], '/chat', ChatController::class)->middleware('throttle:20,1')->name('chat');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\ChatApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // ai-chat\n" +
+          "    Route::get('/chat/messages', [ChatApiController::class, 'index']);\n" +
+          "    Route::post('/chat/messages', [ChatApiController::class, 'store']);\n",
       },
       {
         path: "resources/views/toolkit/index.blade.php",
@@ -352,6 +513,225 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find:
           "# Optional staff-only OpenAI replies. Local chat guidance needs neither value.\n" +
           "OPENAI_API_KEY=\nHACKZERO_OPENAI_MODEL=\n",
+      },
+    ],
+    dashboards: [
+      {
+        path: "routes/web.php",
+        find: "use App\\Http\\Controllers\\RoleDashboardsController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find: "    Route::get('/dashboard/dashboards', [RoleDashboardsController::class, 'index'])->name('dashboards.index');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\DashboardsApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // dashboards\n" +
+          "    Route::get('/dashboards/user', [DashboardsApiController::class, 'user']);\n" +
+          "    Route::get('/dashboards/admin', [DashboardsApiController::class, 'admin']);\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find: '    <a class="button" href="{{ route(\'dashboards.index\') }}">Role dashboards</a>\n',
+      },
+    ],
+    "system-settings": [
+      {
+        path: "routes/web.php",
+        find: "use App\\Http\\Controllers\\SystemSettingsController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find:
+          "    Route::get('/dashboard/settings', [SystemSettingsController::class, 'index'])->name('settings.index');\n" +
+          "    Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\SystemSettingsApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // system-settings\n" +
+          "    Route::get('/settings', [SystemSettingsApiController::class, 'show']);\n" +
+          "    Route::patch('/settings', [SystemSettingsApiController::class, 'update']);\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find: '    <a class="button outline" href="{{ route(\'settings.index\') }}">System settings</a>\n',
+      },
+    ],
+    "audit-logs": [
+      {
+        path: "routes/web.php",
+        find: "use App\\Http\\Controllers\\AuditLogsController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find: "    Route::get('/dashboard/audit-logs', [AuditLogsController::class, 'index'])->name('audit_logs.index');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\AuditLogsApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // audit-logs\n" +
+          "    Route::get('/audit-logs', [AuditLogsApiController::class, 'index']);\n" +
+          "    Route::get('/audit-logs/{id}', [AuditLogsApiController::class, 'show'])->whereNumber('id');\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find:
+          "    @if (auth()->user()->is_staff)\n" +
+          '        <a class="button outline" href="{{ route(\'audit_logs.index\') }}">Audit logs</a>\n' +
+          "    @endif\n",
+      },
+    ],
+    "support-tickets": [
+      {
+        path: "routes/web.php",
+        find: "use App\\Http\\Controllers\\SupportTicketsController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find:
+          "    Route::get('/dashboard/support', [SupportTicketsController::class, 'index'])->name('support.index');\n" +
+          "    Route::post('/dashboard/support', [SupportTicketsController::class, 'store'])->name('support.store');\n" +
+          "    Route::post('/dashboard/support/{id}', [SupportTicketsController::class, 'update'])->whereNumber('id')->name('support.update');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\SupportTicketsApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // support-tickets\n" +
+          "    Route::get('/support-tickets', [SupportTicketsApiController::class, 'index']);\n" +
+          "    Route::post('/support-tickets', [SupportTicketsApiController::class, 'store']);\n" +
+          "    Route::get('/support-tickets/{id}', [SupportTicketsApiController::class, 'show'])->whereNumber('id');\n" +
+          "    Route::patch('/support-tickets/{id}', [SupportTicketsApiController::class, 'update'])->whereNumber('id');\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find: '    <a class="button outline" href="{{ route(\'support.index\') }}">Support tickets</a>\n',
+      },
+    ],
+  },
+  flutter: {
+    auth: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import '../services/auth_service.dart';\nimport 'sign_in_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "  String _sessionLabel = 'Not signed in';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find:
+          "          // Optional auth card. HackZero tooling adds and removes this block.\n" +
+          "          Card(\n" +
+          "            child: ListTile(\n" +
+          "              title: Text(_sessionLabel),\n" +
+          "              trailing: FilledButton(\n" +
+          "                onPressed: () {\n" +
+          "                  Navigator.of(context).push(\n" +
+          "                    MaterialPageRoute<void>(\n" +
+          "                      builder: (_) => SignInScreen(\n" +
+          "                        client: widget.client,\n" +
+          "                        onSignedIn: (ApiUser user) {\n" +
+          "                          setState(\n" +
+          "                            () => _sessionLabel = '${user.name} (${user.role})',\n" +
+          "                          );\n" +
+          "                        },\n" +
+          "                      ),\n" +
+          "                    ),\n" +
+          "                  );\n" +
+          "                },\n" +
+          "                child: const Text('Sign In'),\n" +
+          "              ),\n" +
+          "            ),\n" +
+          "          ),\n",
+      },
+    ],
+    dashboards: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'dashboards_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Role Dashboards', (_) => DashboardsScreen(client: widget.client)),\n",
+      },
+    ],
+    "system-settings": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'system_settings_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('System Settings', (_) => SystemSettingsScreen(client: widget.client)),\n",
+      },
+    ],
+    "audit-logs": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'audit_logs_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Audit Logs', (_) => AuditLogsScreen(client: widget.client)),\n",
+      },
+    ],
+    "support-tickets": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'support_tickets_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),\n",
+      },
+    ],
+    workspace: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'workspace_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Workspace', (_) => WorkspaceScreen(client: widget.client)),\n",
+      },
+    ],
+    toolkit: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'toolkit_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Toolkit', (_) => ToolkitScreen(client: widget.client)),\n",
+      },
+    ],
+    "ai-chat": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'chat_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('AI Chat', (_) => ChatScreen(client: widget.client)),\n",
       },
     ],
   },

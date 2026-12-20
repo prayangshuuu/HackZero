@@ -58,6 +58,7 @@ const SKIPPED_PATHS: Record<StackId, readonly string[]> = {
   typescript: [],
   django: ["media"],
   laravel: ["storage", "bootstrap/cache", "public/storage"],
+  flutter: [".dart_tool", "build"],
 };
 /** Generated build and test caches, which are rebuilt and never hold source. */
 const SKIPPED_FILES =

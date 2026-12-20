@@ -16,7 +16,10 @@
         "bootstrap/app.php",
         "config",
         "public/index.php",
-        "database/migrations/2025_12_31_000000_create_sessions_table.php"
+        "database/migrations/2025_12_31_000000_create_sessions_table.php",
+        "app/Http/Api",
+        "routes/api.php",
+        "tests/ApiTest.php"
       ],
       "sharedHooks": [],
       "routes": [],
@@ -78,7 +81,8 @@
         "web-routes"
       ],
       "routes": [
-        "/health"
+        "/health",
+        "/api/v1/health"
       ],
       "packages": [],
       "environmentNames": [],
@@ -132,7 +136,12 @@
         "database/migrations/2026_01_01_000000_create_accounts_and_sessions.php",
         "tests/AccountTest.php",
         "app/Http/Controllers/DashboardController.php",
-        "resources/views/dashboard"
+        "resources/views/dashboard",
+        "app/Models/ApiToken.php",
+        "app/Http/Middleware/AuthenticateApiToken.php",
+        "app/Http/Controllers/Api/TokenController.php",
+        "database/migrations/2026_01_01_000003_create_api_tokens.php",
+        "tests/ApiTokenTest.php"
       ],
       "sharedHooks": [
         "web-routes",
@@ -140,14 +149,17 @@
         "landing-navigation",
         "configuration",
         "console-routes",
-        "environment-example"
+        "environment-example",
+        "api-routes"
       ],
       "routes": [
         "/sign-in",
         "/sign-out",
         "/demo",
         "/dashboard",
-        "/dashboard/operator"
+        "/dashboard/operator",
+        "/api/v1/auth/token",
+        "/api/v1/me"
       ],
       "packages": [],
       "environmentNames": [
@@ -157,7 +169,7 @@
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Adds the users table. The sessions table belongs to the base app.",
+      "dataNotes": "Adds the users table and the api_tokens table of hashed, revocable API tokens. The sessions table belongs to the base app.",
       "verification": [
         "stack-smoke"
       ]
@@ -175,6 +187,7 @@
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/WorkspaceController.php",
+        "app/Http/Controllers/Api/WorkspaceApiController.php",
         "app/Workspace/Records.php",
         "app/Mail/WorkspaceTestMessage.php",
         "resources/views/workspace",
@@ -185,6 +198,7 @@
       ],
       "sharedHooks": [
         "web-routes",
+        "api-routes",
         "dashboard-navigation",
         "css",
         "environment-example"
@@ -196,7 +210,11 @@
         "/dashboard/workspace/files",
         "/dashboard/workspace/files/[id]",
         "/dashboard/workspace/email",
-        "/dashboard/workspace/notifications/read"
+        "/dashboard/workspace/notifications/read",
+        "/api/v1/workspace/projects",
+        "/api/v1/workspace/projects/[id]",
+        "/api/v1/workspace/notifications",
+        "/api/v1/workspace/notifications/read"
       ],
       "packages": [],
       "environmentNames": [
@@ -223,6 +241,7 @@
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/ToolkitController.php",
+        "app/Http/Controllers/Api/ToolkitApiController.php",
         "app/Toolkit/TextReport.php",
         "resources/views/toolkit/index.blade.php",
         "resources/views/toolkit/tasks.blade.php",
@@ -232,6 +251,7 @@
       ],
       "sharedHooks": [
         "web-routes",
+        "api-routes",
         "dashboard-navigation",
         "css"
       ],
@@ -239,7 +259,10 @@
         "/dashboard/tools",
         "/dashboard/tools/tasks",
         "/dashboard/tools/tasks/[id]",
-        "/dashboard/tools/text"
+        "/dashboard/tools/text",
+        "/api/v1/toolkit/tasks",
+        "/api/v1/toolkit/tasks/[id]",
+        "/api/v1/toolkit/text/inspect"
       ],
       "packages": [],
       "environmentNames": [],
@@ -260,18 +283,21 @@
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/ChatController.php",
+        "app/Http/Controllers/Api/ChatApiController.php",
         "app/Toolkit/OpenAiReplies.php",
         "resources/views/toolkit/chat.blade.php",
         "tests/ChatTest.php"
       ],
       "sharedHooks": [
         "web-routes",
+        "api-routes",
         "toolkit-navigation",
         "configuration",
         "environment-example"
       ],
       "routes": [
-        "/dashboard/tools/chat"
+        "/dashboard/tools/chat",
+        "/api/v1/chat/messages"
       ],
       "packages": [],
       "environmentNames": [
@@ -283,6 +309,152 @@
       ],
       "conflicts": [],
       "dataNotes": "No conversation or prompts are stored by the app.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "dashboards",
+      "name": "Role-based user and admin dashboards",
+      "status": "installed",
+      "aliases": [
+        "role-dashboards"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/RoleDashboardsController.php",
+        "app/Http/Controllers/Api/DashboardsApiController.php",
+        "resources/views/dashboards",
+        "tests/DashboardsTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "api-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/dashboards",
+        "/api/v1/dashboards/user",
+        "/api/v1/dashboards/admin"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Reads role-scoped summary counts from installed tables.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "system-settings",
+      "name": "Platform-wide system settings",
+      "status": "installed",
+      "aliases": [
+        "settings"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Models/SystemSetting.php",
+        "app/Http/Controllers/SystemSettingsController.php",
+        "app/Http/Controllers/Api/SystemSettingsApiController.php",
+        "resources/views/settings",
+        "database/migrations/2026_01_01_000004_create_system_settings.php",
+        "tests/SystemSettingsTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "api-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/settings",
+        "/api/v1/settings"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores platform preferences and integrations in system_settings.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "audit-logs",
+      "name": "Platform audit logs",
+      "status": "installed",
+      "aliases": [
+        "audit"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Models/AuditLog.php",
+        "app/Http/Controllers/AuditLogsController.php",
+        "app/Http/Controllers/Api/AuditLogsApiController.php",
+        "resources/views/audit_logs",
+        "database/migrations/2026_01_01_000005_create_audit_logs.php",
+        "tests/AuditLogsTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "api-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/audit-logs",
+        "/api/v1/audit-logs",
+        "/api/v1/audit-logs/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores platform actions and staff activity in audit_logs.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "support-tickets",
+      "name": "Support tickets and queue assignment",
+      "status": "installed",
+      "aliases": [
+        "tickets",
+        "support"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Models/SupportTicket.php",
+        "app/Http/Controllers/SupportTicketsController.php",
+        "app/Http/Controllers/Api/SupportTicketsApiController.php",
+        "resources/views/support_tickets",
+        "database/migrations/2026_01_01_000006_create_support_tickets.php",
+        "tests/SupportTicketsTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "api-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/support",
+        "/api/v1/support-tickets",
+        "/api/v1/support-tickets/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores support requests and staff assignment in support_tickets.",
       "verification": [
         "stack-smoke"
       ]

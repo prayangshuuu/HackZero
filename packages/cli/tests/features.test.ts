@@ -115,7 +115,16 @@ describe("feature selection", () => {
   it("removes dependents before the features they require", async () => {
     const { catalog } = await project("django");
     const { removed } = selectFeatures(catalog, { include: [] });
-    assert.deepEqual(removed, ["ai-chat", "toolkit", "workspace", "auth"]);
+    assert.deepEqual(removed, [
+      "support-tickets",
+      "audit-logs",
+      "system-settings",
+      "dashboards",
+      "ai-chat",
+      "toolkit",
+      "workspace",
+      "auth",
+    ]);
   });
 
   it("refuses unknown, base-app and still-needed kits", async () => {

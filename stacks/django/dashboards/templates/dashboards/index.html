@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Role-Based Dashboards | HackZero{% endblock %}
+{% block content %}
+<h1>Role-Based Dashboards</h1>
+<section class="panel" aria-labelledby="user-dash-title">
+  <h2 id="user-dash-title">User Dashboard</h2>
+  <p>Signed in as <strong>{{ user.get_username }}</strong> ({% if user.is_staff %}admin{% else %}user{% endif %}).</p>
+  <ul>
+    <li>My projects: {{ my_projects }}</li>
+    <li>My tasks: {{ my_tasks }}</li>
+    <li>My open support tickets: {{ my_open_tickets }}</li>
+  </ul>
+</section>
+{% if user.is_staff %}
+<section class="panel" aria-labelledby="admin-dash-title">
+  <h2 id="admin-dash-title">Admin Dashboard</h2>
+  <p>Platform-wide operational overview for staff.</p>
+  <ul>
+    <li>Open &amp; in-progress support queue: {{ all_open_tickets }}</li>
+    <li>Audit log events: {{ audit_events }}</li>
+  </ul>
+  <a class="button outline" href="{% url 'operator' %}">Operator console</a>
+</section>
+{% endif %}
+<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+{% endblock %}

@@ -25,3 +25,16 @@ export function database() {
   }
   return client;
 }
+
+export function withSchema(statements: string[]) {
+  let initialized: Promise<unknown> | undefined;
+  return async () => {
+    const db = database();
+    initialized ??= db.batch(statements, "write").catch((error: unknown) => {
+      initialized = undefined;
+      throw error;
+    });
+    await initialized;
+    return db;
+  };
+}

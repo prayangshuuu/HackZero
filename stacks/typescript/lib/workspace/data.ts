@@ -1,33 +1,17 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { database } from "../database";
+import { withSchema } from "../database";
 
-let schema: Promise<void> | undefined;
 const projectsLimit = 50;
-
-async function workspaceDatabase() {
-  const db = database();
-  schema ??= db
-    .batch(
-      [
-        `CREATE TABLE IF NOT EXISTS workspace_profiles (
-      owner TEXT PRIMARY KEY, name TEXT NOT NULL
-    )`,
-        `CREATE TABLE IF NOT EXISTS workspace_projects (
-      owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL,
-      PRIMARY KEY (owner, id)
-    )`,
-      ],
-      "write",
-    )
-    .then(() => undefined)
-    .catch((error: unknown) => {
-      schema = undefined;
-      throw error;
-    });
-  await schema;
-  return db;
-}
+const workspaceDatabase = withSchema([
+  `CREATE TABLE IF NOT EXISTS workspace_profiles (
+    owner TEXT PRIMARY KEY, name TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS workspace_projects (
+    owner TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL,
+    PRIMARY KEY (owner, id)
+  )`,
+]);
 
 export async function getWorkspace(owner: string) {
   const db = await workspaceDatabase();

@@ -24,6 +24,8 @@ Open `/sign-in` for an isolated member demo. The optional operator dashboard nee
 
 From the dashboard, open **Workspace** to edit a profile, manage projects, or load fictional samples. In a local checkout the database defaults to the ignored `.hackzero.db` file. Configure `HACKZERO_DATABASE_FILE` for a persistent volume or use `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for a shared libSQL database. The no-credentials Vercel demo uses instance-local scratch storage. Shared or durable data on Vercel requires a remote database. Signing in to a new demo creates a new workspace identity.
 
+**Files and notifications** stores up to 10 private files of 256 KiB each, displays recent activity, and supports a local email preview. To allow an operator to send a test message, configure the TLS SMTP host, login, sender, and fixed recipient listed in `stacks/typescript/.env.example`. The local preview never contacts an email provider.
+
 ### Django
 
 ```sh

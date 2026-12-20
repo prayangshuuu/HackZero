@@ -9,6 +9,9 @@ export default async function Dashboard() {
         {session.role === "member" ? "Demo workspace" : "Operator workspace"}
       </p>
       <ActionLink href="/dashboard/workspace">Open workspace</ActionLink>
+      <ActionLink href="/dashboard/updates" secondary>
+        Files and notifications
+      </ActionLink>
       {session.role === "operator" && (
         <ActionLink href="/dashboard/admin">Operator dashboard</ActionLink>
       )}

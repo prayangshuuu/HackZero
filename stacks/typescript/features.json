@@ -152,6 +152,32 @@
       "conflicts": [],
       "dataNotes": "Owner-scoped profiles and projects. Keep existing tables and data when removing the feature.",
       "verification": ["stack-smoke"]
+    },
+    {
+      "id": "updates",
+      "name": "Private files, email and notifications",
+      "status": "installed",
+      "aliases": ["storage", "email", "notifications"],
+      "removable": true,
+      "ownedPaths": ["app/dashboard/updates", "lib/updates"],
+      "sharedHooks": ["dashboard-navigation", "environment-example"],
+      "routes": [
+        "/dashboard/updates",
+        "/dashboard/updates/manage",
+        "/dashboard/updates/files/[id]"
+      ],
+      "packages": ["nodemailer", "@types/nodemailer"],
+      "environmentNames": [
+        "HACKZERO_SMTP_HOST",
+        "HACKZERO_SMTP_USER",
+        "HACKZERO_SMTP_PASSWORD",
+        "HACKZERO_SMTP_FROM",
+        "HACKZERO_SMTP_TO"
+      ],
+      "requires": ["database", "dashboard"],
+      "conflicts": [],
+      "dataNotes": "Stores owner-scoped file bytes and recent notifications. Preserve tables if feature code is removed.",
+      "verification": ["stack-smoke"]
     }
   ]
 }

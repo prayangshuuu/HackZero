@@ -36,6 +36,8 @@ uv run --locked python manage.py collectstatic --noinput
 uv run --locked pip-audit
 ```
 
+From the repository root, run `uv sync --locked --project tests` followed by `uv run --locked --project tests python tests/verify_django_isolation.py`. This check uses a temporary Git index export, verifies migrations and the standalone stack with chat removed, then restores chat and checks that a previously saved project still exists.
+
 ## Laravel
 
 Run in `stacks/laravel` with PHP 8.3–8.5 and Composer 2.11.4.

@@ -43,6 +43,8 @@ Open `http://127.0.0.1:8000`. Run `uv run --locked python manage.py test` for te
 
 Open **Projects, files and notifications** from the Django dashboard. Projects and attachments are private to the signed-in account. Uploads are capped at 256 KiB per file. Email previews stay in the workspace. To enable staff delivery over TLS, configure `DJANGO_SMTP_HOST`, `DJANGO_SMTP_USER`, `DJANGO_SMTP_PASSWORD`, `DJANGO_SMTP_FROM`, and `DJANGO_SMTP_TO` for an SMTP server on port 465. Leave these unset to use previews only.
 
+To run Django on its own, copy the tracked contents of `stacks/django` to an empty directory and run the setup commands above from that directory. The project contains its own templates, static assets, migrations, and uv lockfile.
+
 Django **Workspace tools** shows private activity counts, a task list, and text and JSON inspection. Local chat gives built-in guidance. Staff can explicitly send a message to OpenAI when `OPENAI_API_KEY` and `DJANGO_OPENAI_MODEL` are configured. The app does not retain chat prompts.
 
 ### Laravel

@@ -12,6 +12,9 @@ export default async function Dashboard() {
       <ActionLink href="/dashboard/updates" secondary>
         Files and notifications
       </ActionLink>
+      <ActionLink href="/dashboard/chat" secondary>
+        Workspace chat
+      </ActionLink>
       {session.role === "operator" && (
         <ActionLink href="/dashboard/admin">Operator dashboard</ActionLink>
       )}

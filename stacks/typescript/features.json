@@ -178,6 +178,30 @@
       "conflicts": [],
       "dataNotes": "Stores owner-scoped file bytes and recent notifications. Preserve tables if feature code is removed.",
       "verification": ["stack-smoke"]
+    },
+    {
+      "id": "ai-chat",
+      "name": "Local and optional provider chat",
+      "status": "installed",
+      "aliases": ["chat"],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/chat",
+        "lib/ai",
+        "tests/ai-provider.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "environment-example",
+        "stack-smoke"
+      ],
+      "routes": ["/dashboard/chat", "/dashboard/chat/reply"],
+      "packages": ["openai"],
+      "environmentNames": ["OPENAI_API_KEY", "HACKZERO_OPENAI_MODEL"],
+      "requires": ["database", "dashboard"],
+      "conflicts": [],
+      "dataNotes": "Recent conversation lives in the browser. Optional provider usage stores a daily count. Preserve the count table when removing code.",
+      "verification": ["stack-smoke", "adapter-tests"]
     }
   ]
 }

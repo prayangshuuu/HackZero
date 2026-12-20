@@ -26,6 +26,8 @@ From the dashboard, open **Workspace** to edit a profile, manage projects, or lo
 
 **Files and notifications** stores up to 10 private files of 256 KiB each, displays recent activity, and supports a local email preview. To allow an operator to send a test message, configure the TLS SMTP host, login, sender, and fixed recipient listed in `stacks/typescript/.env.example`. The local preview never contacts an email provider.
 
+**Workspace chat** uses built-in local guidance by default. For optional OpenAI requests, set `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` on the server. Only the operator can select the provider mode, which sends recent messages to OpenAI and limits provider calls to 25 per UTC day per database. Local mode makes no provider calls.
+
 ### Django
 
 ```sh

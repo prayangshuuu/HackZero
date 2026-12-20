@@ -334,3 +334,31 @@ test("files remain private and previews appear in the notification inbox", async
   );
   assert.doesNotMatch(await read(owner), /Mark all read/);
 });
+
+test("local chat works without a provider and denies provider requests from members", async () => {
+  const cookie = await demoCookie();
+  const request = (mode, content, origin = baseUrl) =>
+    fetch(`${baseUrl}/dashboard/chat/reply`, {
+      method: "POST",
+      headers: {
+        Cookie: cookie,
+        Origin: origin,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ mode, turns: [{ role: "user", content }] }),
+      redirect: "manual",
+    });
+  const page = await fetch(`${baseUrl}/dashboard/chat`, {
+    headers: { Cookie: cookie },
+  });
+  assert.match(await page.text(), /Workspace chat/);
+  const demo = await request("local", "How should I test this?");
+  assert.equal(demo.status, 200);
+  assert.match((await demo.json()).reply, /smoke test/);
+  assert.equal((await request("provider", "Send to provider")).status, 403);
+  assert.equal((await request("local", " ".repeat(50))).status, 400);
+  assert.equal(
+    (await request("local", "Hello", "https://example.invalid")).status,
+    403,
+  );
+});

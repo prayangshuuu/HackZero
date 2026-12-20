@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');
+    require __DIR__.'/account.php';
+    require __DIR__.'/api_tokens_web.php';
     Route::get('/dashboard/dashboards', [RoleDashboardsController::class, 'index'])->name('dashboards.index');
     Route::get('/dashboard/settings', [SystemSettingsController::class, 'index'])->name('settings.index');
     Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');
@@ -63,3 +65,5 @@ Route::middleware('auth')->group(function (): void {
         Route::match(['get', 'post'], '/text', [ToolkitController::class, 'text'])->name('text');
     });
 });
+
+require __DIR__.'/account_webhooks.php';

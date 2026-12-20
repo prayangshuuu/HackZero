@@ -27,6 +27,17 @@ final class NavigationTest extends TestCase
             ->assertDontSee(route('operator'), false);
     }
 
+    public function test_account_menu_and_footer_link_to_account_tools(): void
+    {
+        $this->actingAs(User::createDemo())->get('/dashboard')
+            ->assertOk()
+            ->assertSee('aria-label="Footer"', false)
+            ->assertSee(route('profile.edit'), false)
+            ->assertSee(route('profile.security'), false)
+            ->assertSee(route('api-tokens.index'), false)
+            ->assertSee(route('webhooks.index'), false);
+    }
+
     public function test_operator_navigation_renders_an_operator_link(): void
     {
         $user = User::createDemo();

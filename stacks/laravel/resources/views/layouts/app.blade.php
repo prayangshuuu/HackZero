@@ -37,9 +37,13 @@
     @endif
     @yield('content')
 </main>
+@auth
+    @include('layouts.app-footer')
+@else
 <footer class="site-footer">
     <a class="brand" href="{{ route('home') }}">HackZero</a>
     <a href="{{ url('/health') }}">System health</a>
 </footer>
+@endauth
 </body>
 </html>

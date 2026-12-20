@@ -139,6 +139,7 @@
         "resources/views/auth",
         "resources/views/layouts/navigation.blade.php",
         "resources/views/layouts/sidebar.blade.php",
+        "resources/views/layouts/sidebar-links.blade.php",
         "public/auth.css",
         "public/auth.js",
         "public/dashboard.css",
@@ -155,7 +156,32 @@
         "app/Http/Middleware/AuthenticateApiToken.php",
         "app/Http/Controllers/Api/TokenController.php",
         "database/migrations/2026_01_01_000003_create_api_tokens.php",
-        "tests/ApiTokenTest.php"
+        "tests/ApiTokenTest.php",
+        "app/Http/Controllers/AccountSettingsController.php",
+        "app/Http/Controllers/ApiTokenWebController.php",
+        "app/Http/Controllers/AccountWebhookController.php",
+        "app/Models/AccountSignIn.php",
+        "app/Models/AccountWebhook.php",
+        "app/Providers/AccountWebhookServiceProvider.php",
+        "app/Webhooks",
+        "config/account-webhooks.php",
+        "routes/account.php",
+        "routes/account_webhooks.php",
+        "routes/api_tokens_web.php",
+        "resources/views/layouts/account-links.blade.php",
+        "resources/views/layouts/app-footer.blade.php",
+        "resources/views/profile",
+        "public/profile.css",
+        "public/profile.js",
+        "public/api-tokens.css",
+        "public/api-tokens.js",
+        "public/webhooks.css",
+        "database/migrations/2026_01_01_000009_add_details_to_api_tokens.php",
+        "database/migrations/2026_01_01_000010_create_account_settings_tables.php",
+        "database/migrations/2026_01_01_000012_create_account_webhooks.php",
+        "tests/AccountSettingsTest.php",
+        "tests/ApiTokenWebTest.php",
+        "tests/AccountWebhooksTest.php"
       ],
       "sharedHooks": [
         "web-routes",
@@ -164,7 +190,8 @@
         "configuration",
         "console-routes",
         "environment-example",
-        "api-routes"
+        "api-routes",
+        "service-providers"
       ],
       "routes": [
         "/sign-in",
@@ -174,17 +201,32 @@
         "/dashboard",
         "/dashboard/operator",
         "/api/v1/auth/token",
-        "/api/v1/me"
+        "/api/v1/me",
+        "/profile",
+        "/profile/security",
+        "/profile/password",
+        "/profile/security/sessions",
+        "/profile/photo",
+        "/profile/export",
+        "/profile/api-tokens",
+        "/profile/api-tokens/[token]",
+        "/profile/webhooks",
+        "/profile/webhooks/[webhook]",
+        "/profile/webhooks/[webhook]/regenerate-secret",
+        "/profile/webhooks/[webhook]/ping",
+        "/profile/webhooks/[webhook]/deliver"
       ],
       "packages": [],
       "environmentNames": [
-        "HACKZERO_DEMO"
+        "HACKZERO_DEMO",
+        "HACKZERO_WEBHOOK_RECEIVER_URL",
+        "HACKZERO_WEBHOOK_RECEIVER_IP"
       ],
       "requires": [
         "ui"
       ],
       "conflicts": [],
-      "dataNotes": "Adds the users table and the api_tokens table of hashed, revocable API tokens. The sessions table belongs to the base app.",
+      "dataNotes": "Owns user accounts, private photos, recent sign-ins, revocable API tokens, and outbound webhook subscriptions and event summaries. The sessions table belongs to the base app.",
       "verification": [
         "stack-smoke"
       ]

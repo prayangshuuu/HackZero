@@ -7,9 +7,8 @@
             ['toolkit.index', 'Workspace tools', 'toolkit.*'],
             ['ai.index', 'AI RAG & provider'],
         ],
-        'Account' => [
+        'Support' => [
             ['support.index', 'Support tickets'],
-            ['billing.index', 'Billing & plans'],
         ],
     ];
 
@@ -20,22 +19,32 @@
             ['audit_logs.index', 'Audit logs'],
         ];
     }
+
+    $sections['Account'] = [
+            ['billing.index', 'Billing & plans'],
+    ];
 @endphp
 
-<a class="brand sidebar-brand" href="{{ route('home') }}">HackZero</a>
+<a class="sidebar-brand" href="{{ route('home') }}" aria-label="HackZero home">HZ</a>
 <nav class="sidebar-nav" aria-label="Workspace">
     @foreach ($sections as $label => $items)
         @php($links = array_filter($items, fn ($item) => Route::has($item[0])))
-        @if ($links)
-            <section class="sidebar-section" aria-label="{{ $label }}">
-                @unless ($loop->first)
-                    <p class="sidebar-label">{{ $label }}</p>
-                @endunless
-                @foreach ($links as $link)
-                    @php([$name, $title] = $link)
-                    <a href="{{ route($name) }}" @if (request()->routeIs($link[2] ?? $name)) aria-current="{{ request()->routeIs($name) ? 'page' : 'location' }}" @endif>{{ $title }}</a>
-                @endforeach
-            </section>
+        @if ($links || $label === 'Account')
+            @if ($loop->first)
+                <div class="sidebar-section">
+                    @include('layouts.sidebar-links')
+                </div>
+            @else
+                <details class="sidebar-section" @if (collect($links)->contains(fn ($link) => request()->routeIs($link[2] ?? $link[0])) || ($label === 'Account' && request()->routeIs('profile.*', 'api-tokens.*', 'webhooks.*'))) open @endif>
+                    <summary class="sidebar-label">{{ $label }}</summary>
+                    <div class="sidebar-sublinks">
+                        @if ($label === 'Account')
+                            @include('layouts.account-links')
+                        @endif
+                        @include('layouts.sidebar-links')
+                    </div>
+                </details>
+            @endif
         @endif
     @endforeach
 </nav>

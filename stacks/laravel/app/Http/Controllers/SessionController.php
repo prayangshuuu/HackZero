@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountSignIn;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,7 @@ final class SessionController
         }
 
         $request->session()->regenerate();
+        AccountSignIn::record($request->user(), $request);
 
         return redirect()->intended(route('dashboard'));
     }
@@ -65,6 +67,7 @@ final class SessionController
 
         Auth::login($user);
         $request->session()->regenerate();
+        AccountSignIn::record($user, $request);
 
         return redirect()->route('dashboard');
     }
@@ -79,6 +82,7 @@ final class SessionController
         }
         Auth::login($user);
         $request->session()->regenerate();
+        AccountSignIn::record($user, $request);
 
         return redirect()->route('dashboard');
     }

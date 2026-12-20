@@ -371,7 +371,23 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "    Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');\n" +
           "    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');\n" +
           "    Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');\n" +
+          "    require __DIR__.'/account.php';\n" +
+          "    require __DIR__.'/api_tokens_web.php';\n" +
           "});\n",
+      },
+      {
+        path: "routes/web.php",
+        find: "\nrequire __DIR__.'/account_webhooks.php';\n",
+      },
+      {
+        path: "bootstrap/providers.php",
+        find:
+          "use App\\Providers\\AccountWebhookServiceProvider;\n" +
+          "\n" +
+          "return [\n" +
+          "    AccountWebhookServiceProvider::class,\n" +
+          "];\n",
+        replace: "return [];\n",
       },
       {
         path: "bootstrap/app.php",
@@ -405,12 +421,27 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         replace: '<main id="main" tabindex="-1">',
       },
       {
+        path: "resources/views/layouts/app.blade.php",
+        find: "@auth\n    @include('layouts.app-footer')\n@else\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find: "</footer>\n@endauth\n",
+        replace: "</footer>\n",
+      },
+      {
         path: "resources/views/home.blade.php",
         find: '            <a class="button" href="{{ route(\'login\') }}">Open workspace</a>\n',
       },
       {
         path: "config/hackzero.php",
         find: "    'demo' => env('HACKZERO_DEMO', env('APP_ENV') === 'local'),\n",
+      },
+      {
+        path: ".env.example",
+        find:
+          "# Optional server-approved HTTPS destination and pinned public IPv4 for account webhook delivery.\n" +
+          "HACKZERO_WEBHOOK_RECEIVER_URL=\nHACKZERO_WEBHOOK_RECEIVER_IP=\n",
       },
       { path: ".env.example", find: "HACKZERO_DEMO=true\n" },
       {
@@ -434,6 +465,15 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     workspace: [
+      {
+        path: "resources/views/layouts/navigation.blade.php",
+        find:
+          "        @if (Route::has('workspace.index'))\n" +
+          '            <a class="icon-button workspace-bell" href="{{ route(\'workspace.index\') }}#notifications" aria-label="Notifications">\n' +
+          '                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>\n' +
+          "            </a>\n" +
+          "        @endif\n",
+      },
       {
         path: "resources/views/layouts/sidebar.blade.php",
         find: "            ['workspace.index', 'Projects and files', 'workspace.*'],\n",
@@ -489,6 +529,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     toolkit: [
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'toolkit.index', 'tag' => 'Tools', 'title' => 'Workspace tools', 'description' => 'Open task and text utilities.'],\n",
+      },
       {
         path: "resources/views/layouts/sidebar.blade.php",
         find: "            ['toolkit.index', 'Workspace tools', 'toolkit.*'],\n",
@@ -577,6 +621,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
     dashboards: [
       {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'dashboards.index', 'tag' => 'Dashboards', 'title' => 'Role dashboards', 'description' => 'Review role-based activity.'],\n",
+      },
+      {
         path: "resources/views/layouts/sidebar.blade.php",
         find: "            ['dashboards.index', 'Role dashboards'],\n",
       },
@@ -664,15 +712,18 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "    Route::get('/audit-logs/{id}', [AuditLogsApiController::class, 'show'])->whereNumber('id');\n",
       },
       {
-        path: "resources/views/dashboard/index.blade.php",
-        find: "        $shortcuts[] = ['route' => 'audit_logs.index', 'title' => 'Audit logs', 'description' => 'Review platform changes.', 'icon' => 'M5 3h10l4 4v14H5zM9 12h6m-6 4h6'];\n",
-      },
-      {
         path: "resources/views/dashboard/operator.blade.php",
         find: "        ['route' => 'audit_logs.index', 'tag' => 'Activity', 'title' => 'Audit logs', 'description' => 'Review recorded changes to the platform.'],\n",
       },
     ],
     "support-tickets": [
+      {
+        path: "resources/views/layouts/app-footer.blade.php",
+        find:
+          "            @if (Route::has('support.index'))\n" +
+          "                <a href=\"{{ route('support.index') }}\">Help</a>\n" +
+          "            @endif\n",
+      },
       {
         path: "resources/views/layouts/sidebar.blade.php",
         find: "            ['support.index', 'Support tickets'],\n",
@@ -711,6 +762,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
     ],
     billing: [
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'billing.index', 'tag' => 'Account', 'title' => 'Billing & plans', 'description' => 'Review plans and invoices.'],\n",
+      },
       {
         path: "resources/views/layouts/sidebar.blade.php",
         find: "            ['billing.index', 'Billing & plans'],\n",

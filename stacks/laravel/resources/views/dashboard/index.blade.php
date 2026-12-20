@@ -8,7 +8,6 @@
 
 @section('content')
 @php
-    $user = auth()->user();
     $actions = [
         ['route' => 'workspace.index', 'tag' => 'Workspace', 'title' => 'Projects, files and notifications', 'description' => 'Manage your projects and their attachments.'],
         ['route' => 'toolkit.index', 'tag' => 'Toolkit', 'title' => 'Workspace tools', 'description' => 'Track tasks and inspect text.'],
@@ -20,31 +19,27 @@
         ['route' => 'settings.index', 'title' => 'System settings', 'description' => 'Review platform configuration.', 'icon' => 'M4 7h16M4 17h16M8 4v6m8 4v6'],
         ['route' => 'billing.index', 'title' => 'Billing & plans', 'description' => 'View your existing plans and invoices.', 'icon' => 'M3 7h18v11H3zM3 10h18M7 14h3'],
     ];
-    if ($user->is_staff) {
-        $shortcuts[] = ['route' => 'audit_logs.index', 'title' => 'Audit logs', 'description' => 'Review platform changes.', 'icon' => 'M5 3h10l4 4v14H5zM9 12h6m-6 4h6'];
-        $shortcuts[] = ['route' => 'operator', 'title' => 'Operator dashboard', 'description' => 'Open the platform overview.', 'icon' => 'M12 22s7-3.2 7-10V5l-7-3-7 3v7c0 6.8 7 10 7 10zM9 12l2 2 4-4'];
-    }
     $actions = array_filter($actions, fn ($action) => Route::has($action['route']));
     $shortcuts = array_filter($shortcuts, fn ($shortcut) => Route::has($shortcut['route']));
     $heroLinks = [];
     if (Route::has('workspace.index')) {
         $heroLinks[] = ['route' => 'workspace.index', 'label' => 'Open workspace'];
     }
-    if ($user->is_staff) {
-        $heroLinks[] = ['route' => 'operator', 'label' => 'Operator dashboard'];
+    if (Route::has('toolkit.tasks')) {
+        $heroLinks[] = ['route' => 'toolkit.tasks', 'label' => 'Tasks'];
     }
 @endphp
 <div class="dashboard-page">
     @include('dashboard.partials.hero', [
-        'eyebrow' => $user->is_staff ? 'Platform overview' : 'Member workspace',
-        'heading' => 'Welcome back,', 'name' => $user->name,
-        'description' => $user->is_staff
-            ? 'Manage your workspace and review platform activity.'
-            : 'Your projects, tasks and support requests.',
+        'eyebrow' => 'Workspace overview',
+        'heading' => 'Member workspace',
+        'description' => 'Your projects, tasks and what needs your attention today.',
         'links' => $heroLinks,
     ])
 
+    @include('dashboard.partials.attention')
     @include('dashboard.partials.member-stats')
+    @include('dashboard.partials.workspace-overview')
 
     @if ($actions || $shortcuts)
         <div class="dashboard-panels">
@@ -61,8 +56,8 @@
             @endif
             @if ($shortcuts)
                 <section class="dashboard-panel">
-                    <h2>{{ $user->is_staff ? 'Platform management' : 'Workspace shortcuts' }}</h2>
-                    <p>{{ $user->is_staff ? 'Review system and account activity.' : 'Find account details and platform settings.' }}</p>
+                    <h2>Workspace shortcuts</h2>
+                    <p>Find account details and platform settings.</p>
                     <div class="dashboard-shortcuts">
                         @foreach ($shortcuts as $shortcut)
                             @include('dashboard.partials.shortcut')

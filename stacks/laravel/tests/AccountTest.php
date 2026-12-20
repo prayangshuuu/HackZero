@@ -58,7 +58,8 @@ final class AccountTest extends TestCase
         $this->post('/sign-in', ['email' => 'OPERATOR@example.test', 'password' => $password])
             ->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
-        $this->get('/dashboard/operator')->assertOk()->assertSee('Operator dashboard');
+        $this->get('/dashboard')->assertOk()->assertSee('System control panel');
+        $this->get('/dashboard/operator')->assertOk()->assertSee('System control panel');
     }
 
     public function test_operator_command_creates_staff_and_keeps_existing_accounts(): void

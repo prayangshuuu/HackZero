@@ -12,22 +12,28 @@
         ['route' => 'settings.index', 'tag' => 'Settings', 'title' => 'System settings', 'description' => 'Manage platform settings and feature availability.'],
         ['route' => 'support.index', 'tag' => 'Support', 'title' => 'Support queue', 'description' => 'Review open and in-progress tickets.'],
         ['route' => 'audit_logs.index', 'tag' => 'Activity', 'title' => 'Audit logs', 'description' => 'Review recorded changes to the platform.'],
+        ['route' => 'dashboards.index', 'tag' => 'Dashboards', 'title' => 'Role dashboards', 'description' => 'Review role-based activity.'],
+        ['route' => 'toolkit.index', 'tag' => 'Tools', 'title' => 'Workspace tools', 'description' => 'Open task and text utilities.'],
+        ['route' => 'billing.index', 'tag' => 'Account', 'title' => 'Billing & plans', 'description' => 'Review plans and invoices.'],
     ];
     $actions = array_filter($actions, fn ($action) => Route::has($action['route']));
 @endphp
 <div class="dashboard-page">
     @include('dashboard.partials.hero', [
-        'eyebrow' => 'Platform overview', 'heading' => 'Operator dashboard',
-        'description' => 'Review accounts and platform activity.',
-        'links' => [['route' => 'dashboard', 'label' => 'Back to dashboard']],
+        'eyebrow' => 'Workspace overview', 'heading' => 'System control panel',
+        'description' => 'Manage platform settings, support queues, and review platform activity.',
+        'links' => array_map(
+            fn ($action) => ['route' => $action['route'], 'label' => $action['title']],
+            array_slice($actions, 0, 2),
+        ),
     ])
 
     @include('dashboard.partials.operator-stats')
 
     @if ($actions)
-        <section class="dashboard-panel">
+        <section class="dashboard-panel operator-actions">
             <h2>Quick actions</h2>
-            <p>Manage the platform from one place.</p>
+            <p>The pages you open most.</p>
             <div class="dashboard-actions">
                 @foreach ($actions as $action)
                     @include('dashboard.partials.action')

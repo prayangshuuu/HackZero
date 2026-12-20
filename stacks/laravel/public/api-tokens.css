@@ -1,0 +1,332 @@
+.api-token-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.api-token-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.api-token-heading.page-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  min-height: 12rem;
+  margin: 0;
+  padding: 1.5rem;
+}
+:root[data-theme="dark"] .api-token-heading.page-heading {
+  background: var(--panel);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .api-token-heading.page-heading {
+    background: var(--panel);
+  }
+}
+.api-token-heading.page-heading::before {
+  position: absolute;
+  right: 33.33%;
+  bottom: 0;
+  width: 33.33%;
+  height: 1px;
+  background: rgb(255 127 80 / 60%);
+  content: "";
+}
+.api-token-heading.page-heading::after {
+  inset: -7rem -4rem auto auto;
+  width: 20rem;
+  background: rgb(255 127 80 / 20%);
+}
+.api-token-heading-tile {
+  display: grid;
+  flex: none;
+  width: 7rem;
+  height: 7rem;
+  place-items: center;
+  border: 1px solid rgb(255 248 243 / 15%);
+  border-radius: 1.5rem;
+  background: rgb(255 248 243 / 10%);
+  color: #ff9771;
+}
+.api-token-heading-tile .api-token-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.api-token-heading.page-heading h1 {
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.api-token-heading.page-heading p {
+  margin: .25rem 0 0;
+  font-size: .875rem;
+}
+.api-token-heading.page-heading .api-token-heading-label {
+  margin: 0 0 .75rem;
+  color: rgb(255 248 243 / 75%);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.api-token-docs.button {
+  gap: .5rem;
+  min-height: 2.5rem;
+  margin-top: 1rem;
+  padding: .375rem 1.25rem;
+  border-color: rgb(255 248 243 / 15%);
+  background: rgb(255 248 243 / 10%);
+  color: #fff8f3;
+  font-size: .875rem;
+}
+.api-token-stack .profile-card-header {
+  align-items: center;
+  min-height: 4rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.api-token-stack .profile-card-header h2 {
+  font-size: 1.125rem;
+}
+.api-token-stack .profile-card-body {
+  padding-block: 1.5rem;
+}
+.api-token-stack .profile-card-footer {
+  background: color-mix(in srgb, var(--surface) 40%, var(--panel));
+  border-radius: 0 0 calc(1.5rem - 1px) calc(1.5rem - 1px);
+}
+.api-token-stack .profile-card-footer .button {
+  min-height: 2.5rem;
+  font-size: .875rem;
+}
+.api-token-docs.button:hover {
+  background: rgb(255 248 243 / 20%);
+}
+.api-token-docs .api-token-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.api-token-empty {
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+.api-token-empty p {
+  margin: 0;
+  font-size: .875rem;
+}
+.api-token-empty p.api-token-empty-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.api-token-empty-icon,
+.api-token-row-icon {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: .75rem;
+  background: #ffe0d2;
+  color: #343434;
+}
+.api-token-empty-icon {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: .5rem;
+  border-radius: 1rem;
+}
+.api-token-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.api-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: 1rem 1.5rem;
+}
+.api-token-row + .api-token-row {
+  border-top: 1px solid var(--line);
+}
+.api-token-row-info {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.api-token-row-info strong {
+  display: block;
+  font-size: .875rem;
+}
+.api-token-row-info p {
+  margin: .125rem 0 0;
+  font-size: .75rem;
+}
+.api-token-row form {
+  margin-left: auto;
+}
+.api-token-delete.button {
+  min-height: 2rem;
+  padding: .35rem .875rem;
+  background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  font-size: .75rem;
+}
+.api-token-delete.button:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--panel));
+}
+.api-token-badge {
+  padding: .25rem .5rem;
+  border-radius: .5rem;
+  background: var(--surface);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.api-token-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: .5rem;
+  max-width: none;
+}
+.api-token-form,
+.api-token-options {
+  display: grid;
+  gap: 1.25rem;
+}
+.api-token-field :is(input, select) {
+  max-width: none;
+  height: 2.5rem;
+  min-height: 0;
+  margin: .375rem 0 0;
+  padding: .5rem .75rem;
+  border-radius: 1rem;
+  background: var(--panel);
+  font-size: .875rem;
+}
+.api-token-field p,
+.api-token-error {
+  margin: .375rem 0 0;
+  font-size: .75rem;
+}
+.api-token-error {
+  font-weight: 700;
+}
+.api-token-field :is(input, select)[aria-invalid="true"] {
+  outline: 1px solid var(--ink);
+}
+.api-token-abilities {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+.api-token-abilities legend {
+  padding: 0;
+  margin-bottom: .375rem;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.api-token-options {
+  gap: .75rem;
+}
+.api-token-option {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  cursor: pointer;
+}
+.api-token-option:hover,
+.api-token-option:has(:checked) {
+  border-color: color-mix(in srgb, var(--ink) 60%, var(--line));
+}
+.api-token-option:has(:checked) {
+  background: color-mix(in srgb, var(--surface) 60%, var(--panel));
+}
+.api-token-option input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: .125rem 0 0;
+  accent-color: var(--ink);
+}
+.api-token-option strong,
+.api-token-option span span {
+  display: block;
+  font-size: .875rem;
+}
+.api-token-option span span {
+  margin-top: .125rem;
+  font-weight: 400;
+}
+.api-token-secret {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #ffe0d2;
+  color: #343434;
+  font-size: .875rem;
+}
+.api-token-secret > div {
+  min-width: 0;
+}
+.api-token-secret h2,
+.api-token-secret p {
+  margin: 0 0 .5rem;
+  font-size: inherit;
+}
+.api-token-secret code {
+  display: block;
+  margin: 0 0 .5rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.api-token-copy.button {
+  min-height: 2rem;
+  padding: .25rem .875rem;
+  border-color: #343434;
+  background: #343434;
+  color: #fff8f3;
+  font-size: .75rem;
+}
+.api-token-copy.button[hidden] {
+  display: none;
+}
+.api-token-copy.button:hover {
+  background: #505050;
+}
+@media (min-width: 40rem) {
+  .api-token-heading.page-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+  .api-token-heading-tile {
+    width: 8rem;
+    height: 8rem;
+  }
+  .api-token-form,
+  .api-token-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .api-token-row {
+    flex-wrap: nowrap;
+  }
+}

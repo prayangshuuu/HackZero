@@ -10,8 +10,14 @@ final class DashboardController
 {
     public function index(Request $request, Metrics $metrics): Response
     {
+        $user = $request->user();
+        if ($user->is_staff) {
+            return $this->operator($request, $metrics);
+        }
+
         return response()->view('dashboard.index', [
-            'member' => $metrics->member($request->user()),
+            'member' => $metrics->member($user),
+            'recentProjects' => $metrics->recentProjects($user),
         ])->header('Cache-Control', 'private, no-store');
     }
 

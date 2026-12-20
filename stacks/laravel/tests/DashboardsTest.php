@@ -45,12 +45,29 @@ final class DashboardsTest extends TestCase
             ]);
         }
 
+        $tasksInstalled = Schema::hasTable('toolkit_tasks');
+        if ($tasksInstalled) {
+            DB::table('toolkit_tasks')->insert([
+                ['user_id' => $member->id, 'title' => 'Done by member', 'done' => true],
+                ['user_id' => $member->id, 'title' => 'Open for member', 'done' => false],
+                ['user_id' => $staff->id, 'title' => 'Done by staff', 'done' => true],
+            ]);
+        }
+
         $this->actingAs($member)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Welcome back,')
+            ->assertSee('Member workspace')
             ->assertViewHas('member.projects', $projectsInstalled ? 1 : 0)
+            ->assertViewHas('member.tasks', $tasksInstalled ? 2 : 0)
+            ->assertViewHas('member.completedTasks', $tasksInstalled ? 1 : 0)
             ->assertDontSee('Operator dashboard');
+        if ($projectsInstalled) {
+            $this->get('/dashboard')
+                ->assertSee('Your projects')
+                ->assertSee('Member project')
+                ->assertDontSee('Staff project');
+        }
         $this->get('/dashboard/dashboards')
             ->assertOk()
             ->assertSee('User Dashboard')
@@ -59,13 +76,19 @@ final class DashboardsTest extends TestCase
         $this->get('/dashboard/operator')->assertForbidden();
 
         $this->actingAs($staff)
-            ->get('/dashboard/dashboards')
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('System control panel')
+            ->assertSee('operator-metric', false)
+            ->assertViewHas('operator.completedTasks', $tasksInstalled ? 2 : 0)
+            ->assertDontSee('Your projects');
+        $this->get('/dashboard/dashboards')
             ->assertOk()
             ->assertSee('Admin Dashboard')
             ->assertSee('Operator console');
         $this->get('/dashboard/operator')
             ->assertOk()
-            ->assertSee('Operator dashboard')
+            ->assertSee('System control panel')
             ->assertViewHas('operator.users', 2);
     }
 

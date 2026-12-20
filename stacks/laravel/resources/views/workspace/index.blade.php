@@ -78,7 +78,7 @@
         </form>
     </section>
     <section class="panel">
-        <h2>Notifications</h2>
+        <h2 id="notifications">Notifications</h2>
         <ul class="workspace-list">
             @forelse ($notifications as $notice)
                 <li>

@@ -14,6 +14,8 @@ The Laravel workspace uses owner-scoped queries and database-backed attachment s
 
 The Laravel UI uses Blade and the self-hosted Manrope, Coral, Floral White and Jet design system. The base app ships the public layout and saved light/dark theme. The auth kit owns sign-in, registration and responsive member/operator navigation. Installed kits add their links to that navigation. The [Laravel starter guide](../packages/cli/assets/laravel/README.md#blade-design-workflow) documents the frontend workflow.
 
+The Laravel auth kit includes account information and photo management, recent sign-ins and session controls, owner-scoped API tokens, and account webhooks. Web-issued tokens support explicit read and write permissions. Webhook subscriptions record the latest selected account event locally. Explicit remote delivery requires an exact HTTPS receiver and its public IPv4 address in server configuration. The transport pins the approved address and disables redirects. [OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html), [cURL address resolution](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html).
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

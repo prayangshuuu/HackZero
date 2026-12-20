@@ -2,7 +2,7 @@
 
 HackZero keeps Next.js, Django, and Laravel in separate directories under `stacks/`. Each directory owns its framework entry points, runtime dependencies, lockfile, routes and smoke tests. The apps run independently and use framework-native tooling. Next.js is Vercel-first. Django requires a Python WSGI host and Laravel a PHP host serving its public directory. Hosting and provider limits depend on the selected plan.
 
-The public surface for each edition is the landing page and the health endpoint. The starter health payload contains only `{"status":"ok"}`. Django isolates its development settings and local SQLite configuration from production. Laravel uses local in-memory sessions and server-side keys. Next.js has no integration configuration or provider credentials.
+Each edition exposes a landing page and a health endpoint. Next.js also provides sign-in and server-guarded member and operator dashboards. The starter health payload contains only `{"status":"ok"}`. Django isolates its development settings and local SQLite configuration from production. Laravel uses local in-memory sessions and server-side keys. Next.js uses server-side session configuration and requires no external provider credentials.
 
 ## Feature manifests
 

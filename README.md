@@ -20,6 +20,8 @@ npm run dev
 
 Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a local production server. With a production build in place, `npm test` starts a separate server on a local port for smoke tests. For Vercel, select `stacks/typescript` as the project root and Node.js 24.
 
+Open `/sign-in` for an isolated member demo. The optional operator dashboard needs two independently generated high-entropy values: a stable `HACKZERO_SESSION_KEY` and `HACKZERO_OPERATOR_TOKEN`. Keep the operator token unset on public demo instances. Without a session key, a single local server generates an ephemeral signing key. Set a shared key of at least 32 bytes on multi-instance hosts such as Vercel, and set `HACKZERO_ORIGIN` to the exact HTTPS origin if needed behind a proxy. Sessions expire after 30 minutes. Signing out clears the browser cookie. Rotate the session key to invalidate existing sessions.
+
 ### Django
 
 ```sh

@@ -57,6 +57,49 @@
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
       "verification": ["stack-smoke"]
+    },
+    {
+      "id": "auth",
+      "name": "Workspace sessions",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": [
+        ".env.example",
+        "app/sign-in",
+        "app/auth/session",
+        "lib/session.ts",
+        "lib/form-request.ts",
+        "proxy.ts"
+      ],
+      "sharedHooks": ["landing-navigation"],
+      "routes": ["/sign-in", "/auth/session"],
+      "packages": ["jose", "server-only"],
+      "environmentNames": [
+        "HACKZERO_SESSION_KEY",
+        "HACKZERO_OPERATOR_TOKEN",
+        "HACKZERO_ORIGIN"
+      ],
+      "requires": ["core"],
+      "conflicts": [],
+      "dataNotes": "Signed short-lived session cookies. No account database.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "dashboard",
+      "name": "Role-based dashboard",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": ["app/dashboard/page.tsx", "app/dashboard/admin"],
+      "sharedHooks": [],
+      "routes": ["/dashboard", "/dashboard/admin"],
+      "packages": [],
+      "environmentNames": [],
+      "requires": ["auth"],
+      "conflicts": [],
+      "dataNotes": "Workspace entry points. Access is checked on the server.",
+      "verification": ["stack-smoke"]
     }
   ]
 }

@@ -47,13 +47,16 @@ composer validate
 composer install --no-interaction --prefer-dist
 composer lint
 composer test
-php artisan route:list
-php artisan config:cache
-php artisan config:clear
+(
+  export APP_KEY="$(php artisan key:generate --show)"
+  php artisan route:list
+  php artisan config:cache
+  php artisan config:clear
+)
 composer audit --locked
 ```
 
-Composer validation reports an advisory about the pending license decision.
+The routing and configuration check uses a temporary application key for encrypted sessions. Composer validation reports an advisory about the pending license decision.
 
 ## Registry and security
 

@@ -1,20 +1,25 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HackZero</title>
-  <style>
-    body { margin: 0; background: #020617; color: #f1f5f9; font: 1rem system-ui; }
-    main { max-width: 42rem; margin: auto; padding: 24vh 1.5rem 2rem; }
-    h1 { font-size: clamp(3rem, 10vw, 5rem); margin: 0; }
-    p { color: #cbd5e1; font-size: 1.25rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>HackZero</h1>
-    <p>Laravel / PHP edition</p>
-  </main>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('content')
+<section class="hero">
+    <div>
+        <p class="edition">Laravel / PHP edition</p>
+        <h1>HackZero</h1>
+        <p class="intro">Start from a native Laravel workspace and a role-based dashboard.</p>
+        <div class="actions">
+            <a class="button" href="{{ route('login') }}">Open workspace</a>
+            <a class="button outline" href="{{ url('/health') }}">Check health</a>
+        </div>
+    </div>
+    <section class="panel">
+        <h2>Run locally</h2>
+        <pre><code>cd stacks/laravel
+composer install
+cp -n .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan serve</code></pre>
+    </section>
+</section>
+@endsection

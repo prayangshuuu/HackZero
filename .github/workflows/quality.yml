@@ -80,16 +80,19 @@ jobs:
       - uses: shivammathur/setup-php@accd6127cb78bee3e8082180cb391013d204ef9f # 2.37.0
         with:
           php-version: '8.3'
-          extensions: mbstring, dom, xml, xmlwriter
+          extensions: mbstring, dom, xml, xmlwriter, pdo_sqlite
           tools: composer:2.11.4
           coverage: none
       - run: composer validate
       - run: composer install --no-interaction --prefer-dist
       - run: composer lint
       - run: composer test
-      - run: php artisan route:list
-      - run: php artisan config:cache
-      - run: php artisan config:clear
+      - name: Check routes and cached configuration
+        run: |
+          export APP_KEY="$(php artisan key:generate --show)"
+          php artisan route:list
+          php artisan config:cache
+          php artisan config:clear
       - run: composer audit --locked
 
   shared:

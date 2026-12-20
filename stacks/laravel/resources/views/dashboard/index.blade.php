@@ -1,0 +1,12 @@
+@extends('layouts.app')
+
+@section('title', 'Dashboard | HackZero')
+@section('content')
+<h1>Dashboard</h1>
+<section class="panel">
+    <h2>{{ auth()->user()->is_staff ? 'Operator workspace' : 'Member workspace' }}</h2>
+    @if (auth()->user()->is_staff)
+        <a class="button" href="{{ route('operator') }}">Operator dashboard</a>
+    @endif
+</section>
+@endsection

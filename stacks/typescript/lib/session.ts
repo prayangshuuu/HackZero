@@ -17,13 +17,17 @@ export const sessionSeconds = 30 * 60;
 
 type Session = { id: string; role: "member" | "operator" };
 
+export function sessionConfigurationReady() {
+  const key = process.env.HACKZERO_SESSION_KEY;
+  return key ? Buffer.byteLength(key) >= 32 : process.env.VERCEL !== "1";
+}
+
 function sessionKey() {
   const key = process.env.HACKZERO_SESSION_KEY;
-  if (!key) return (local.hackzeroLocalKey ??= randomBytes(32));
-  if (Buffer.byteLength(key) < 32) {
+  if (!sessionConfigurationReady()) {
     throw new Error("HACKZERO_SESSION_KEY must be at least 32 bytes");
   }
-  return Buffer.from(key);
+  return key ? Buffer.from(key) : (local.hackzeroLocalKey ??= randomBytes(32));
 }
 
 export function operatorEnabled() {
@@ -55,7 +59,7 @@ export function issueSession(role: Session["role"]) {
 }
 
 export async function readSession(token?: string): Promise<Session | null> {
-  if (!token) return null;
+  if (!token || !sessionConfigurationReady()) return null;
   const key = sessionKey();
   try {
     const { payload } = await jwtVerify(token, key, {

@@ -1,6 +1,6 @@
 import { ActionButton, Page } from "../../components/ui";
 import { connection } from "next/server";
-import { operatorEnabled } from "../../lib/session";
+import { operatorEnabled, sessionConfigurationReady } from "../../lib/session";
 
 export default async function SignIn({
   searchParams,
@@ -9,6 +9,15 @@ export default async function SignIn({
 }) {
   await connection();
   const { error } = await searchParams;
+  if (!sessionConfigurationReady()) {
+    return (
+      <Page title="Sign in">
+        <p>
+          Workspace sign-in is unavailable until the host configures sessions.
+        </p>
+      </Page>
+    );
+  }
   return (
     <Page title="Sign in">
       <p>Start a private demo workspace without an account.</p>

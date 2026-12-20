@@ -1,73 +1,14 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { createServer } from "node:net";
-import { after, before, test } from "node:test";
-import { setTimeout } from "node:timers/promises";
+import { test } from "node:test";
+import {
+  baseUrl,
+  demoCookie,
+  operatorToken,
+  signIn,
+  attachTestServer,
+} from "./server.mjs";
 
-const operatorToken = randomBytes(32).toString("hex");
-let server;
-let baseUrl;
-let dataDirectory;
-
-before(async () => {
-  dataDirectory = await mkdtemp(join(tmpdir(), "hackzero-test-"));
-  const reservation = createServer().listen(0, "127.0.0.1");
-  await once(reservation, "listening");
-  const { port } = reservation.address();
-  await new Promise((resolve) => reservation.close(resolve));
-  baseUrl = `http://127.0.0.1:${port}`;
-  server = spawn(
-    process.execPath,
-    [
-      "node_modules/next/dist/bin/next",
-      "start",
-      "-H",
-      "127.0.0.1",
-      "-p",
-      String(port),
-    ],
-    {
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        HACKZERO_SESSION_KEY: randomBytes(32).toString("hex"),
-        HACKZERO_OPERATOR_TOKEN: operatorToken,
-        HACKZERO_ORIGIN: baseUrl,
-        HACKZERO_DATABASE_URL: "",
-        HACKZERO_DATABASE_TOKEN: "",
-        HACKZERO_DATABASE_FILE: join(dataDirectory, "workspace.db"),
-      },
-    },
-  );
-  for (let attempt = 0; attempt < 120; attempt++) {
-    if (server.exitCode !== null)
-      throw new Error("Next.js exited during startup");
-    try {
-      const response = await fetch(`${baseUrl}/health`, {
-        signal: AbortSignal.timeout(500),
-      });
-      await response.body?.cancel();
-      return;
-    } catch {
-      await setTimeout(250);
-    }
-  }
-  throw new Error("Next.js did not start");
-});
-
-after(async () => {
-  if (server && server.exitCode === null && server.signalCode === null) {
-    const exited = once(server, "exit");
-    server.kill();
-    await exited;
-  }
-  if (dataDirectory) await rm(dataDirectory, { recursive: true, force: true });
-});
+attachTestServer();
 
 test("landing identifies the edition", async () => {
   const response = await fetch(baseUrl);
@@ -93,15 +34,6 @@ test("unknown routes and unsupported health methods are rejected", async () => {
     405,
   );
 });
-
-function signIn(form, origin = baseUrl) {
-  return fetch(`${baseUrl}/auth/session`, {
-    method: "POST",
-    headers: { Origin: origin },
-    body: new URLSearchParams(form),
-    redirect: "manual",
-  });
-}
 
 test("anonymous visitors are redirected from dashboard routes", async () => {
   for (const path of ["/dashboard", "/dashboard/admin"]) {
@@ -159,11 +91,6 @@ test("cross-origin sign-in is rejected", async () => {
   assert.equal(response.status, 403);
   assert.equal(response.headers.get("set-cookie"), null);
 });
-
-async function demoCookie() {
-  const response = await signIn({ intent: "demo" });
-  return response.headers.get("set-cookie").split(";")[0];
-}
 
 function postForm(path, cookie, form, origin = baseUrl) {
   return fetch(`${baseUrl}${path}`, {
@@ -333,34 +260,6 @@ test("files remain private and previews appear in the notification inbox", async
     303,
   );
   assert.doesNotMatch(await read(owner), /Mark all read/);
-});
-
-test("local chat works without a provider and denies provider requests from members", async () => {
-  const cookie = await demoCookie();
-  const request = (mode, content, origin = baseUrl) =>
-    fetch(`${baseUrl}/dashboard/chat/reply`, {
-      method: "POST",
-      headers: {
-        Cookie: cookie,
-        Origin: origin,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ mode, turns: [{ role: "user", content }] }),
-      redirect: "manual",
-    });
-  const page = await fetch(`${baseUrl}/dashboard/chat`, {
-    headers: { Cookie: cookie },
-  });
-  assert.match(await page.text(), /Workspace chat/);
-  const demo = await request("local", "How should I test this?");
-  assert.equal(demo.status, 200);
-  assert.match((await demo.json()).reply, /smoke test/);
-  assert.equal((await request("provider", "Send to provider")).status, 403);
-  assert.equal((await request("local", " ".repeat(50))).status, 400);
-  assert.equal(
-    (await request("local", "Hello", "https://example.invalid")).status,
-    403,
-  );
 });
 
 test("analytics reports counts for the current workspace", async () => {

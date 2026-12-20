@@ -4,6 +4,7 @@ import {
   acceptsOperatorToken,
   issueSession,
   sessionCookie,
+  sessionConfigurationReady,
   sessionSeconds,
 } from "../../../lib/session";
 
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
     cookieStore.set(sessionCookie, "", { ...attributes, maxAge: 0 });
     return redirectTo("/");
   }
+  if (!sessionConfigurationReady()) return new Response(null, { status: 503 });
   if (intent === "operator") {
     if (!acceptsOperatorToken(form.get("token") ?? "")) {
       return redirectTo("/sign-in?error=credentials");

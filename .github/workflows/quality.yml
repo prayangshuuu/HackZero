@@ -26,6 +26,9 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm audit
+      - name: Verify isolated TypeScript installation and feature removal
+        working-directory: .
+        run: node tests/verify-typescript-isolation.mjs
 
   django:
     name: Django

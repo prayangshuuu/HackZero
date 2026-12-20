@@ -16,7 +16,8 @@
         "app/globals.css",
         "app/loading.tsx",
         "app/error.tsx",
-        ".env.example"
+        ".env.example",
+        "vercel.json"
       ],
       "sharedHooks": [],
       "routes": [],

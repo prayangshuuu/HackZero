@@ -16,6 +16,8 @@ npm test
 npm audit
 ```
 
+From the repository root, run `node tests/verify-typescript-isolation.mjs` after staging intended TypeScript files. The check builds and tests a tracked stack export with chat removed, then restores chat from the same source. Both passes use a Vercel-style session and temporary database configuration.
+
 ## Django
 
 Run in `stacks/django` with uv and Python 3.12–3.14.

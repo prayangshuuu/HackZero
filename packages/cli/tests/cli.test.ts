@@ -145,15 +145,12 @@ describe("kit options", () => {
     const templateDir = await templates();
     const chat = io({ cwd, templateDir });
     assert.equal(
-      await run(
-        ["new", "chat-only", "-s", "php", "--with", "toolkit"],
-        chat.value,
-      ),
+      await run(["new", "chat-only", "-s", "php", "--with", "ai"], chat.value),
       0,
     );
     const text = chat.out.join("\n");
-    assert.match(text, /Installed kits: auth, workspace, toolkit/);
-    assert.match(text, /Required kits included: auth, workspace/);
+    assert.match(text, /Installed kits: auth, ai/);
+    assert.match(text, /Required kits included: auth/);
 
     const unknown = io({ cwd, templateDir });
     assert.equal(
@@ -170,9 +167,9 @@ describe("kit options", () => {
       cwd,
       templateDir: await templates(),
       interactive: true,
-      answers: ["picked", "laravel", "toolkit"],
+      answers: ["picked", "laravel", "ai"],
     });
     assert.equal(await run([], value), 0);
-    assert.match(out.join("\n"), /Installed kits: auth, workspace, toolkit/);
+    assert.match(out.join("\n"), /Installed kits: auth, ai/);
   });
 });

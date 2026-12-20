@@ -149,7 +149,7 @@ def verify(app, *, first):
     run("composer", "audit", "--locked")
     run(
         "php",
-        str(ROOT / "tests/fixtures/laravel_retained_project.php"),
+        str(ROOT / "tests/fixtures/laravel_retained_ticket.php"),
         str(app),
         "create" if first else "check",
         **runtime,
@@ -169,7 +169,7 @@ def main():
         shutil.copyfile(ROOT / "tests/fixtures/laravel_chat_absent.php", app / ABSENCE_TEST)
         verify(app, first=True)
 
-        print("Verifying restored chat and retained Laravel project data", flush=True)
+        print("Verifying restored chat and retained Laravel support ticket", flush=True)
         (app / ABSENCE_TEST).unlink()
         for path in (*CHAT, *HOOKS):
             src = source / path

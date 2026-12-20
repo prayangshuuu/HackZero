@@ -61,11 +61,9 @@ php artisan serve
 
 Open `http://127.0.0.1:8000/sign-in` for the local demo, or use the `/api/v1` REST endpoints (`GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`) defined in [the OpenAPI contract](contracts/openapi.json) with bearer tokens. Run `php artisan hackzero:operator operator@example.test` to create a staff account interactively. Laravel uses persistent database sessions and SQLite by default. Enable PHP PDO SQLite for local use. Run `composer test` to test against in-memory SQLite. The key is generated on your machine. For production, serve the `public/` directory with HTTPS, set `APP_ENV=production`, supply an application key using host-managed secrets, and configure `APP_URL` for the actual host. Apply migrations to the configured database. Existing local setups with `SESSION_DRIVER=array` use the database session driver outside tests. Production demo sessions are opt-in with `HACKZERO_DEMO=true`. Blade renders the landing page without frontend build tooling.
 
-Open **Projects, files and notifications** from the Laravel dashboard. Attachments are private and limited to 256 KiB each. Email previews work without SMTP. Staff delivery uses the fixed sender and recipient and the optional TLS SMTP configuration in `stacks/laravel/.env.example`.
+Laravel **AI RAG & provider** supports local chat without provider credentials. Staff can configure an optional provider on the server. The app does not retain chat prompts.
 
-Laravel **Workspace tools** shows private activity counts, a task list, and text and JSON inspection. Local chat gives built-in guidance. Staff can explicitly send a message to OpenAI when `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` are configured on the server. Provider requests are bounded and paused for 15 seconds per account. The app does not retain chat prompts or submitted text.
-
-The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on its own and run the setup commands above; it does not read sibling stacks or the repository root. To remove optional chat, delete the `ai-chat` paths listed in `features.json`, its route and tools link, the `openai` block in `config/hackzero.php`, the two OpenAI lines in `.env.example`, and its manifest entry. Applied migrations and workspace data are unaffected. `tests/verify_laravel_isolation.py` repeats this removal and restoration.
+The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on its own and run the setup commands above. For CLI-generated projects, use `hackzero uninstall ai` to remove the optional chat kit. `tests/verify_laravel_isolation.py` tests the standalone chat removal and restoration.
 
 ## Flutter
 

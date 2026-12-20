@@ -1,6 +1,6 @@
 <?php
 
-// Usage: php laravel_retained_project.php <app directory> create|check
+// Usage: php laravel_retained_ticket.php <app directory> create|check
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -16,13 +16,18 @@ if ($mode === 'create') {
         'email' => 'isolation@example.test',
         'is_staff' => false,
     ]);
-    DB::table('workspace_projects')->insert(['user_id' => $owner, 'title' => 'Retained project']);
+    DB::table('support_tickets')->insert([
+        'requester_id' => $owner,
+        'requester_name' => 'Isolation test',
+        'subject' => 'Retained ticket',
+        'description' => 'A fictional ticket for isolation testing.',
+    ]);
     exit(0);
 }
 
-$count = DB::table('workspace_projects')
-    ->join('users', 'users.id', '=', 'workspace_projects.user_id')
+$count = DB::table('support_tickets')
+    ->join('users', 'users.id', '=', 'support_tickets.requester_id')
     ->where('users.email', 'isolation@example.test')
-    ->where('workspace_projects.title', 'Retained project')
+    ->where('support_tickets.subject', 'Retained ticket')
     ->count();
 exit($mode === 'check' && $count === 1 ? 0 : 1);

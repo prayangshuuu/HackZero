@@ -17,7 +17,6 @@ final class DashboardController
 
         return response()->view('dashboard.index', [
             'member' => $metrics->member($user),
-            'recentProjects' => $metrics->recentProjects($user),
         ])->header('Cache-Control', 'private, no-store');
     }
 

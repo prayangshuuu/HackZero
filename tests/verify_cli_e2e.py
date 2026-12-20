@@ -172,7 +172,7 @@ def seed(project, stack):
             UV_PROJECT_ENVIRONMENT=str(project / ".venv"),
         )
     elif stack == "laravel":
-        fixture = ROOT / "tests/fixtures/laravel_retained_project.php"
+        fixture = ROOT / "tests/fixtures/laravel_retained_ticket.php"
         run(["php", str(fixture), str(project), "create"], project, **laravel_runtime(project))
 
 
@@ -188,7 +188,7 @@ def assert_seeded(project, stack):
                 ).fetchone()[0]
                 assert count == 1, f"{table} lost its record"
     elif stack == "laravel":
-        fixture = ROOT / "tests/fixtures/laravel_retained_project.php"
+        fixture = ROOT / "tests/fixtures/laravel_retained_ticket.php"
         run(["php", str(fixture), str(project), "check"], project, **laravel_runtime(project))
 
 

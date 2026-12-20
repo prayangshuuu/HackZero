@@ -141,15 +141,26 @@ describe("remove and restore", () => {
   });
 
   it("adds requirements when restoring a dependent feature", async () => {
-    const root = await create("laravel", "requirements", [
-      "toolkit",
-      "workspace",
-    ]);
-    const plan = await add(root, ["toolkit"]);
-    assert.deepEqual(plan.features, ["workspace", "toolkit"]);
-    assert.deepEqual(plan.added, ["workspace"]);
-    const expected = await create("laravel", "full");
-    assert.deepEqual(await snapshot(root), await snapshot(expected));
+    const parent = await scratch("laravel-requirements");
+    const templateDir = await templates();
+    const { root } = await generate({
+      stack: "laravel",
+      target: "with-installed-chat",
+      cwd: parent,
+      templateDir,
+      features: { include: [] },
+    });
+    const plan = await add(root, ["ai"]);
+    assert.deepEqual(plan.features, ["auth", "ai"]);
+    assert.deepEqual(plan.added, ["auth"]);
+    const expected = await generate({
+      stack: "laravel",
+      target: "with-bundled-chat",
+      cwd: parent,
+      templateDir,
+      features: { include: ["ai"] },
+    });
+    assert.deepEqual(await snapshot(root), await snapshot(expected.root));
   });
 
   it("keeps unrelated local edits when removing", async () => {

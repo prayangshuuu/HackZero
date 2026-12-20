@@ -15,11 +15,6 @@
     </button>
     <div class="app-account-actions">
         @include('layouts.theme-toggle')
-        @if (Route::has('workspace.index'))
-            <a class="icon-button workspace-bell" href="{{ route('workspace.index') }}#notifications" aria-label="Notifications">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
-            </a>
-        @endif
         <details class="account-menu">
             <summary>
                 <span class="account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>

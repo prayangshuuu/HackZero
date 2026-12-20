@@ -5,12 +5,8 @@
     $cards = [
         ['dashboard', 'Total accounts', $operator['users'], $usersIcon, 'primary', 'Registered', false],
         ['dashboard', 'Staff accounts', $operator['staff'], $usersIcon, 'neutral', 'Operators', false],
-        ['workspace.index', 'Total projects', $operator['projects'], 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'neutral', 'All workspaces', false],
-        ['workspace.index', 'Private files', $operator['files'], $fileIcon, 'warning', 'All workspaces', false],
-        ['toolkit.tasks', 'Open tasks', $operator['openTasks'], $taskIcon, 'primary', 'All workspaces', false],
         ['support.index', 'Support queue', $operator['openTickets'], $taskIcon, 'warning', 'View queue', true],
         ['audit_logs.index', 'Audit events', $operator['auditEvents'], $fileIcon, 'warning', 'View logs', true],
-        ['toolkit.tasks', 'Completed tasks', $operator['completedTasks'], $taskIcon, 'neutral', 'All workspaces', false],
     ];
 @endphp
 <div class="operator-metrics">

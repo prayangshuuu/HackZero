@@ -188,7 +188,8 @@
         "database/migrations/2026_01_01_000013_add_web_authentication_flows.php",
         "tests/AccountSettingsTest.php",
         "tests/ApiTokenWebTest.php",
-        "tests/AccountWebhooksTest.php"
+        "tests/AccountWebhooksTest.php",
+        "tests/RetiredKitsTest.php"
       ],
       "sharedHooks": [
         "web-routes",
@@ -248,107 +249,6 @@
       ]
     },
     {
-      "id": "workspace",
-      "name": "Private projects, files, email and notifications",
-      "status": "installed",
-      "aliases": [
-        "projects",
-        "storage",
-        "email",
-        "notifications"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "app/Http/Controllers/WorkspaceController.php",
-        "app/Http/Controllers/Api/WorkspaceApiController.php",
-        "app/Workspace/Records.php",
-        "app/Mail/WorkspaceTestMessage.php",
-        "resources/views/workspace",
-        "resources/views/mail/workspace-test.blade.php",
-        "database/migrations/2026_01_01_000001_create_workspace_tables.php",
-        "tests/WorkspaceTest.php",
-        "config/mail.php"
-      ],
-      "sharedHooks": [
-        "web-routes",
-        "api-routes",
-        "dashboard-navigation",
-        "css",
-        "environment-example"
-      ],
-      "routes": [
-        "/dashboard/workspace",
-        "/dashboard/workspace/projects",
-        "/dashboard/workspace/projects/[id]",
-        "/dashboard/workspace/files",
-        "/dashboard/workspace/files/[id]",
-        "/dashboard/workspace/email",
-        "/dashboard/workspace/notifications/read",
-        "/api/v1/workspace/projects",
-        "/api/v1/workspace/projects/[id]",
-        "/api/v1/workspace/notifications",
-        "/api/v1/workspace/notifications/read"
-      ],
-      "packages": [],
-      "environmentNames": [
-        "HACKZERO_SMTP_HOST",
-        "HACKZERO_SMTP_USER",
-        "HACKZERO_SMTP_PASSWORD",
-        "HACKZERO_SMTP_FROM",
-        "HACKZERO_SMTP_TO"
-      ],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Owner-scoped project, file and notification tables. Preserve previously applied migrations and data when removing the feature.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "toolkit",
-      "name": "Analytics, tasks and text utilities",
-      "status": "installed",
-      "aliases": [],
-      "removable": true,
-      "ownedPaths": [
-        "app/Http/Controllers/ToolkitController.php",
-        "app/Http/Controllers/Api/ToolkitApiController.php",
-        "app/Toolkit/TextReport.php",
-        "resources/views/toolkit/index.blade.php",
-        "resources/views/toolkit/tasks.blade.php",
-        "resources/views/toolkit/text.blade.php",
-        "database/migrations/2026_01_01_000002_create_toolkit_tasks.php",
-        "tests/ToolkitTest.php"
-      ],
-      "sharedHooks": [
-        "web-routes",
-        "api-routes",
-        "dashboard-navigation",
-        "css"
-      ],
-      "routes": [
-        "/dashboard/tools",
-        "/dashboard/tools/tasks",
-        "/dashboard/tools/tasks/[id]",
-        "/dashboard/tools/text",
-        "/api/v1/toolkit/tasks",
-        "/api/v1/toolkit/tasks/[id]",
-        "/api/v1/toolkit/text/inspect"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "workspace"
-      ],
-      "conflicts": [],
-      "dataNotes": "Owner-scoped task records. Analytics are derived from workspace data. Submitted text is not stored or flashed to the session.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
       "id": "ai",
       "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
@@ -391,41 +291,6 @@
       ],
       "conflicts": [],
       "dataNotes": "Stores per-owner AI provider config and indexed RAG documents in ai_configs and ai_documents.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "dashboards",
-      "name": "Role-based user and admin dashboards",
-      "status": "installed",
-      "aliases": [
-        "role-dashboards"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "app/Http/Controllers/RoleDashboardsController.php",
-        "app/Http/Controllers/Api/DashboardsApiController.php",
-        "resources/views/dashboards",
-        "tests/DashboardsTest.php"
-      ],
-      "sharedHooks": [
-        "web-routes",
-        "api-routes",
-        "dashboard-navigation"
-      ],
-      "routes": [
-        "/dashboard/dashboards",
-        "/api/v1/dashboards/user",
-        "/api/v1/dashboards/admin"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Reads role-scoped summary counts from installed tables.",
       "verification": [
         "stack-smoke"
       ]

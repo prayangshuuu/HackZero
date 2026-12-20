@@ -128,7 +128,7 @@ describe("feature selection", () => {
     ]);
   });
 
-  it("refuses unknown, base-app and still-needed kits", async () => {
+  it("refuses unknown, retired, base-app and still-needed kits", async () => {
     const { catalog } = await project("laravel");
     assert.throws(
       () => selectFeatures(catalog, { include: ["payments"] }),
@@ -138,8 +138,15 @@ describe("feature selection", () => {
       () => selectFeatures(catalog, { exclude: ["ui"] }),
       /part of the laravel base app/,
     );
+    for (const kit of ["workspace", "toolkit", "dashboards"]) {
+      assert.throws(
+        () => selectFeatures(catalog, { include: [kit] }),
+        new RegExp(`Unknown laravel kit "${kit}"`),
+      );
+    }
+    const { catalog: django } = await project("django");
     assert.throws(
-      () => selectFeatures(catalog, { exclude: ["workspace"] }),
+      () => selectFeatures(django, { exclude: ["workspace"] }),
       /toolkit requires workspace/,
     );
     assert.throws(

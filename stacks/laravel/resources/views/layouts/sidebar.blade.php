@@ -2,9 +2,6 @@
     $sections = [
         'Workspace' => [
             ['dashboard', 'Dashboard'],
-            ['dashboards.index', 'Role dashboards'],
-            ['workspace.index', 'Projects and files', 'workspace.*'],
-            ['toolkit.index', 'Workspace tools', 'toolkit.*'],
             ['ai.index', 'AI RAG & provider'],
         ],
         'Support' => [

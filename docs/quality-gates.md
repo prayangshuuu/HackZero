@@ -58,7 +58,7 @@ composer audit --locked
 
 The routing and configuration check uses a temporary application key for encrypted sessions. Composer validation reports an advisory about the pending license decision.
 
-From the repository root, run `uv sync --locked --project tests` followed by `uv run --locked --project tests python tests/verify_laravel_isolation.py` after staging intended Laravel files. The check exports the staged stack to a temporary directory. It removes chat files, the route, navigation, configuration keys, environment declarations and the registry entry, and fails on any remaining reference. It then installs from the lockfile, runs lint, tests and a chat absence test, migrates a file database, and checks routes, cached configuration and the dependency audit. Finally, it restores chat from the same source, repeats the checks, and confirms that a saved project survived.
+From the repository root, run `uv sync --locked --project tests` followed by `uv run --locked --project tests python tests/verify_laravel_isolation.py` after staging intended Laravel files. The check exports the staged stack to a temporary directory. It removes chat files, the route, navigation, configuration keys, environment declarations and the registry entry, and fails on any remaining reference. It then installs from the lockfile, runs lint, tests and a chat absence test, migrates a file database, and checks routes, cached configuration and the dependency audit. Finally, it restores chat from the same source, repeats the checks, and confirms that a saved support ticket survived.
 
 ## CLI
 

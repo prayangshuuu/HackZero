@@ -1,9 +1,5 @@
 @php
     $cards = [
-        ['workspace.index', 'Projects', $member['projects']],
-        ['workspace.index', 'Private files', $member['files']],
-        ['toolkit.tasks', 'Open tasks', $member['tasks'] - $member['completedTasks']],
-        ['toolkit.tasks', 'Done tasks', $member['completedTasks']],
         ['support.index', 'Open tickets', $member['openTickets']],
     ];
     $cards = array_filter($cards, fn ($card) => Route::has($card[0]));

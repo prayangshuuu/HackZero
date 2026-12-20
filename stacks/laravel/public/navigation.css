@@ -230,27 +230,15 @@ body:has(.app-sidebar) .site-footer { grid-area: footer; }
 .sidebar-section[open] .sidebar-label { margin-bottom: .25rem; }
 .sidebar-section[open] a { margin-left: .75rem; }
 
-.workspace-bell svg { width: 1.5rem; height: 1.5rem; }
 .app-topbar .theme-toggle {
   width: 2.25rem;
   min-height: 2.25rem;
   border-color: var(--line);
   border-radius: 50%;
 }
-.workspace-bell + .account-menu { margin-left: .4rem; }
-.workspace-bell + .account-menu::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - .75rem);
-  left: -.55rem;
-  width: 1px;
-  height: 1.5rem;
-  background: var(--line);
-}
 @media (max-width: 40rem) {
   .app-topbar .account-name,
-  .app-topbar .account-menu summary::after,
-  .workspace-bell + .account-menu::before { display: none; }
+  .app-topbar .account-menu summary::after { display: none; }
 }
 
 .sidebar-sublinks {

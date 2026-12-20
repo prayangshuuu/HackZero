@@ -1,7 +1,5 @@
 @php
     $attention = array_filter([
-        Route::has('toolkit.tasks') && $member['tasks'] > $member['completedTasks']
-            ? ['toolkit.tasks', 'Unfinished tasks', 'Pick up where you left off.', 'Open tasks'] : null,
         Route::has('support.index') && $member['openTickets'] > 0
             ? ['support.index', 'Open support tickets', 'Check the latest replies from support.', 'View tickets'] : null,
     ]);

@@ -3,7 +3,7 @@
   "info": {
     "title": "HackZero API",
     "version": "1.1.0",
-    "description": "Shared REST contract implemented identically by the TypeScript, Django and Laravel stacks and consumed by the Flutter app. Each operation names the kit that provides it in x-hackzero-kit; an operation is served only when its kit is installed. Clients send JSON and authenticate with an `Authorization: Bearer <token>` header."
+    "description": "Shared REST contract for the TypeScript, Django and Laravel stacks, consumed by the Flutter app. Each operation names its kit in x-hackzero-kit. The Laravel stack does not provide the dashboards, workspace or toolkit operations. Clients send JSON and authenticate with an `Authorization: Bearer <token>` header."
   },
   "servers": [
     {

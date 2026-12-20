@@ -12,8 +12,6 @@
         ['route' => 'settings.index', 'tag' => 'Settings', 'title' => 'System settings', 'description' => 'Manage platform settings and feature availability.'],
         ['route' => 'support.index', 'tag' => 'Support', 'title' => 'Support queue', 'description' => 'Review open and in-progress tickets.'],
         ['route' => 'audit_logs.index', 'tag' => 'Activity', 'title' => 'Audit logs', 'description' => 'Review recorded changes to the platform.'],
-        ['route' => 'dashboards.index', 'tag' => 'Dashboards', 'title' => 'Role dashboards', 'description' => 'Review role-based activity.'],
-        ['route' => 'toolkit.index', 'tag' => 'Tools', 'title' => 'Workspace tools', 'description' => 'Open task and text utilities.'],
         ['route' => 'billing.index', 'tag' => 'Account', 'title' => 'Billing & plans', 'description' => 'Review plans and invoices.'],
     ];
     $actions = array_filter($actions, fn ($action) => Route::has($action['route']));

@@ -268,16 +268,14 @@
 }
 
 .dashboard-hero .dashboard-label,
-.member-metric .dashboard-label,
-.workspace-projects .dashboard-label {
+.member-metric .dashboard-label {
   font-weight: 600;
   letter-spacing: .1em;
   line-height: 1rem;
 }
 
 .member-metrics,
-.operator-metrics,
-.workspace-overview {
+.operator-metrics {
   display: grid;
   gap: 1.5rem;
   min-width: 0;
@@ -322,80 +320,11 @@
   font-size: 1.125rem;
   font-weight: 650;
 }
-.workspace-facts { margin: 0; padding: 1.5rem; }
-.workspace-facts div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding-block: .6rem;
-  border-bottom: 1px solid var(--line);
-  font-size: .875rem;
-}
-.workspace-facts div:first-child { padding-top: 0; }
-.workspace-facts div:last-child { padding-bottom: 0; border-bottom: 0; }
-.workspace-facts dt { color: var(--muted); }
-.workspace-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.workspace-facts div:first-child dd { font-size: 1.5rem; }
-.workspace-card-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: .75rem;
-  padding: 1rem 1.5rem;
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--canvas) 40%, var(--panel));
-  border-radius: 0 0 1.5rem 1.5rem;
-}
-.workspace-card-footer .button {
-  min-height: 2.5rem;
-  font-size: .875rem;
-  border-color: var(--ink);
-}
-.workspace-progress {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .75rem;
-  min-height: 14rem;
-  padding: 1.5rem;
-  margin: 1.5rem;
-  border: 1px dashed var(--line);
-  border-radius: 1.5rem;
-  text-align: center;
-  color: var(--muted);
-  font-size: .875rem;
-}
-.workspace-progress progress { width: min(100%, 24rem); accent-color: var(--coral); }
-.workspace-projects { padding: clamp(1.5rem, 3vw, 2rem); }
-.workspace-projects-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-.workspace-projects-header h2 {
-  margin-block: .5rem .25rem;
-  font-size: 1.5rem;
-}
-.workspace-projects-header p { font-size: .875rem; color: var(--muted); }
-.workspace-projects-header .button { min-height: 2.5rem; font-size: .875rem; }
-.workspace-projects .workspace-empty {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border: 1px dashed var(--line);
-  border-radius: 1.5rem;
-  text-align: center;
-  color: var(--muted);
-  font-size: .875rem;
-}
 .workspace-dashboard-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.workspace-projects .workspace-dashboard-list { margin-top: 1.5rem; }
 .workspace-dashboard-list li + li { border-top: 1px solid var(--line); }
 .workspace-dashboard-list a {
   display: flex;
@@ -500,5 +429,4 @@
   .operator-actions .dashboard-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 80rem) {
-  .workspace-overview:has(section + section) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.07fr); }
 }

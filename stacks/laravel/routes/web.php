@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\ToolkitController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -37,5 +39,12 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/email', [WorkspaceController::class, 'email'])->middleware('throttle:8,1')->name('email');
         Route::post('/notifications/read', [WorkspaceController::class, 'markRead'])->name('notifications.read');
     });
-
+    Route::prefix('dashboard/tools')->name('toolkit.')->where(['id' => '[0-9]{1,18}'])->group(function (): void {
+        Route::get('/', [ToolkitController::class, 'index'])->name('index');
+        Route::get('/tasks', [ToolkitController::class, 'taskList'])->name('tasks');
+        Route::post('/tasks', [ToolkitController::class, 'createTask'])->name('tasks.create');
+        Route::post('/tasks/{id}', [ToolkitController::class, 'taskAction'])->name('tasks.action');
+        Route::match(['get', 'post'], '/text', [ToolkitController::class, 'text'])->name('text');
+        Route::match(['get', 'post'], '/chat', ChatController::class)->middleware('throttle:20,1')->name('chat');
+    });
 });

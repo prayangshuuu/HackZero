@@ -6,6 +6,7 @@
 <section class="panel">
     <h2>{{ auth()->user()->is_staff ? 'Operator workspace' : 'Member workspace' }}</h2>
     <a class="button" href="{{ route('workspace.index') }}">Projects, files and notifications</a>
+    <a class="button outline" href="{{ route('toolkit.index') }}">Workspace tools</a>
     @if (auth()->user()->is_staff)
         <a class="button" href="{{ route('operator') }}">Operator dashboard</a>
     @endif

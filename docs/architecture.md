@@ -8,7 +8,7 @@ TypeScript workspace features scope records to the server-verified session owner
 
 The Django workspace uses ORM ownership checks for projects, attachments, and notifications. Attachments are stored as bounded database records and downloaded through an authenticated view. Staff-only SMTP is optional and uses a fixed server-configured recipient.
 
-The Laravel workspace uses owner-scoped queries and database-backed attachment storage. Files are returned through an authenticated attachment response. Email previews and recent notifications are private to the owner. Staff can optionally send test mail to a fixed server-configured recipient.
+The Laravel workspace uses owner-scoped queries and database-backed attachment storage. Files are returned through an authenticated attachment response. Email previews and recent notifications are private to the owner. Staff can optionally send test mail to a fixed server-configured recipient. Laravel workspace tools derive counts from owner-scoped queries and store only task records. Text inspection and chat render their results directly, so submitted text is not flashed to the session store. The optional staff-only OpenAI adapter uses the framework HTTP client with fixed endpoint, timeouts, no redirects and a bounded response body.
 
 ## Feature manifests
 

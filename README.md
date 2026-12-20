@@ -63,6 +63,8 @@ Open `http://127.0.0.1:8000/sign-in` for the local demo. Run `php artisan hackze
 
 Open **Projects, files and notifications** from the Laravel dashboard. Attachments are private and limited to 256 KiB each. Email previews work without SMTP. Staff delivery uses the fixed sender and recipient and the optional TLS SMTP configuration in `stacks/laravel/.env.example`.
 
+Laravel **Workspace tools** shows private activity counts, a task list, and text and JSON inspection. Local chat gives built-in guidance. Staff can explicitly send a message to OpenAI when `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` are configured on the server. Provider requests are bounded and paused for 15 seconds per account. The app does not retain chat prompts or submitted text.
+
 ## Maintainer tools
 
 Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.

@@ -163,3 +163,13 @@ textarea {
 .workspace-list > li p {
   margin: 0.3rem 0;
 }
+
+.metric {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.reply {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

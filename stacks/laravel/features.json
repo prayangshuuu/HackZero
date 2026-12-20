@@ -231,6 +231,77 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "toolkit",
+      "name": "Analytics, tasks and text utilities",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/ToolkitController.php",
+        "app/Toolkit/TextReport.php",
+        "resources/views/toolkit/index.blade.php",
+        "resources/views/toolkit/tasks.blade.php",
+        "resources/views/toolkit/text.blade.php",
+        "database/migrations/2026_01_01_000002_create_toolkit_tasks.php",
+        "tests/ToolkitTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "dashboard-navigation",
+        "css"
+      ],
+      "routes": [
+        "/dashboard/tools",
+        "/dashboard/tools/tasks",
+        "/dashboard/tools/tasks/[id]",
+        "/dashboard/tools/text"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "workspace"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped task records. Analytics are derived from workspace data. Submitted text is not stored or flashed to the session.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "ai-chat",
+      "name": "Local and optional provider chat",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/ChatController.php",
+        "app/Toolkit/OpenAiReplies.php",
+        "resources/views/toolkit/chat.blade.php",
+        "tests/ChatTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "toolkit-navigation",
+        "configuration"
+      ],
+      "routes": [
+        "/dashboard/tools/chat"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "OPENAI_API_KEY",
+        "HACKZERO_OPENAI_MODEL"
+      ],
+      "requires": [
+        "toolkit"
+      ],
+      "conflicts": [],
+      "dataNotes": "No conversation or prompts are stored by the app.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

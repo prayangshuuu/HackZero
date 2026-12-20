@@ -63,7 +63,12 @@ after(async () => {
 test("landing identifies the edition", async () => {
   const response = await fetch(baseUrl);
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /TypeScript \/ Next\.js edition/);
+  const html = await response.text();
+  assert.match(html, /TypeScript \/ Next\.js edition/);
+  assert.match(html, /<nav aria-label="Primary"/);
+  assert.match(html, /id="features"/);
+  assert.match(html, /href="\/sign-in"[^>]*>Try the demo/);
+  assert.match(html, /href="#main"[^>]*>Skip to content/);
 });
 
 test("health exposes only status", async () => {

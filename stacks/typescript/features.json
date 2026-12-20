@@ -37,7 +37,7 @@
       "routes": ["/"],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core"],
+      "requires": ["core", "ui"],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
       "verification": ["stack-smoke"]
@@ -80,7 +80,7 @@
         "HACKZERO_OPERATOR_TOKEN",
         "HACKZERO_ORIGIN"
       ],
-      "requires": ["core"],
+      "requires": ["core", "ui"],
       "conflicts": [],
       "dataNotes": "Signed short-lived session cookies. No account database.",
       "verification": ["stack-smoke"]
@@ -96,9 +96,25 @@
       "routes": ["/dashboard", "/dashboard/admin"],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth"],
+      "requires": ["auth", "ui"],
       "conflicts": [],
       "dataNotes": "Workspace entry points. Access is checked on the server.",
+      "verification": ["stack-smoke"]
+    },
+    {
+      "id": "ui",
+      "name": "Shared interface components",
+      "status": "installed",
+      "aliases": [],
+      "removable": false,
+      "ownedPaths": ["components/ui.tsx", "components/site-header.tsx"],
+      "sharedHooks": ["app-layout", "landing-navigation"],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": ["core"],
+      "conflicts": [],
+      "dataNotes": "Presentation only.",
       "verification": ["stack-smoke"]
     }
   ]

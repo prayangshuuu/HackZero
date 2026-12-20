@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ActionButton, Page } from "../../components/ui";
 import { connection } from "next/server";
 import { operatorEnabled } from "../../lib/session";
 
@@ -10,23 +10,19 @@ export default async function SignIn({
   await connection();
   const { error } = await searchParams;
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-6 py-16">
-      <Link href="/" className="text-sky-300">
-        HackZero
-      </Link>
-      <h1 className="text-4xl font-bold">Sign in</h1>
+    <Page title="Sign in">
       <p>Start a private demo workspace without an account.</p>
       <form action="/auth/session" method="post">
-        <button
-          name="intent"
-          value="demo"
-          className="rounded-lg bg-sky-300 px-4 py-2 font-semibold text-slate-950"
-        >
+        <ActionButton name="intent" value="demo">
           Continue with demo
-        </button>
+        </ActionButton>
       </form>
       {operatorEnabled() && (
-        <form action="/auth/session" method="post" className="space-y-3">
+        <form
+          action="/auth/session"
+          method="post"
+          className="max-w-md space-y-3"
+        >
           <label htmlFor="operator-token" className="block">
             Operator access token
           </label>
@@ -42,15 +38,11 @@ export default async function SignIn({
           {error === "credentials" && (
             <p role="alert">The operator token was not accepted.</p>
           )}
-          <button
-            name="intent"
-            value="operator"
-            className="rounded-lg border border-slate-600 px-4 py-2"
-          >
+          <ActionButton name="intent" value="operator" secondary>
             Sign in as operator
-          </button>
+          </ActionButton>
         </form>
       )}
-    </main>
+    </Page>
   );
 }

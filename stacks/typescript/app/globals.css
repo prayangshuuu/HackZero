@@ -1,8 +1,39 @@
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/manrope-300.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/manrope-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/manrope-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/manrope-700.woff2") format("woff2");
+}
+
 @import "tailwindcss";
 
 :root {
   --ua-coral: #ff7f50;
   --ua-coral-80: #ff9771;
+  --ua-coral-60: #ffaf91;
+  --ua-coral-40: #ffc8b2;
   --ua-coral-20: #ffe0d2;
   --ua-floral: #fff8f3;
   --ua-surface: #ede4de;
@@ -11,6 +42,8 @@
   --ua-bg: var(--ua-floral);
   --ua-fg: var(--ua-jet);
   --ua-panel: #ffffff;
+  --ua-font:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,12 +59,46 @@
 body {
   background-color: var(--ua-bg);
   color: var(--ua-fg);
-  font-family:
-    "Manrope",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  font-family: var(--ua-font);
   -webkit-font-smoothing: antialiased;
+}
+
+.ua-h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ua-h2 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ua-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ua-link {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+.ui-card {
+  border-radius: 1.5rem;
+  border: 1px solid var(--ua-border);
+  background: var(--ua-panel);
+}
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--ua-coral-20);
+  color: #343434;
 }

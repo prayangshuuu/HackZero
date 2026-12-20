@@ -12,9 +12,68 @@ abstract final class BrandColors {
   static const borderDark = Color(0xFF504F4F);
 }
 
+TextTheme buildBrandTextTheme(Color ink) {
+  const family = 'Manrope';
+  return TextTheme(
+    displayLarge: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w700,
+      fontSize: 44,
+      height: 1.12,
+      letterSpacing: -0.88,
+      color: ink,
+    ),
+    headlineMedium: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w700,
+      fontSize: 28,
+      height: 1.2,
+      letterSpacing: -0.42,
+      color: ink,
+    ),
+    titleLarge: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w600,
+      fontSize: 22,
+      height: 1.3,
+      letterSpacing: -0.22,
+      color: ink,
+    ),
+    titleMedium: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w600,
+      fontSize: 18,
+      height: 1.4,
+      color: ink,
+    ),
+    bodyLarge: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w400,
+      fontSize: 16,
+      height: 1.5,
+      color: ink,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w400,
+      fontSize: 14,
+      height: 1.5,
+      color: ink,
+    ),
+    labelLarge: TextStyle(
+      fontFamily: family,
+      fontWeight: FontWeight.w600,
+      fontSize: 14,
+      color: ink,
+    ),
+  );
+}
+
 ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Manrope',
+    textTheme: buildBrandTextTheme(BrandColors.jet),
     scaffoldBackgroundColor: BrandColors.floral,
     colorScheme: const ColorScheme.light(
       primary: BrandColors.coral,
@@ -79,6 +138,8 @@ ThemeData buildAppTheme() {
 ThemeData buildDarkAppTheme() {
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Manrope',
+    textTheme: buildBrandTextTheme(BrandColors.floral),
     scaffoldBackgroundColor: BrandColors.jet,
     colorScheme: const ColorScheme.dark(
       primary: BrandColors.coral,

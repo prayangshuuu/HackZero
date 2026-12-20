@@ -65,12 +65,31 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Card(
-            child: ListTile(
-              title: const Text('Backend Connection'),
-              subtitle: Text('${ApiConfig.backendStack} · $_healthStatus'),
-              trailing: IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: _checkHealth,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('YOUR WORKSPACE',
+                      style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: 4),
+                  Text('Welcome back',
+                      style: Theme.of(context).textTheme.headlineMedium),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${ApiConfig.backendStack} · $_healthStatus',
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: _checkHealth,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),

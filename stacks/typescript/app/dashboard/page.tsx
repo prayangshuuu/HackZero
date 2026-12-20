@@ -1,7 +1,7 @@
 import { ActionButton, ActionLink, Page } from "../../components/ui";
 import { requireSession } from "../../lib/session";
 
-const workspaceLinks = [
+const workspaceLinks: readonly (readonly [href: string, label: string])[] = [
   // Optional feature links. HackZero tooling adds and removes these entries.
   ["/dashboard/workspace", "Workspace"],
   ["/dashboard/updates", "Files and notifications"],
@@ -10,7 +10,7 @@ const workspaceLinks = [
   ["/dashboard/maps", "Maps"],
   ["/dashboard/tasks", "Tasks"],
   ["/dashboard/file-tools", "File tools"],
-] as const;
+];
 
 export default async function Dashboard() {
   const session = await requireSession();

@@ -41,7 +41,7 @@ describe("flutter stack and backend sync", () => {
         "--stack",
         "django",
         "--with",
-        "dashboards,support-tickets",
+        "audit-logs,support-tickets",
         "--flutter",
         flutterDir,
       ],
@@ -49,8 +49,8 @@ describe("flutter stack and backend sync", () => {
     );
     assert.equal(code1, 0, createIo.err.join("\n"));
     assert.deepEqual((await installedIds(flutterDir)).sort(), [
+      "audit-logs",
       "auth",
-      "dashboards",
       "support-tickets",
     ]);
 
@@ -61,8 +61,8 @@ describe("flutter stack and backend sync", () => {
     );
     assert.equal(code2, 0, installIo.err.join("\n"));
     assert.deepEqual((await installedIds(flutterDir)).sort(), [
+      "audit-logs",
       "auth",
-      "dashboards",
       "support-tickets",
       "system-settings",
     ]);
@@ -81,8 +81,8 @@ describe("flutter stack and backend sync", () => {
     );
     assert.equal(code3, 0, uninstallIo.err.join("\n"));
     assert.deepEqual((await installedIds(flutterDir)).sort(), [
+      "audit-logs",
       "auth",
-      "dashboards",
       "system-settings",
     ]);
   });

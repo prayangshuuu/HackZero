@@ -2,20 +2,15 @@ import Link from "next/link";
 import { ActionButton, ActionLink, Page } from "../../components/ui";
 import { requireSession } from "../../lib/session";
 
-const workspaceLinks: readonly (readonly [href: string, label: string])[] = [
+const kitLinks: readonly (readonly [href: string, label: string])[] = [
   // Optional feature links. HackZero tooling adds and removes these entries.
-  ["/dashboard/dashboards", "Role dashboards"],
   ["/dashboard/settings", "System settings"],
   ["/dashboard/audit-logs", "Audit logs"],
   ["/dashboard/support", "Support tickets"],
   ["/dashboard/billing", "Billing & plans"],
-  ["/dashboard/workspace", "Workspace"],
-  ["/dashboard/updates", "Files and notifications"],
   ["/dashboard/ai", "AI RAG & provider"],
-  ["/dashboard/analytics", "Analytics"],
   ["/dashboard/maps", "Maps"],
-  ["/dashboard/tasks", "Tasks"],
-  ["/dashboard/file-tools", "File tools"],
+  ["/dashboard/profile", "Account profile"],
 ];
 
 export default async function Dashboard() {
@@ -44,7 +39,7 @@ export default async function Dashboard() {
               </span>
             </div>
             <p className="text-2xl font-bold tracking-tight">
-              {workspaceLinks.length}
+              {kitLinks.length}
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-[var(--ua-border)] pt-4 text-xs sm:text-sm">
@@ -125,10 +120,10 @@ export default async function Dashboard() {
               <span className="ui-badge hidden sm:inline-flex">Shortcuts</span>
             </div>
             <nav
-              aria-label="Workspace tools"
+              aria-label="Quick actions"
               className="grid grid-cols-1 gap-3 sm:grid-cols-2"
             >
-              {workspaceLinks.slice(0, 6).map(([href, label]) => (
+              {kitLinks.slice(0, 6).map(([href, label]) => (
                 <Link
                   key={href}
                   href={href}
@@ -148,13 +143,13 @@ export default async function Dashboard() {
               <div>
                 <h2 className="text-lg font-bold tracking-tight">Management</h2>
                 <p className="mt-0.5 text-xs opacity-65 sm:text-sm">
-                  Installed modules and workspace tools
+                  More installed modules
                 </p>
               </div>
               <span className="ui-badge hidden sm:inline-flex">Workspace</span>
             </div>
             <div className="space-y-2.5">
-              {workspaceLinks.slice(6).map(([href, label]) => (
+              {kitLinks.slice(6).map(([href, label]) => (
                 <Link
                   key={href}
                   href={href}
@@ -164,7 +159,7 @@ export default async function Dashboard() {
                   <span aria-hidden="true">→</span>
                 </Link>
               ))}
-              {workspaceLinks.length <= 6 && (
+              {kitLinks.length <= 6 && (
                 <p className="text-sm opacity-65">
                   All installed kits are listed in Quick actions.
                 </p>

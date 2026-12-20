@@ -198,28 +198,22 @@
       ]
     },
     {
-      "id": "workspace",
-      "name": "Workspace projects, profiles and fixtures",
+      "id": "profile",
+      "name": "Account display name",
       "status": "installed",
-      "aliases": [
-        "projects",
-        "profiles"
-      ],
+      "aliases": [],
       "removable": true,
       "ownedPaths": [
-        "lib/workspace",
-        "app/dashboard/workspace",
-        "app/api/v1/workspace/projects",
-        "tests/workspace.test.mjs"
+        "app/dashboard/profile",
+        "lib/profile.ts",
+        "tests/profile.test.mjs"
       ],
       "sharedHooks": [
         "dashboard-navigation"
       ],
       "routes": [
-        "/dashboard/workspace",
-        "/dashboard/workspace/manage",
-        "/api/v1/workspace/projects",
-        "/api/v1/workspace/projects/[id]"
+        "/dashboard/profile",
+        "/dashboard/profile/manage"
       ],
       "packages": [],
       "environmentNames": [],
@@ -228,55 +222,7 @@
         "auth"
       ],
       "conflicts": [],
-      "dataNotes": "Owner-scoped profiles and projects. Keep existing tables and data when removing the feature.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "updates",
-      "name": "Private files, email and notifications",
-      "status": "installed",
-      "aliases": [
-        "storage",
-        "email",
-        "notifications"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/updates",
-        "app/api/v1/workspace/notifications",
-        "lib/updates",
-        "tests/updates.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "environment-example"
-      ],
-      "routes": [
-        "/dashboard/updates",
-        "/dashboard/updates/manage",
-        "/dashboard/updates/files/[id]",
-        "/api/v1/workspace/notifications",
-        "/api/v1/workspace/notifications/read"
-      ],
-      "packages": [
-        "nodemailer",
-        "@types/nodemailer"
-      ],
-      "environmentNames": [
-        "HACKZERO_SMTP_HOST",
-        "HACKZERO_SMTP_USER",
-        "HACKZERO_SMTP_PASSWORD",
-        "HACKZERO_SMTP_FROM",
-        "HACKZERO_SMTP_TO"
-      ],
-      "requires": [
-        "database",
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Stores owner-scoped file bytes and recent notifications. Preserve tables if feature code is removed.",
+      "dataNotes": "Owner-scoped display names use the original profile table. Existing records are retained.",
       "verification": [
         "stack-smoke"
       ]
@@ -328,37 +274,6 @@
       ]
     },
     {
-      "id": "analytics",
-      "name": "Workspace analytics",
-      "status": "installed",
-      "aliases": [],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/analytics",
-        "app/api/v1/analytics",
-        "tests/analytics.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "stack-smoke"
-      ],
-      "routes": [
-        "/dashboard/analytics",
-        "/api/v1/analytics"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "workspace",
-        "updates"
-      ],
-      "conflicts": [],
-      "dataNotes": "Calculates counts from current workspace records. No analytics events are collected.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
       "id": "maps",
       "name": "OpenStreetMap coordinate preview",
       "status": "installed",
@@ -384,104 +299,6 @@
       ],
       "conflicts": [],
       "dataNotes": "Explicit browser request sends the selected location to OpenStreetMap. No coordinates stored by the app.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "tasks",
-      "name": "Private task list",
-      "status": "installed",
-      "aliases": [],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/tasks",
-        "app/api/v1/toolkit/tasks",
-        "lib/tasks",
-        "tests/tasks.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "stack-smoke"
-      ],
-      "routes": [
-        "/dashboard/tasks",
-        "/dashboard/tasks/manage",
-        "/api/v1/toolkit/tasks",
-        "/api/v1/toolkit/tasks/[id]"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "database",
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Owner-scoped task records. Preserve task tables when removing feature code.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "file-tools",
-      "name": "Browser text and JSON utilities",
-      "status": "installed",
-      "aliases": [],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/file-tools",
-        "app/api/v1/toolkit/text",
-        "tests/file-tools.test.mjs",
-        "tests/file-tools-page.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "stack-smoke"
-      ],
-      "routes": [
-        "/dashboard/file-tools",
-        "/api/v1/toolkit/text/inspect"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Processes local text in the browser without uploads.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "dashboards",
-      "name": "Role-based user and admin dashboards",
-      "status": "installed",
-      "aliases": [
-        "role-dashboards"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/dashboards",
-        "app/api/v1/dashboards",
-        "tests/dashboards.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation"
-      ],
-      "routes": [
-        "/dashboard/dashboards",
-        "/api/v1/dashboards/user",
-        "/api/v1/dashboards/admin"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "database",
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Reads role-scoped summary counts from installed workspace tables.",
       "verification": [
         "stack-smoke"
       ]

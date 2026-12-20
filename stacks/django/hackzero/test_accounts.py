@@ -84,3 +84,25 @@ class AccountTests(TestCase):
             reverse("home"),
         )
         self.assertNotIn("_auth_user_id", client.session)
+
+    def test_retired_kit_pages_and_api_endpoints_are_absent(self):
+        self.client.force_login(self.member)
+        dashboard = self.client.get(reverse("dashboard"))
+        for label in (
+            "Projects, files and notifications",
+            "Role dashboards",
+            "Workspace tools",
+        ):
+            self.assertNotContains(dashboard, label)
+
+        for path in (
+            "/dashboard/dashboards/",
+            "/dashboard/workspace/",
+            "/dashboard/tools/",
+            "/api/v1/dashboards/user",
+            "/api/v1/workspace/projects",
+            "/api/v1/workspace/notifications",
+            "/api/v1/toolkit/tasks",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 404)

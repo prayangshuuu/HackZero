@@ -77,28 +77,23 @@ describe("remove and restore", () => {
 
   it("keeps Django migration history and restores to the matching generated project", async () => {
     const root = await create("django", "history");
-    await assert.rejects(
-      remove(root, ["workspace"]),
-      /toolkit requires workspace/,
-    );
-    const plan = await remove(root, ["workspace", "toolkit"]);
-    assert.deepEqual(plan.features, ["toolkit", "workspace"]);
+    await assert.rejects(remove(root, ["auth"]), /requires auth/);
+    const plan = await remove(root, ["support-tickets"]);
+    assert.deepEqual(plan.features, ["support-tickets"]);
     assert.deepEqual(plan.retained.sort(), [
-      "toolkit/migrations/0001_initial.py",
-      "toolkit/migrations/__init__.py",
-      "workspace/migrations/0001_initial.py",
-      "workspace/migrations/__init__.py",
+      "support_tickets/migrations/0001_initial.py",
+      "support_tickets/migrations/__init__.py",
     ]);
     const files = await snapshot(root);
-    assert.ok(files.has("toolkit/migrations/0001_initial.py"));
-    assert.ok(!files.has("toolkit/views.py"));
+    assert.ok(files.has("support_tickets/migrations/0001_initial.py"));
+    assert.ok(!files.has("support_tickets/views.py"));
     assert.doesNotMatch(
       files.get("hackzero/settings/base.py") ?? "",
-      /"toolkit"/,
+      /"support_tickets"/,
     );
 
-    const restored = await add(root, ["toolkit"]);
-    assert.deepEqual(restored.features, ["workspace", "toolkit"]);
+    const restored = await add(root, ["support-tickets"]);
+    assert.deepEqual(restored.features, ["support-tickets"]);
     const expected = await create("django", "expected");
     assert.deepEqual(await snapshot(root), await snapshot(expected));
   });
@@ -228,11 +223,11 @@ describe("refusals", () => {
   it("refuses base-app features, unknown kits and repeated installs", async () => {
     const root = await create("django", "core");
     await assert.rejects(remove(root, ["ui"]), /part of the django base app/);
-    await assert.rejects(remove(root, ["auth"]), /workspace requires auth/);
+    await assert.rejects(remove(root, ["auth"]), /requires auth/);
     await assert.rejects(remove(root, ["payments"]), /Unknown django kit/);
     await assert.rejects(add(root, ["ai"]), /Already installed/);
     await assert.rejects(
-      openProject(join(root, "toolkit")),
+      openProject(join(root, "support_tickets")),
       /not a HackZero project/,
     );
   });
@@ -352,7 +347,7 @@ describe("project commands", () => {
     const text = listing.out.join("\n");
     assert.match(text, /^Base app: core, landing, health, ui$/m);
     assert.match(text, /^ai\tavailable\t/m);
-    assert.match(text, /^workspace\tinstalled\t.*needed by toolkit/m);
+    assert.match(text, /^auth\tinstalled\t.*needed by .*support-tickets/m);
 
     const before = await snapshot(root);
     const preview = io(root);

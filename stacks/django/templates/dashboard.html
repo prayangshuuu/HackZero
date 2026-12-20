@@ -28,12 +28,9 @@
 <section class="panel" aria-labelledby="workspace-title">
   <h2 id="workspace-title">{% if user.is_staff %}Quick actions &amp; Operator workspace{% else %}Quick actions &amp; Member workspace{% endif %}</h2>
   <div class="actions">
-  <a class="button" href="{% url 'dashboards:index' %}">Role dashboards</a>
   <a class="button outline" href="{% url 'system_settings:index' %}">System settings</a>
   {% if user.is_staff %}<a class="button outline" href="{% url 'audit_logs:index' %}">Audit logs</a>{% endif %}
   <a class="button outline" href="{% url 'support_tickets:index' %}">Support tickets</a>
-  <a class="button" href="{% url 'workspace:index' %}">Projects, files and notifications</a>
-  <a class="button outline" href="{% url 'toolkit:index' %}">Workspace tools</a>
   <a class="button outline" href="{% url 'ai:index' %}">AI RAG &amp; provider</a>
   <a class="button outline" href="{% url 'billing:index' %}">Billing &amp; plans</a>
   {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Operator dashboard</a>{% endif %}

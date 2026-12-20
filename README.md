@@ -22,13 +22,12 @@ Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a 
 
 Open `/sign-in` for an isolated member demo. The optional operator dashboard needs two independently generated high-entropy values: a stable `HACKZERO_SESSION_KEY` and `HACKZERO_OPERATOR_TOKEN`. Keep the operator token unset on public demo instances. Without a session key, a single local server generates an ephemeral signing key. Vercel sign-in needs a generated, shared `HACKZERO_SESSION_KEY` of at least 32 bytes. Set `HACKZERO_ORIGIN` to the exact HTTPS origin for a fixed domain. Leave it empty to use the request host for preview URLs. Sessions expire after 30 minutes. Signing out clears the browser cookie. Rotate the session key to invalidate existing sessions.
 
-From the dashboard, open **Workspace** to edit a profile, manage projects, or load fictional samples. In a local checkout the database defaults to the ignored `.hackzero.db` file. Configure `HACKZERO_DATABASE_FILE` for a persistent volume or use `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for a shared libSQL database. The no-credentials Vercel demo uses instance-local scratch storage. Scratch storage belongs to one function instance and may disappear or be unavailable to another route. Configure remote libSQL for a full hosted demo that preserves edits across requests and functions. Signing in to a new demo creates a new workspace identity.
+From the dashboard, open **Account profile** to edit your display name. The local database defaults to the ignored `.hackzero.db` file. Configure `HACKZERO_DATABASE_FILE` for a persistent volume or use `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for a shared libSQL database. The no-credentials Vercel demo uses instance-local scratch storage. Configure shared storage to preserve edits across functions. Each new demo session creates a separate identity.
 
 **Files and notifications** stores up to 10 private files of 256 KiB each, displays recent activity, and supports a local email preview. To allow an operator to send a test message, configure the TLS SMTP host, login, sender, and fixed recipient listed in `stacks/typescript/.env.example`. The local preview never contacts an email provider.
 
 **Workspace chat** uses built-in local guidance by default. For optional OpenAI requests, set `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` on the server. Only the operator can select the provider mode, which sends recent messages to OpenAI and limits provider calls to 25 per UTC day per database. Local mode makes no provider calls.
 
-The dashboard also includes **Analytics** for private workspace counts, **Maps** for an on-demand OpenStreetMap coordinate view, **Tasks** for a private checklist, and **File tools** for inspecting local UTF-8 files and formatting JSON in the browser. Map viewing sends the coordinates to OpenStreetMap. The other tools work without an external provider.
 
 ### Django
 
@@ -41,11 +40,9 @@ uv run --locked python manage.py runserver
 
 Open `http://127.0.0.1:8000`. Run `uv run --locked python manage.py test` for tests. For production, use `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Supply a secret of at least 50 characters via `DJANGO_SECRET_KEY` and comma-separated hosts via `DJANGO_ALLOWED_HOSTS`. SQLite is configured for local development. Visit `/sign-in/` to start an isolated member demo, or use the `/api/v1` REST endpoints (`GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`) defined in [the OpenAPI contract](contracts/openapi.json) with bearer tokens. Use `uv run --locked python manage.py createsuperuser` for a local operator account. In production, run Django migrations against PostgreSQL before serving requests. Set `DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER`, and `DJANGO_DB_PASSWORD` for that database. The database connection uses `verify-full` SSL mode by default. Set `DJANGO_ALLOW_DEMO=1` to enable public demo sessions. Set `DJANGO_TRUST_PROXY_HTTPS=1` only behind a proxy that overwrites the incoming `X-Forwarded-Proto` header with the actual client scheme. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1` and, if the domain meets the preload requirements, `DJANGO_HSTS_PRELOAD=1` only after validating HTTPS coverage for the host namespace.
 
-Open **Projects, files and notifications** from the Django dashboard. Projects and attachments are private to the signed-in account. Uploads are capped at 256 KiB per file. Email previews stay in the workspace. To enable staff delivery over TLS, configure `DJANGO_SMTP_HOST`, `DJANGO_SMTP_USER`, `DJANGO_SMTP_PASSWORD`, `DJANGO_SMTP_FROM`, and `DJANGO_SMTP_TO` for an SMTP server on port 465. Leave these unset to use previews only.
 
 To run Django on its own, copy the tracked contents of `stacks/django` to an empty directory and run the setup commands above from that directory. The project contains its own templates, static assets, migrations, and uv lockfile.
 
-Django **Workspace tools** shows private activity counts, a task list, and text and JSON inspection. Local chat gives built-in guidance. Staff can explicitly send a message to OpenAI when `OPENAI_API_KEY` and `DJANGO_OPENAI_MODEL` are configured. The app does not retain chat prompts.
 
 ### Laravel
 

@@ -22,7 +22,7 @@ HOOKS = (
     "templates/dashboard.html",
     "features.json",
 )
-ABSENCE_TEST = "toolkit/test_chat_absent.py"
+ABSENCE_TEST = "hackzero/test_chat_absent.py"
 
 
 def export_index(destination, stack=STACK):
@@ -124,22 +124,22 @@ def verify(app, *, first):
 
     setup = (
         "from django.contrib.auth import get_user_model; "
-        "from workspace.models import Project; "
+        "from support_tickets.models import SupportTicket; "
     )
     if first:
         manage(
             "shell",
             "-c",
-            setup + "Project.objects.create("
-            "owner=get_user_model().objects.create_user(username='isolation-test'), "
-            "title='Retained project')",
+            setup + "SupportTicket.objects.create("
+            "requester=get_user_model().objects.create_user(username='isolation-test'), "
+            "subject='Retained ticket', description='Fictional isolation record.')",
         )
     else:
         manage(
             "shell",
             "-c",
-            setup + "assert Project.objects.filter("
-            "owner__username='isolation-test', title='Retained project').count() == 1",
+            setup + "assert SupportTicket.objects.filter("
+            "requester__username='isolation-test', subject='Retained ticket').count() == 1",
         )
 
 
@@ -158,7 +158,7 @@ def main():
         )
         verify(app, first=True)
 
-        print("Verifying restored chat and retained Django project data", flush=True)
+        print("Verifying restored chat and retained Django support ticket", flush=True)
         (app / ABSENCE_TEST).unlink()
         for path in (*CHAT, *HOOKS):
             src = source / path

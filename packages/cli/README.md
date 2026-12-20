@@ -38,7 +38,7 @@ hackzero stacks
 
 ## Blank apps
 
-`new` creates a blank app: the stack's framework setup, styled layout, landing page and `/health` (plus `/api/v1/health` in Django and Laravel). It runs and passes its own checks with no kit installed. `--with auth,workspace` installs kits at creation time, together with the kits they need.
+`new` creates a blank app: the stack's framework setup, styled layout, landing page and `/health` (plus `/api/v1/health` in Django and Laravel). It runs and passes its own checks with no kit installed. `--with auth,support-tickets` installs kits at creation time, together with the kits they need.
 
 The target receives only the selected stack's files, with its lockfile and installed `features.json`. It also receives the Supertrack skill and its `.agents` and `.claude` discovery mirrors, `schemas/feature.schema.json`, a standalone `README.md`, `AGENTS.md`, `CLAUDE.md` and a stack `.gitignore`. Generated projects run without this repository or the CLI.
 
@@ -58,9 +58,7 @@ node dist/cli.js list --stack django   # kits of a stack, outside a project
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- | -------- |
 | `auth` (sign-in, demo sessions, operator role, member and operator dashboards, plus `/api/v1/auth/token` and `/api/v1/me` in Django and Laravel; alias `dashboard`) | yes        | yes      | yes      |
 | `database` (libSQL storage used by the data kits)                                                                                                                   | yes        | built in | built in |
-| `workspace`, `updates`, `tasks`, `analytics`, `maps`, `file-tools`, `ai`                                                                                            | yes        |          |          |
-| `workspace`, `toolkit`                                                                                                                                              |            | yes      |          |
-| `dashboards`                                                                                                                                                        | yes        | yes      |          |
+| `profile`, `maps`, `ai`                                                                                                                                             | yes        |          |          |
 | `ai`                                                                                                                                                                |            | yes      | yes      |
 
 `list` shows the base app, each kit as installed or available, what it requires and what needs it.

@@ -163,10 +163,10 @@ def seed(project, stack):
             [
                 "uv", "run", "--locked", "python", "manage.py", "shell", "-c",
                 "from django.contrib.auth import get_user_model; "
-                "from workspace.models import Project; from toolkit.models import Task; "
+                "from support_tickets.models import SupportTicket; "
                 "owner = get_user_model().objects.create_user(username='e2e-owner'); "
-                "Project.objects.create(owner=owner, title='Retained project'); "
-                "Task.objects.create(owner=owner, title='Retained task')",
+                "SupportTicket.objects.create(requester=owner, subject='Retained ticket', "
+                "description='A fictional ticket for the end-to-end gate.')",
             ],
             project,
             UV_PROJECT_ENVIRONMENT=str(project / ".venv"),
@@ -179,14 +179,11 @@ def seed(project, stack):
 def assert_seeded(project, stack):
     if stack == "django":
         with sqlite3.connect(project / "db.sqlite3") as connection:
-            for table, title in (
-                ("workspace_project", "Retained project"),
-                ("toolkit_task", "Retained task"),
-            ):
-                count = connection.execute(
-                    f"SELECT COUNT(*) FROM {table} WHERE title = ?", (title,)
-                ).fetchone()[0]
-                assert count == 1, f"{table} lost its record"
+            count = connection.execute(
+                "SELECT COUNT(*) FROM support_tickets_supportticket "
+                "WHERE subject = ?", ("Retained ticket",),
+            ).fetchone()[0]
+            assert count == 1, "support_tickets lost its record"
     elif stack == "laravel":
         fixture = ROOT / "tests/fixtures/laravel_retained_ticket.php"
         run(["php", str(fixture), str(project), "check"], project, **laravel_runtime(project))

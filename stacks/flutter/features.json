@@ -137,36 +137,6 @@
       ]
     },
     {
-      "id": "dashboards",
-      "name": "Role-based user and admin dashboards",
-      "status": "installed",
-      "aliases": [
-        "role-dashboards"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "lib/screens/dashboards_screen.dart",
-        "test/dashboards_test.dart"
-      ],
-      "sharedHooks": [
-        "home-navigation"
-      ],
-      "routes": [
-        "/api/v1/dashboards/user",
-        "/api/v1/dashboards/admin"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Consumes /api/v1/dashboards/user and /api/v1/dashboards/admin.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
       "id": "system-settings",
       "name": "Platform-wide system settings",
       "status": "installed",
@@ -250,65 +220,6 @@
       ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/support-tickets.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "workspace",
-      "name": "Workspace projects and notifications",
-      "status": "installed",
-      "aliases": [
-        "projects",
-        "notifications"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "lib/screens/workspace_screen.dart",
-        "test/workspace_test.dart"
-      ],
-      "sharedHooks": [
-        "home-navigation"
-      ],
-      "routes": [
-        "/api/v1/workspace/projects"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Consumes /api/v1/workspace/projects.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "toolkit",
-      "name": "Toolkit tasks",
-      "status": "installed",
-      "aliases": [
-        "tasks"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "lib/screens/toolkit_screen.dart",
-        "test/toolkit_test.dart"
-      ],
-      "sharedHooks": [
-        "home-navigation"
-      ],
-      "routes": [
-        "/api/v1/toolkit/tasks"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "workspace"
-      ],
-      "conflicts": [],
-      "dataNotes": "Consumes /api/v1/toolkit/tasks.",
       "verification": [
         "stack-smoke"
       ]

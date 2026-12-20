@@ -6,12 +6,9 @@ import '../services/health_service.dart';
 // Optional feature imports. HackZero tooling adds and removes these entries.
 import '../services/auth_service.dart';
 import 'sign_in_screen.dart';
-import 'dashboards_screen.dart';
 import 'system_settings_screen.dart';
 import 'audit_logs_screen.dart';
 import 'support_tickets_screen.dart';
-import 'workspace_screen.dart';
-import 'toolkit_screen.dart';
 import 'ai_screen.dart';
 import 'billing_screen.dart';
 
@@ -49,12 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final destinations = <(String, WidgetBuilder)>[
       // Optional feature routes. HackZero tooling adds and removes these entries.
-      ('Role Dashboards', (_) => DashboardsScreen(client: widget.client)),
       ('System Settings', (_) => SystemSettingsScreen(client: widget.client)),
       ('Audit Logs', (_) => AuditLogsScreen(client: widget.client)),
       ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),
-      ('Workspace', (_) => WorkspaceScreen(client: widget.client)),
-      ('Toolkit', (_) => ToolkitScreen(client: widget.client)),
       ('AI RAG', (_) => AiScreen(client: widget.client)),
       ('Billing', (_) => BillingScreen(client: widget.client)),
     ];

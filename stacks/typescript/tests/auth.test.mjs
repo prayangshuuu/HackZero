@@ -67,3 +67,30 @@ test("cross-origin sign-in is rejected", async () => {
   assert.equal(response.status, 403);
   assert.equal(response.headers.get("set-cookie"), null);
 });
+
+test("retired kits have no dashboard links or HTTP endpoints", async () => {
+  const signedIn = await signIn({ intent: "demo" });
+  const headers = { Cookie: signedIn.headers.get("set-cookie").split(";")[0] };
+  const dashboard = await fetch(`${baseUrl}/dashboard`, { headers });
+  assert.equal(dashboard.status, 200);
+  assert.doesNotMatch(
+    await dashboard.text(),
+    /Role dashboards|Files and notifications|Workspace tools/,
+  );
+
+  for (const path of [
+    "/dashboard/workspace",
+    "/dashboard/dashboards",
+    "/dashboard/updates",
+    "/dashboard/analytics",
+    "/dashboard/tasks",
+    "/dashboard/file-tools",
+    "/api/v1/dashboards/user",
+    "/api/v1/workspace/projects",
+    "/api/v1/workspace/notifications",
+    "/api/v1/toolkit/tasks",
+  ]) {
+    const response = await fetch(`${baseUrl}${path}`, { headers });
+    assert.equal(response.status, 404, path);
+  }
+});

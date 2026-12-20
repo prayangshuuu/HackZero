@@ -3,7 +3,7 @@
   "info": {
     "title": "HackZero API",
     "version": "1.1.0",
-    "description": "Shared REST contract for the TypeScript, Django and Laravel stacks, consumed by the Flutter app. Each operation names its kit in x-hackzero-kit. The Laravel stack does not provide the dashboards, workspace or toolkit operations. Clients send JSON and authenticate with an `Authorization: Bearer <token>` header."
+    "description": "Shared REST contract for the TypeScript, Django and Laravel stacks, consumed by the Flutter app. Each operation names its kit in x-hackzero-kit. Clients send JSON and authenticate with an `Authorization: Bearer <token>` header."
   },
   "servers": [
     {
@@ -94,41 +94,6 @@
             }
           },
           "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/dashboards/user": {
-      "get": {
-        "operationId": "getUserDashboard",
-        "x-hackzero-kit": "dashboards",
-        "responses": {
-          "200": {
-            "description": "Role-based user dashboard summary.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserDashboard" }
-              }
-            }
-          },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/dashboards/admin": {
-      "get": {
-        "operationId": "getAdminDashboard",
-        "x-hackzero-kit": "dashboards",
-        "responses": {
-          "200": {
-            "description": "Role-based admin dashboard summary.",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/AdminDashboard" }
-              }
-            }
-          },
-          "401": { "$ref": "#/components/responses/ErrorResponse" },
-          "403": { "$ref": "#/components/responses/ErrorResponse" }
         }
       }
     },
@@ -397,115 +362,6 @@
         }
       }
     },
-    "/workspace/projects": {
-      "get": {
-        "operationId": "listWorkspaceProjects",
-        "x-hackzero-kit": "workspace",
-        "responses": {
-          "200": { "description": "Owner-scoped projects." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      },
-      "post": {
-        "operationId": "createWorkspaceProject",
-        "x-hackzero-kit": "workspace",
-        "responses": {
-          "201": { "description": "Project created." },
-          "400": { "$ref": "#/components/responses/ErrorResponse" },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/workspace/projects/{id}": {
-      "delete": {
-        "operationId": "deleteWorkspaceProject",
-        "x-hackzero-kit": "workspace",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "204": { "description": "Deleted." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" },
-          "404": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/workspace/notifications": {
-      "get": {
-        "operationId": "listWorkspaceNotifications",
-        "x-hackzero-kit": "workspace",
-        "responses": {
-          "200": { "description": "Owner-scoped notifications." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/workspace/notifications/read": {
-      "post": {
-        "operationId": "markWorkspaceNotificationsRead",
-        "x-hackzero-kit": "workspace",
-        "responses": {
-          "200": { "description": "Marked read." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/toolkit/tasks": {
-      "get": {
-        "operationId": "listToolkitTasks",
-        "x-hackzero-kit": "toolkit",
-        "responses": {
-          "200": { "description": "Owner-scoped tasks." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      },
-      "post": {
-        "operationId": "createToolkitTask",
-        "x-hackzero-kit": "toolkit",
-        "responses": {
-          "201": { "description": "Task created." },
-          "400": { "$ref": "#/components/responses/ErrorResponse" },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/toolkit/tasks/{id}": {
-      "patch": {
-        "operationId": "toggleToolkitTask",
-        "x-hackzero-kit": "toolkit",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "200": { "description": "Task updated." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" },
-          "404": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      },
-      "delete": {
-        "operationId": "deleteToolkitTask",
-        "x-hackzero-kit": "toolkit",
-        "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
-        ],
-        "responses": {
-          "204": { "description": "Deleted." },
-          "401": { "$ref": "#/components/responses/ErrorResponse" },
-          "404": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
-    "/toolkit/text/inspect": {
-      "post": {
-        "operationId": "inspectText",
-        "x-hackzero-kit": "toolkit",
-        "responses": {
-          "200": { "description": "Text metrics." },
-          "400": { "$ref": "#/components/responses/ErrorResponse" },
-          "401": { "$ref": "#/components/responses/ErrorResponse" }
-        }
-      }
-    },
     "/ai/config": {
       "get": {
         "operationId": "getAiConfig",
@@ -721,53 +577,6 @@
           "tokenType": { "const": "Bearer" },
           "expiresAt": { "type": "string", "format": "date-time" },
           "user": { "$ref": "#/components/schemas/User" }
-        }
-      },
-      "UserDashboard": {
-        "type": "object",
-        "required": ["role", "user", "summary"],
-        "additionalProperties": false,
-        "properties": {
-          "role": { "type": "string", "enum": ["admin", "user"] },
-          "user": { "$ref": "#/components/schemas/User" },
-          "summary": {
-            "type": "object",
-            "properties": {
-              "projects": { "type": "integer" },
-              "tasks": { "type": "integer" },
-              "openTickets": { "type": "integer" },
-              "unreadNotifications": { "type": "integer" }
-            }
-          }
-        }
-      },
-      "AdminDashboard": {
-        "type": "object",
-        "required": ["role", "user", "summary", "queues"],
-        "additionalProperties": false,
-        "properties": {
-          "role": { "const": "admin" },
-          "user": { "$ref": "#/components/schemas/User" },
-          "summary": {
-            "type": "object",
-            "required": ["openTickets", "auditEvents", "maintenanceMode"],
-            "properties": {
-              "totalUsers": { "type": "integer" },
-              "openTickets": { "type": "integer" },
-              "auditEvents": { "type": "integer" },
-              "maintenanceMode": { "type": "boolean" }
-            }
-          },
-          "queues": {
-            "type": "object",
-            "required": ["open", "inProgress", "resolved", "closed"],
-            "properties": {
-              "open": { "type": "integer" },
-              "inProgress": { "type": "integer" },
-              "resolved": { "type": "integer" },
-              "closed": { "type": "integer" }
-            }
-          }
         }
       },
       "SystemSettings": {

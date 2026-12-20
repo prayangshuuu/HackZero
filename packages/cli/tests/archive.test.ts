@@ -21,7 +21,7 @@ describe("template paths", () => {
       ".env.example",
       ".claude/skills/supertrack/SKILL.md",
       "storage/logs/.gitignore",
-      "app/dashboard/updates/files/[id]/route.ts",
+      "app/api/v1/support-tickets/[id]/route.ts",
     ]) {
       assert.doesNotThrow(() => {
         checkTemplatePath(path);

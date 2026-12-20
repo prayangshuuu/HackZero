@@ -93,9 +93,7 @@ async function syncFlutterProject(
   }
   const backendRows = await describeProject(backend, io.templateDir);
   const wanted = new Set(
-    backendRows
-      .filter((r) => r.removable && r.installed)
-      .map((r) => (r.id === "tasks" ? "toolkit" : r.id)),
+    backendRows.filter((r) => r.removable && r.installed).map((r) => r.id),
   );
   const flutterRows = await describeProject(flutter, io.templateDir);
   const flutterAvailable = new Set(
@@ -354,9 +352,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       const flutterKits = new Set(
         flutterCatalog.features.filter((f) => f.removable).map((f) => f.id),
       );
-      const syncedKits = result.kits
-        .map((id) => (id === "tasks" ? "toolkit" : id))
-        .filter((id) => flutterKits.has(id));
+      const syncedKits = result.kits.filter((id) => flutterKits.has(id));
       const flutterResult = await generate({
         stack: "flutter",
         target: values.flutter,

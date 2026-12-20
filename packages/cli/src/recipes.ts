@@ -70,23 +70,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "HACKZERO_DATABASE_FILE=\n",
       },
     ],
-    workspace: [
+    profile: [
       {
         path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/workspace", "Workspace"],\n',
-      },
-    ],
-    updates: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/updates", "Files and notifications"],\n',
-      },
-      {
-        path: ".env.example",
-        find:
-          "# Optional operator-only SMTP over TLS (port 465). Leave blank for previews only.\n" +
-          "HACKZERO_SMTP_HOST=\nHACKZERO_SMTP_USER=\nHACKZERO_SMTP_PASSWORD=\n" +
-          "HACKZERO_SMTP_FROM=\nHACKZERO_SMTP_TO=\n",
+        find: '  ["/dashboard/profile", "Account profile"],\n',
       },
     ],
     ai: [
@@ -101,34 +88,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "AI_API_URL=\nAI_API_KEY=\nAI_MODEL=\n",
       },
     ],
-    analytics: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/analytics", "Analytics"],\n',
-      },
-    ],
     maps: [
       {
         path: "app/dashboard/page.tsx",
         find: '  ["/dashboard/maps", "Maps"],\n',
-      },
-    ],
-    tasks: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/tasks", "Tasks"],\n',
-      },
-    ],
-    "file-tools": [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/file-tools", "File tools"],\n',
-      },
-    ],
-    dashboards: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/dashboards", "Role dashboards"],\n',
       },
     ],
     "system-settings": [
@@ -224,40 +187,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '      <a class="button" href="{% url \'signin\' %}">Open workspace</a>\n',
       },
     ],
-    workspace: [
-      { path: "hackzero/settings/base.py", find: '    "workspace",\n' },
-      {
-        path: "hackzero/settings/base.py",
-        find: '    "workspace.limits.UploadLimitMiddleware",\n',
-      },
-      {
-        path: "hackzero/urls.py",
-        find: '    path("dashboard/workspace/", include("workspace.urls")),\n',
-      },
-      {
-        path: "hackzero/api_urls.py",
-        find: '    "workspace.api_urls",\n',
-      },
-      {
-        path: "templates/dashboard.html",
-        find: '  <a class="button" href="{% url \'workspace:index\' %}">Projects, files and notifications</a>\n',
-      },
-    ],
-    toolkit: [
-      { path: "hackzero/settings/base.py", find: '    "toolkit",\n' },
-      {
-        path: "hackzero/urls.py",
-        find: '    path("dashboard/tools/", include("toolkit.urls")),\n',
-      },
-      {
-        path: "hackzero/api_urls.py",
-        find: '    "toolkit.api_urls",\n',
-      },
-      {
-        path: "templates/dashboard.html",
-        find: '  <a class="button outline" href="{% url \'toolkit:index\' %}">Workspace tools</a>\n',
-      },
-    ],
     ai: [
       { path: "hackzero/settings/base.py", find: '    "ai",\n' },
       {
@@ -271,21 +200,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "templates/dashboard.html",
         find: '  <a class="button outline" href="{% url \'ai:index\' %}">AI RAG &amp; provider</a>\n',
-      },
-    ],
-    dashboards: [
-      { path: "hackzero/settings/base.py", find: '    "dashboards",\n' },
-      {
-        path: "hackzero/urls.py",
-        find: '    path("dashboard/dashboards/", include("dashboards.urls")),\n',
-      },
-      {
-        path: "hackzero/api_urls.py",
-        find: '    "dashboards.api_urls",\n',
-      },
-      {
-        path: "templates/dashboard.html",
-        find: '  <a class="button" href="{% url \'dashboards:index\' %}">Role dashboards</a>\n',
       },
     ],
     "system-settings": [
@@ -710,16 +624,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "          ),\n",
       },
     ],
-    dashboards: [
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "import 'dashboards_screen.dart';\n",
-      },
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "      ('Role Dashboards', (_) => DashboardsScreen(client: widget.client)),\n",
-      },
-    ],
     "system-settings": [
       {
         path: "lib/screens/home_screen.dart",
@@ -748,26 +652,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "lib/screens/home_screen.dart",
         find: "      ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),\n",
-      },
-    ],
-    workspace: [
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "import 'workspace_screen.dart';\n",
-      },
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "      ('Workspace', (_) => WorkspaceScreen(client: widget.client)),\n",
-      },
-    ],
-    toolkit: [
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "import 'toolkit_screen.dart';\n",
-      },
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "      ('Toolkit', (_) => ToolkitScreen(client: widget.client)),\n",
       },
     ],
     ai: [

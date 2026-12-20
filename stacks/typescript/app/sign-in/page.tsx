@@ -139,9 +139,9 @@ export default async function SignIn({
             Ship any MVP from one modular boilerplate.
           </h2>
           <p className="max-w-lg text-sm text-[#FFF8F3]/80">
-            Role-based dashboards, system settings, billing, audit logs, support
-            tickets, and configurable AI RAG — synced across TypeScript, Django,
-            Laravel, and Flutter.
+            System settings, billing, audit logs, support tickets, and
+            configurable AI RAG — synced across TypeScript, Django, Laravel, and
+            Flutter.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-4 border-t border-[#FFF8F3]/15 pt-6 text-xs">

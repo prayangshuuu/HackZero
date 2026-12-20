@@ -93,15 +93,10 @@ describe("feature catalog", () => {
 describe("feature selection", () => {
   it("adds requirements to an include list and keeps the base app", async () => {
     const { catalog } = await project("typescript");
-    const selection = selectFeatures(catalog, { include: ["analytics"] });
-    assert.deepEqual(selection.added.sort(), [
-      "auth",
-      "database",
-      "updates",
-      "workspace",
-    ]);
+    const selection = selectFeatures(catalog, { include: ["profile"] });
+    assert.deepEqual(selection.added.sort(), ["auth", "database"]);
     assert.ok(
-      selection.kept.includes("auth") && selection.kept.includes("analytics"),
+      selection.kept.includes("auth") && selection.kept.includes("profile"),
     );
     assert.ok(!selection.kept.includes("maps"));
     const none = selectFeatures(catalog, { include: [] });
@@ -120,10 +115,7 @@ describe("feature selection", () => {
       "support-tickets",
       "audit-logs",
       "system-settings",
-      "dashboards",
       "ai",
-      "toolkit",
-      "workspace",
       "auth",
     ]);
   });
@@ -138,16 +130,32 @@ describe("feature selection", () => {
       () => selectFeatures(catalog, { exclude: ["ui"] }),
       /part of the laravel base app/,
     );
-    for (const kit of ["workspace", "toolkit", "dashboards"]) {
-      assert.throws(
-        () => selectFeatures(catalog, { include: [kit] }),
-        new RegExp(`Unknown laravel kit "${kit}"`),
-      );
+    for (const stack of [
+      "typescript",
+      "django",
+      "laravel",
+      "flutter",
+    ] as const) {
+      const { catalog: edition } = await project(stack);
+      for (const kit of [
+        "workspace",
+        "toolkit",
+        "dashboards",
+        "analytics",
+        "updates",
+        "tasks",
+        "file-tools",
+      ]) {
+        assert.throws(
+          () => selectFeatures(edition, { include: [kit] }),
+          new RegExp(`Unknown ${stack} kit "${kit}"`),
+        );
+      }
     }
-    const { catalog: django } = await project("django");
+    const { catalog: typescript } = await project("typescript");
     assert.throws(
-      () => selectFeatures(django, { exclude: ["workspace"] }),
-      /toolkit requires workspace/,
+      () => selectFeatures(typescript, { exclude: ["database"] }),
+      /requires database/,
     );
     assert.throws(
       () => selectFeatures(catalog, { include: [], exclude: [] }),
@@ -200,16 +208,9 @@ describe("selective generation", () => {
       target: "lean",
       cwd: parent,
       templateDir: await templates(),
-      features: { exclude: ["analytics", "updates", "ai"] },
+      features: { exclude: ["ai"] },
     });
-    assert.deepEqual([...result.removed].sort(), [
-      "ai",
-      "analytics",
-      "updates",
-    ]);
-    assert.ok(
-      result.removed.indexOf("analytics") < result.removed.indexOf("updates"),
-    );
+    assert.deepEqual(result.removed, ["ai"]);
     const read = (path: string) => readFile(join(result.root, path), "utf8");
     const pkg = JSON.parse(await read("package.json")) as {
       dependencies: Record<string, string>;
@@ -229,6 +230,6 @@ describe("selective generation", () => {
     assert.match(await read(".env.example"), /HACKZERO_SESSION_KEY=/);
     const nav = await read("app/dashboard/page.tsx");
     assert.doesNotMatch(nav, /\/dashboard\/ai|analytics|updates/);
-    assert.match(nav, /\/dashboard\/workspace/);
+    assert.match(nav, /\/dashboard\/profile/);
   });
 });

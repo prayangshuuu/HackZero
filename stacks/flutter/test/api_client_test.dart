@@ -26,7 +26,7 @@ void main() {
       },
     );
     expect(
-      () => client.get('/dashboards/admin'),
+      () => client.get('/audit-logs'),
       throwsA(
         isA<ApiException>()
             .having((e) => e.statusCode, 'statusCode', 403)

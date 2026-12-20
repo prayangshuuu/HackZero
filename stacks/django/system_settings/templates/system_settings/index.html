@@ -1,18 +1,42 @@
 {% extends "base.html" %}
 {% block title %}System Settings | HackZero{% endblock %}
 {% block content %}
-<h1>System Settings</h1>
+<section class="panel" style="margin-bottom:1.25rem">
+  <p class="ua-kicker">Platform configuration</p>
+  <h1 style="margin-top:.6rem;margin-bottom:.4rem">System Settings</h1>
+  <p style="margin:0;opacity:.75">Configure platform-wide preferences, branding, integrations, and security behaviour.</p>
+</section>
+
 <section class="panel" aria-labelledby="settings-view-title">
   <h2 id="settings-view-title">Branding and preferences</h2>
-  <ul>
-    <li>App name: {{ settings_obj.app_name }}</li>
-    <li>Tagline: {{ settings_obj.tagline }}</li>
-    <li>Primary color: {{ settings_obj.primary_color }}</li>
-    <li>Support email: {{ settings_obj.support_email }}</li>
-    <li>Maintenance mode: {{ settings_obj.maintenance_mode }}</li>
-    <li>Demo access: {{ settings_obj.allow_demo_access }}</li>
-  </ul>
+  <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">App name</p>
+      <strong>{{ settings_obj.app_name }}</strong>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">Tagline</p>
+      <strong>{{ settings_obj.tagline }}</strong>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">Primary color</p>
+      <strong>{{ settings_obj.primary_color }}</strong>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">Support email</p>
+      <strong>{{ settings_obj.support_email }}</strong>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">Maintenance mode</p>
+      <strong>{% if settings_obj.maintenance_mode %}Enabled{% else %}Disabled{% endif %}</strong>
+    </div>
+    <div style="border:1px solid var(--border);border-radius:1rem;padding:1rem">
+      <p class="ua-label" style="margin:0 0 .35rem;opacity:.65">Demo access</p>
+      <strong>{% if settings_obj.allow_demo_access %}Enabled{% else %}Disabled{% endif %}</strong>
+    </div>
+  </div>
 </section>
+
 {% if user.is_staff %}
 <section class="panel" aria-labelledby="settings-edit-title">
   <h2 id="settings-edit-title">Update settings</h2>
@@ -25,9 +49,12 @@
     <label><input type="checkbox" name="maintenance_mode" {% if settings_obj.maintenance_mode %}checked{% endif %}> Maintenance mode</label>
     <label><input type="checkbox" name="allow_demo_access" {% if settings_obj.allow_demo_access %}checked{% endif %}> Allow demo access</label>
     <label><input type="checkbox" name="webhooks_enabled" {% if settings_obj.webhooks_enabled %}checked{% endif %}> Webhooks enabled</label>
-    <button class="button" type="submit">Save settings</button>
+    <button class="button" type="submit" style="margin-top:1rem">Save settings</button>
   </form>
 </section>
 {% endif %}
-<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+
+<div style="margin-top:1.25rem">
+  <a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
 {% endblock %}

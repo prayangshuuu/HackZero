@@ -2,18 +2,42 @@
 
 @section('title', 'System Settings | HackZero')
 @section('content')
-<h1>System Settings</h1>
+<section class="panel" style="margin-bottom:1.25rem">
+    <p class="ua-kicker">Platform configuration</p>
+    <h1 style="margin-top:0.6rem;margin-bottom:0.4rem">System Settings</h1>
+    <p style="margin:0;opacity:0.75">Configure platform-wide preferences, branding, integrations, and security behaviour.</p>
+</section>
+
 <section class="panel">
     <h2>Branding and preferences</h2>
-    <ul>
-        <li>App name: {{ $settingsObj->app_name }}</li>
-        <li>Tagline: {{ $settingsObj->tagline }}</li>
-        <li>Primary color: {{ $settingsObj->primary_color }}</li>
-        <li>Support email: {{ $settingsObj->support_email }}</li>
-        <li>Maintenance mode: {{ $settingsObj->maintenance_mode ? 'Enabled' : 'Disabled' }}</li>
-        <li>Demo access: {{ $settingsObj->allow_demo_access ? 'Enabled' : 'Disabled' }}</li>
-    </ul>
+    <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">App name</p>
+            <strong>{{ $settingsObj->app_name }}</strong>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">Tagline</p>
+            <strong>{{ $settingsObj->tagline }}</strong>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">Primary color</p>
+            <strong>{{ $settingsObj->primary_color }}</strong>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">Support email</p>
+            <strong>{{ $settingsObj->support_email }}</strong>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">Maintenance mode</p>
+            <strong>{{ $settingsObj->maintenance_mode ? 'Enabled' : 'Disabled' }}</strong>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem">
+            <p class="ua-label" style="margin:0 0 0.35rem;opacity:0.65">Demo access</p>
+            <strong>{{ $settingsObj->allow_demo_access ? 'Enabled' : 'Disabled' }}</strong>
+        </div>
+    </div>
 </section>
+
 @if (auth()->user()->is_staff)
 <section class="panel">
     <h2>Update settings</h2>
@@ -26,9 +50,12 @@
         <label><input type="checkbox" name="maintenance_mode" value="1" @checked($settingsObj->maintenance_mode)> Maintenance mode</label>
         <label><input type="checkbox" name="allow_demo_access" value="1" @checked($settingsObj->allow_demo_access)> Allow demo access</label>
         <label><input type="checkbox" name="webhooks_enabled" value="1" @checked($settingsObj->webhooks_enabled)> Webhooks enabled</label>
-        <button class="button" type="submit">Save settings</button>
+        <button class="button" type="submit" style="margin-top:1rem">Save settings</button>
     </form>
 </section>
 @endif
-<a class="button outline" href="{{ route('dashboard') }}">Back to dashboard</a>
+
+<div style="margin-top:1.25rem">
+    <a class="button outline" href="{{ route('dashboard') }}">Back to dashboard</a>
+</div>
 @endsection

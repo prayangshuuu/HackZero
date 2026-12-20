@@ -32,6 +32,7 @@ urlpatterns = [
     path("dashboard/workspace/", include("workspace.urls")),
     path("dashboard/tools/", include("toolkit.urls")),
     path("dashboard/ai/", include("ai.urls")),
+    path("dashboard/billing/", include("billing.urls")),
     path("dashboard/operator/", accounts.operator_dashboard, name="operator"),
 ]
 

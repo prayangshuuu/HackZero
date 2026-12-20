@@ -1,26 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Sign in | HackZero{% endblock %}
 {% block content %}
-<h1>Sign in</h1>
-<div class="columns">
+<div class="auth-split">
   <section class="panel" aria-labelledby="account-title">
-    <h2 id="account-title">Django account</h2>
+    <p class="ua-kicker">Your account</p>
+    <h1 id="account-title" style="margin-top:.75rem">Sign in</h1>
+    <p>Use your Django account or continue with the demo workspace.</p>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit">Sign in</button>
     </form>
-  </section>
-  {% if demo_enabled %}
-    <section class="panel" aria-labelledby="demo-title">
+    {% if demo_enabled %}
+      <hr style="border:0;border-top:1px solid var(--border);margin:1.5rem 0">
       <h2 id="demo-title">Demo workspace</h2>
       <p>Try the member dashboard without an existing account.</p>
       <form method="post" action="{% url 'demo' %}">
         {% csrf_token %}
-        <button type="submit">Continue with demo</button>
+        <button class="outline" type="submit">Continue with demo</button>
       </form>
-    </section>
-  {% endif %}
+    {% endif %}
+  </section>
+  <aside class="auth-aside">
+    <p class="edition" style="margin:0">HackZero Workspace</p>
+    <div>
+      <h2 style="font-size:1.75rem;margin-bottom:.75rem">Ship any MVP from one modular boilerplate.</h2>
+      <p style="opacity:.8">Role-based dashboards, system settings, billing, audit logs, support tickets, and configurable AI RAG — synced across TypeScript, Django, Laravel, and Flutter.</p>
+    </div>
+    <p style="font-size:.8rem;opacity:.7;margin:0">Free-tier-first · Server-verified sessions</p>
+  </aside>
 </div>
 {% endblock %}

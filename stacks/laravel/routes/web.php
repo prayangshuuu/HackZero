@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuditLogsController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleDashboardsController;
 use App\Http\Controllers\SessionController;
@@ -51,6 +52,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/notifications/read', [WorkspaceController::class, 'markRead'])->name('notifications.read');
     });
     Route::match(['get', 'post'], '/dashboard/ai', [AiController::class, 'index'])->name('ai.index');
+    Route::match(['get', 'post'], '/dashboard/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::prefix('dashboard/tools')->name('toolkit.')->where(['id' => '[0-9]{1,18}'])->group(function (): void {
         Route::get('/', [ToolkitController::class, 'index'])->name('index');
         Route::get('/tasks', [ToolkitController::class, 'taskList'])->name('tasks');

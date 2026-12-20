@@ -18,6 +18,7 @@ class HackZeroApp extends StatelessWidget {
     return MaterialApp(
       title: 'HackZero',
       theme: buildAppTheme(),
+      darkTheme: buildDarkAppTheme(),
       home: HomeScreen(client: client),
     );
   }

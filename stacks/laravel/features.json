@@ -467,6 +467,53 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "billing",
+      "name": "Plans, subscriptions, and invoice history",
+      "status": "installed",
+      "aliases": [
+        "plans",
+        "invoices"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/BillingController.php",
+        "app/Http/Controllers/Api/BillingApiController.php",
+        "app/Models/BillingSubscription.php",
+        "app/Models/BillingInvoice.php",
+        "app/Services/BillingService.php",
+        "database/migrations/2026_01_01_000008_create_billing_tables.php",
+        "resources/views/billing",
+        "tests/BillingTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "api-routes",
+        "dashboard-navigation",
+        "configuration",
+        "environment-example"
+      ],
+      "routes": [
+        "/dashboard/billing",
+        "/api/v1/billing/plans",
+        "/api/v1/billing/subscription",
+        "/api/v1/billing/invoices",
+        "/api/v1/billing/invoices/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET"
+      ],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores per-owner subscriptions and invoices in billing_subscriptions and billing_invoices.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "workspace",
     "toolkit",
     "ai",
+    "billing",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

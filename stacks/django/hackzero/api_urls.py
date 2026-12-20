@@ -12,6 +12,7 @@ KIT_URLS = [
     "workspace.api_urls",
     "toolkit.api_urls",
     "ai.api_urls",
+    "billing.api_urls",
 ]
 
 urlpatterns = [

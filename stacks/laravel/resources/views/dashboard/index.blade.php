@@ -14,6 +14,7 @@
     <a class="button" href="{{ route('workspace.index') }}">Projects, files and notifications</a>
     <a class="button outline" href="{{ route('toolkit.index') }}">Workspace tools</a>
     <a class="button outline" href="{{ route('ai.index') }}">AI RAG &amp; provider</a>
+    <a class="button outline" href="{{ route('billing.index') }}">Billing &amp; plans</a>
     @if (auth()->user()->is_staff)
         <a class="button" href="{{ route('operator') }}">Operator dashboard</a>
     @endif

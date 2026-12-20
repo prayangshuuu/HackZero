@@ -344,6 +344,38 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "billing",
+      "name": "Plans, subscriptions, and invoice history",
+      "status": "installed",
+      "aliases": [
+        "plans",
+        "invoices"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/billing_screen.dart",
+        "test/billing_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/billing/plans",
+        "/api/v1/billing/subscription",
+        "/api/v1/billing/invoices"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Consumes /api/v1/billing/plans, /api/v1/billing/subscription, and /api/v1/billing/invoices.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

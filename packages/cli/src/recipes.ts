@@ -42,7 +42,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "components/site-header.tsx",
         find:
           "          <Link\n" +
-          '            className="text-emerald-300 hover:text-emerald-200"\n' +
+          '            className="rounded-full bg-[#FF7F50] px-4 py-1.5 text-[#343434] transition-colors hover:bg-[#FF9771]"\n' +
           '            href="/dashboard"\n' +
           "          >\n" +
           "            Dashboard\n" +
@@ -147,6 +147,18 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "app/dashboard/page.tsx",
         find: '  ["/dashboard/support", "Support tickets"],\n',
+      },
+    ],
+    billing: [
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/billing", "Billing & plans"],\n',
+      },
+      {
+        path: ".env.example",
+        find:
+          "# Optional Stripe keys for billing. Leave blank for local demo billing.\n" +
+          "STRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\n",
       },
     ],
   },
@@ -319,6 +331,21 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "templates/dashboard.html",
         find: '  <a class="button outline" href="{% url \'support_tickets:index\' %}">Support tickets</a>\n',
+      },
+    ],
+    billing: [
+      { path: "hackzero/settings/base.py", find: '    "billing",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/billing/", include("billing.urls")),\n',
+      },
+      {
+        path: "hackzero/api_urls.py",
+        find: '    "billing.api_urls",\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  <a class="button outline" href="{% url \'billing:index\' %}">Billing &amp; plans</a>\n',
       },
     ],
   },
@@ -626,6 +653,46 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    <a class="button outline" href="{{ route(\'support.index\') }}">Support tickets</a>\n',
       },
     ],
+    billing: [
+      {
+        path: "routes/web.php",
+        find: "use App\\Http\\Controllers\\BillingController;\n",
+      },
+      {
+        path: "routes/web.php",
+        find: "    Route::match(['get', 'post'], '/dashboard/billing', [BillingController::class, 'index'])->name('billing.index');\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Controllers\\Api\\BillingApiController;\n",
+      },
+      {
+        path: "routes/api.php",
+        find:
+          "\n    // billing\n" +
+          "    Route::get('/billing/plans', [BillingApiController::class, 'plans']);\n" +
+          "    Route::get('/billing/subscription', [BillingApiController::class, 'subscription']);\n" +
+          "    Route::post('/billing/subscription', [BillingApiController::class, 'subscribe']);\n" +
+          "    Route::get('/billing/invoices', [BillingApiController::class, 'invoices']);\n" +
+          "    Route::get('/billing/invoices/{id}', [BillingApiController::class, 'showInvoice']);\n",
+      },
+      {
+        path: "resources/views/dashboard/index.blade.php",
+        find: '    <a class="button outline" href="{{ route(\'billing.index\') }}">Billing &amp; plans</a>\n',
+      },
+      {
+        path: "config/hackzero.php",
+        find:
+          "    'billing' => [\n" +
+          "        'stripe_secret' => env('STRIPE_SECRET_KEY'),\n" +
+          "        'stripe_webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),\n" +
+          "    ],\n",
+      },
+      {
+        path: ".env.example",
+        find: "STRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\n",
+      },
+    ],
   },
   flutter: {
     auth: [
@@ -733,6 +800,16 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "lib/screens/home_screen.dart",
         find: "      ('AI RAG', (_) => AiScreen(client: widget.client)),\n",
+      },
+    ],
+    billing: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'billing_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Billing', (_) => BillingScreen(client: widget.client)),\n",
       },
     ],
   },

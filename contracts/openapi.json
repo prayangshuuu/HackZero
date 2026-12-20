@@ -568,6 +568,59 @@
           "401": { "$ref": "#/components/responses/ErrorResponse" }
         }
       }
+    },
+    "/billing/plans": {
+      "get": {
+        "operationId": "listBillingPlans",
+        "x-hackzero-kit": "billing",
+        "responses": {
+          "200": { "description": "Available subscription plans." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/billing/subscription": {
+      "get": {
+        "operationId": "getBillingSubscription",
+        "x-hackzero-kit": "billing",
+        "responses": {
+          "200": { "description": "Current workspace subscription." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "post": {
+        "operationId": "updateBillingSubscription",
+        "x-hackzero-kit": "billing",
+        "responses": {
+          "201": { "description": "Updated subscription and generated invoice." },
+          "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/billing/invoices": {
+      "get": {
+        "operationId": "listBillingInvoices",
+        "x-hackzero-kit": "billing",
+        "responses": {
+          "200": { "description": "Owner-scoped invoice history." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
+    },
+    "/billing/invoices/{id}": {
+      "get": {
+        "operationId": "getBillingInvoice",
+        "x-hackzero-kit": "billing",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Invoice details." },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      }
     }
   },
   "components": {

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AiApiController;
 use App\Http\Controllers\Api\AuditLogsApiController;
+use App\Http\Controllers\Api\BillingApiController;
 use App\Http\Controllers\Api\DashboardsApiController;
 use App\Http\Controllers\Api\SupportTicketsApiController;
 use App\Http\Controllers\Api\SystemSettingsApiController;
@@ -57,4 +58,11 @@ Route::middleware(AuthenticateApiToken::class)->group(function (): void {
     Route::post('/ai/documents', [AiApiController::class, 'storeDocument']);
     Route::delete('/ai/documents/{id}', [AiApiController::class, 'deleteDocument']);
     Route::post('/ai/query', [AiApiController::class, 'query']);
+
+    // billing
+    Route::get('/billing/plans', [BillingApiController::class, 'plans']);
+    Route::get('/billing/subscription', [BillingApiController::class, 'subscription']);
+    Route::post('/billing/subscription', [BillingApiController::class, 'subscribe']);
+    Route::get('/billing/invoices', [BillingApiController::class, 'invoices']);
+    Route::get('/billing/invoices/{id}', [BillingApiController::class, 'showInvoice']);
 });

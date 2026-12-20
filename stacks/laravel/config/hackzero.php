@@ -8,4 +8,8 @@ return [
         'key' => env('AI_API_KEY', env('OPENAI_API_KEY')),
         'model' => env('AI_MODEL', env('HACKZERO_OPENAI_MODEL', 'local-rag')),
     ],
+    'billing' => [
+        'stripe_secret' => env('STRIPE_SECRET_KEY'),
+        'stripe_webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
 ];

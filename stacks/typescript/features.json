@@ -589,6 +589,48 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "billing",
+      "name": "Plans, subscriptions, and invoice history",
+      "status": "installed",
+      "aliases": [
+        "plans",
+        "invoices"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/billing",
+        "app/dashboard/billing",
+        "app/api/v1/billing",
+        "tests/billing.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "environment-example"
+      ],
+      "routes": [
+        "/dashboard/billing",
+        "/dashboard/billing/manage",
+        "/api/v1/billing/plans",
+        "/api/v1/billing/subscription",
+        "/api/v1/billing/invoices",
+        "/api/v1/billing/invoices/[id]"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "STRIPE_SECRET_KEY",
+        "STRIPE_WEBHOOK_SECRET"
+      ],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores per-owner subscriptions and invoices in billing_subscriptions and billing_invoices.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

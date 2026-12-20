@@ -14,12 +14,26 @@
     </form>
     {% if demo_enabled %}
       <hr style="border:0;border-top:1px solid var(--border);margin:1.5rem 0">
-      <h2 id="demo-title">Demo workspace</h2>
-      <p>Try the member dashboard without an existing account.</p>
-      <form method="post" action="{% url 'demo' %}">
-        {% csrf_token %}
-        <button class="outline" type="submit">Continue with demo</button>
-      </form>
+      <p class="ua-label" id="demo-title" style="margin-bottom:.25rem">Demo accounts</p>
+      <p style="margin-top:0;font-size:.85rem;opacity:.8">Pick one to sign in instantly.</p>
+      <div style="display:grid;gap:.5rem">
+        <form method="post" action="{% url 'demo' %}" style="margin:0">
+          {% csrf_token %}
+          <input type="hidden" name="role" value="member">
+          <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
+            <span>Demo Member</span>
+            <span style="font-size:.8rem;opacity:.75">member@demo.local →</span>
+          </button>
+        </form>
+        <form method="post" action="{% url 'demo' %}" style="margin:0">
+          {% csrf_token %}
+          <input type="hidden" name="role" value="admin">
+          <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
+            <span>Demo Admin</span>
+            <span style="font-size:.8rem;opacity:.75">admin@demo.local →</span>
+          </button>
+        </form>
+      </div>
     {% endif %}
   </section>
   <aside class="auth-aside">

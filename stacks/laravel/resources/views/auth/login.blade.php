@@ -19,12 +19,26 @@
         </form>
         @if (config('hackzero.demo'))
             <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
-            <h2>Demo workspace</h2>
-            <p>Try the member dashboard without an existing account.</p>
-            <form method="post" action="{{ route('demo') }}">
-                @csrf
-                <button class="outline" type="submit">Continue with demo</button>
-            </form>
+            <p class="ua-label" style="margin-bottom:0.25rem">Demo accounts</p>
+            <p style="margin-top:0;font-size:0.85rem;opacity:0.8">Pick one to sign in instantly.</p>
+            <div style="display:grid;gap:0.5rem">
+                <form method="post" action="{{ route('demo') }}" style="margin:0">
+                    @csrf
+                    <input type="hidden" name="role" value="member">
+                    <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
+                        <span>Demo Member</span>
+                        <span style="font-size:0.8rem;opacity:0.75">member@demo.local →</span>
+                    </button>
+                </form>
+                <form method="post" action="{{ route('demo') }}" style="margin:0">
+                    @csrf
+                    <input type="hidden" name="role" value="admin">
+                    <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
+                        <span>Demo Admin</span>
+                        <span style="font-size:0.8rem;opacity:0.75">admin@demo.local →</span>
+                    </button>
+                </form>
+            </div>
         @endif
     </section>
     <aside class="auth-aside">

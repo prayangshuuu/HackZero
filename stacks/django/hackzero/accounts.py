@@ -25,8 +25,12 @@ class SignIn(LoginView):
 def start_demo(request):
     if not settings.HACKZERO_DEMO:
         raise Http404
+    role = request.POST.get("role", "member")
     if not request.user.is_authenticated:
-        user = get_user_model().objects.create_user(username=f"demo-{uuid4().hex}")
+        user = get_user_model().objects.create_user(
+            username=f"demo-{uuid4().hex}",
+            is_staff=(role == "admin"),
+        )
         login(request, user)
         request.session.set_expiry(1800)
     return redirect("dashboard")

@@ -95,9 +95,30 @@ export default async function SignIn({
               </>
             )}
           </div>
-          <p className="mt-8 text-xs opacity-60">
-            Free-tier-first · Server-verified sessions
-          </p>
+          <div className="mt-8 border-t border-[var(--ua-border)] pt-6">
+            <p className="ua-label opacity-80">Demo accounts</p>
+            <p className="mt-1 text-xs opacity-75">
+              Pick one to sign in instantly.
+            </p>
+            <div className="mt-3 grid gap-2">
+              <form action="/auth/session" method="post">
+                <button
+                  type="submit"
+                  name="intent"
+                  value="demo"
+                  className="flex h-12 w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ua-border)] bg-[var(--ua-bg)] px-4 text-left text-sm transition-colors hover:border-[#FF7F50] hover:bg-[var(--ua-surface)]"
+                >
+                  <span className="font-semibold">Demo Member</span>
+                  <span className="text-xs opacity-75">
+                    member@demo.local →
+                  </span>
+                </button>
+              </form>
+            </div>
+            <p className="mt-4 text-xs opacity-60">
+              Free-tier-first · Server-verified sessions
+            </p>
+          </div>
         </section>
       </div>
 

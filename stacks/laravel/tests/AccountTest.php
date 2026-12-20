@@ -24,7 +24,7 @@ final class AccountTest extends TestCase
     public function test_demo_creates_a_member_without_a_password_and_staff_access(): void
     {
         $this->get('/dashboard')->assertRedirect('/sign-in');
-        $this->get('/sign-in')->assertOk()->assertSee('Continue with demo');
+        $this->get('/sign-in')->assertOk()->assertSee('Demo Member')->assertSee('Demo Admin');
         $this->post('/demo')->assertRedirect('/dashboard');
 
         $user = User::query()->sole();
@@ -79,7 +79,7 @@ final class AccountTest extends TestCase
     public function test_demo_can_be_disabled(): void
     {
         config(['hackzero.demo' => false]);
-        $this->get('/sign-in')->assertOk()->assertDontSee('Continue with demo');
+        $this->get('/sign-in')->assertOk()->assertDontSee('Demo Member');
         $this->post('/demo')->assertNotFound();
         $this->assertDatabaseCount('users', 0);
     }

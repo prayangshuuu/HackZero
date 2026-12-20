@@ -67,7 +67,7 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
           FilledButton(
             onPressed: _loading ? null : () => _run(auth.signInDemo),
-            child: const Text('Start Demo Session'),
+            child: const Text('Demo Member (member@demo.local)'),
           ),
           const Divider(height: 32),
           if (!isTypeScript) ...[

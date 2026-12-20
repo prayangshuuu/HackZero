@@ -34,7 +34,12 @@ final class SessionController
     public function demo(Request $request): RedirectResponse
     {
         abort_unless(config('hackzero.demo'), 404);
-        Auth::login(User::createDemo());
+        $user = User::createDemo();
+        if ($request->input('role') === 'admin') {
+            $user->is_staff = true;
+            $user->save();
+        }
+        Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()->route('dashboard');

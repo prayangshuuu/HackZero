@@ -50,7 +50,7 @@ class AccountTests(TestCase):
         first = Client(enforce_csrf_checks=True)
         self.assertEqual(first.get(reverse("demo")).status_code, 405)
         self.assertEqual(first.post(reverse("demo")).status_code, 403)
-        self.assertContains(first.get(reverse("signin")), "Continue with demo")
+        self.assertContains(first.get(reverse("signin")), "Demo Member")
         response = first.post(
             reverse("demo"),
             {"csrfmiddlewaretoken": first.cookies["csrftoken"].value},
@@ -67,7 +67,7 @@ class AccountTests(TestCase):
 
     @override_settings(HACKZERO_DEMO=False)
     def test_demo_can_be_disabled(self):
-        self.assertNotContains(self.client.get(reverse("signin")), "Continue with demo")
+        self.assertNotContains(self.client.get(reverse("signin")), "Demo Member")
         self.assertEqual(self.client.post(reverse("demo")).status_code, 404)
 
     def test_logout_requires_a_csrf_protected_post(self):

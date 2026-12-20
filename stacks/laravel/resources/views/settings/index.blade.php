@@ -2,10 +2,19 @@
 
 @section('title', 'System Settings | HackZero')
 @section('content')
+@php $tab = request()->query('tab', 'general'); @endphp
 <section class="panel" style="margin-bottom:1.25rem">
     <p class="ua-kicker">Platform configuration</p>
     <h1 style="margin-top:0.6rem;margin-bottom:0.4rem">System Settings</h1>
     <p style="margin:0;opacity:0.75">Configure platform-wide preferences, branding, integrations, and security behaviour.</p>
+</section>
+
+<section class="panel" style="padding:0.6rem;margin-bottom:1.25rem">
+    <div class="actions">
+        <a class="button {{ $tab === 'general' ? '' : 'outline' }}" href="?tab=general">General</a>
+        <a class="button {{ $tab === 'branding' ? '' : 'outline' }}" href="?tab=branding">Branding</a>
+        <a class="button {{ $tab === 'security' ? '' : 'outline' }}" href="?tab=security">Security &amp; Integrations</a>
+    </div>
 </section>
 
 <section class="panel">

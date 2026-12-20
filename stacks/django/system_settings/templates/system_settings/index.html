@@ -7,6 +7,14 @@
   <p style="margin:0;opacity:.75">Configure platform-wide preferences, branding, integrations, and security behaviour.</p>
 </section>
 
+<section class="panel" style="padding:.6rem;margin-bottom:1.25rem">
+  <div class="actions">
+    <a class="button {% if request.GET.tab == 'branding' or request.GET.tab == 'security' %}outline{% endif %}" href="?tab=general">General</a>
+    <a class="button {% if request.GET.tab != 'branding' %}outline{% endif %}" href="?tab=branding">Branding</a>
+    <a class="button {% if request.GET.tab != 'security' %}outline{% endif %}" href="?tab=security">Security &amp; Integrations</a>
+  </div>
+</section>
+
 <section class="panel" aria-labelledby="settings-view-title">
   <h2 id="settings-view-title">Branding and preferences</h2>
   <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">

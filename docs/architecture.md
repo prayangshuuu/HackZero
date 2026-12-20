@@ -6,6 +6,8 @@ Each edition exposes a landing page and a health endpoint. Next.js and Django al
 
 TypeScript workspace features scope records to the server-verified session owner. Local SQLite and optional remote libSQL share parameterized queries. Each feature manages its schema. Use a shared database for persistent multi-instance deployments.
 
+The Django workspace uses ORM ownership checks for projects, attachments, and notifications. Attachments are stored as bounded database records and downloaded through an authenticated view. Staff-only SMTP is optional and uses a fixed server-configured recipient.
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

@@ -50,3 +50,6 @@ input:not([type="hidden"]), textarea, select {
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+.workspace-list { list-style: none; padding: 0; }
+.workspace-list > li { border-top: 1px solid var(--border); padding-block: .75rem; overflow-wrap: anywhere; }
+.workspace-list > li p { margin-block: .25rem; }

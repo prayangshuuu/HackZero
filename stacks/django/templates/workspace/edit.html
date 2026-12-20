@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit project | HackZero{% endblock %}
+{% block content %}
+<h1>Edit project</h1>
+<section class="panel">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit">Save changes</button>
+      <a class="button outline" href="{% url 'workspace:index' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

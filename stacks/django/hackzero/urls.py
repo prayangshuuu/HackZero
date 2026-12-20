@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.urls import path
+from django.urls import include, path
 from django.views.decorators.http import require_safe
 
 from . import accounts
@@ -24,5 +24,6 @@ urlpatterns = [
     path("sign-out/", LogoutView.as_view(), name="signout"),
     path("demo/", accounts.start_demo, name="demo"),
     path("dashboard/", accounts.dashboard, name="dashboard"),
+    path("dashboard/workspace/", include("workspace.urls")),
     path("dashboard/operator/", accounts.operator_dashboard, name="operator"),
 ]

@@ -181,6 +181,55 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "workspace",
+      "name": "Projects, private files, email and notifications",
+      "status": "installed",
+      "aliases": [
+        "projects",
+        "storage",
+        "email",
+        "notifications"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "workspace",
+        "templates/workspace"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "settings",
+        "urlconf"
+      ],
+      "routes": [
+        "/dashboard/workspace/",
+        "/dashboard/workspace/projects/new/",
+        "/dashboard/workspace/projects/[pk]/",
+        "/dashboard/workspace/projects/[pk]/delete/",
+        "/dashboard/workspace/files/upload/",
+        "/dashboard/workspace/files/[pk]/",
+        "/dashboard/workspace/files/[pk]/delete/",
+        "/dashboard/workspace/email/",
+        "/dashboard/workspace/notifications/read/"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "DJANGO_SMTP_HOST",
+        "DJANGO_SMTP_USER",
+        "DJANGO_SMTP_PASSWORD",
+        "DJANGO_SMTP_FROM",
+        "DJANGO_SMTP_TO"
+      ],
+      "requires": [
+        "dashboard",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Apply the workspace migration. Preserve applied migration history and stored records if removing this feature.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

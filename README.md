@@ -41,6 +41,8 @@ uv run --locked python manage.py runserver
 
 Open `http://127.0.0.1:8000`. Run `uv run --locked python manage.py test` for tests. For production, use `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Supply a secret of at least 50 characters via `DJANGO_SECRET_KEY` and comma-separated hosts via `DJANGO_ALLOWED_HOSTS`. SQLite is configured for local development. Visit `/sign-in/` to start an isolated member demo. Use `uv run --locked python manage.py createsuperuser` for a local operator account. In production, run Django migrations against PostgreSQL before serving requests. Set `DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER`, and `DJANGO_DB_PASSWORD` for that database. The database connection uses `verify-full` SSL mode by default. Set `DJANGO_ALLOW_DEMO=1` to enable public demo sessions. Set `DJANGO_TRUST_PROXY_HTTPS=1` only behind a proxy that overwrites the incoming `X-Forwarded-Proto` header with the actual client scheme. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1` and, if the domain meets the preload requirements, `DJANGO_HSTS_PRELOAD=1` only after validating HTTPS coverage for the host namespace.
 
+Open **Projects, files and notifications** from the Django dashboard. Projects and attachments are private to the signed-in account. Uploads are capped at 256 KiB per file. Email previews stay in the workspace. To enable staff delivery over TLS, configure `DJANGO_SMTP_HOST`, `DJANGO_SMTP_USER`, `DJANGO_SMTP_PASSWORD`, `DJANGO_SMTP_FROM`, and `DJANGO_SMTP_TO` for an SMTP server on port 465. Leave these unset to use previews only.
+
 ### Laravel
 
 ```sh

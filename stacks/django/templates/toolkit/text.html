@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Text and JSON | HackZero{% endblock %}
+{% block content %}
+<h1>Text and JSON</h1>
+<section class="panel">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Inspect text</button>
+  </form>
+  {% if result %}
+    <p>{{ result.lines }} lines · {{ result.words }} words</p>
+    {% if result.json %}<pre><code>{{ result.json }}</code></pre>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

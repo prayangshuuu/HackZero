@@ -230,6 +230,77 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "toolkit",
+      "name": "Analytics, tasks and text utilities",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "toolkit/__init__.py",
+        "toolkit/models.py",
+        "toolkit/views.py",
+        "toolkit/urls.py",
+        "toolkit/tests.py",
+        "toolkit/migrations",
+        "templates/toolkit/index.html",
+        "templates/toolkit/tasks.html",
+        "templates/toolkit/text.html"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/tools/",
+        "/dashboard/tools/tasks/",
+        "/dashboard/tools/tasks/[pk]/",
+        "/dashboard/tools/text/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "workspace"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped task records. Analytics are derived from workspace data. Submitted text is not stored.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "ai-chat",
+      "name": "Local and optional provider chat",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "toolkit/chat.py",
+        "toolkit/test_chat.py",
+        "templates/toolkit/chat.html"
+      ],
+      "sharedHooks": [
+        "toolkit-navigation",
+        "toolkit-urlconf"
+      ],
+      "routes": [
+        "/dashboard/tools/chat/"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "OPENAI_API_KEY",
+        "DJANGO_OPENAI_MODEL"
+      ],
+      "requires": [
+        "toolkit"
+      ],
+      "conflicts": [],
+      "dataNotes": "No conversation or prompts are stored by the app.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

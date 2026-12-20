@@ -10,6 +10,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "workspace",
+    "toolkit",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

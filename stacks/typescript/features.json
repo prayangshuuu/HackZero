@@ -21,12 +21,18 @@
       ],
       "sharedHooks": [],
       "routes": [],
-      "packages": ["next", "react", "react-dom"],
+      "packages": [
+        "next",
+        "react",
+        "react-dom"
+      ],
       "environmentNames": [],
       "requires": [],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "landing",
@@ -34,15 +40,24 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["app/page.tsx"],
+      "ownedPaths": [
+        "app/page.tsx"
+      ],
       "sharedHooks": [],
-      "routes": ["/"],
+      "routes": [
+        "/"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core", "ui"],
+      "requires": [
+        "core",
+        "ui"
+      ],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "health",
@@ -50,15 +65,23 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["app/health/route.ts"],
+      "ownedPaths": [
+        "app/health/route.ts"
+      ],
       "sharedHooks": [],
-      "routes": ["/health"],
+      "routes": [
+        "/health"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core"],
+      "requires": [
+        "core"
+      ],
       "conflicts": [],
       "dataNotes": "No application data or migrations.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "auth",
@@ -73,18 +96,31 @@
         "lib/form-request.ts",
         "proxy.ts"
       ],
-      "sharedHooks": ["landing-navigation"],
-      "routes": ["/sign-in", "/auth/session"],
-      "packages": ["jose", "server-only"],
+      "sharedHooks": [
+        "landing-navigation"
+      ],
+      "routes": [
+        "/sign-in",
+        "/auth/session"
+      ],
+      "packages": [
+        "jose",
+        "server-only"
+      ],
       "environmentNames": [
         "HACKZERO_SESSION_KEY",
         "HACKZERO_OPERATOR_TOKEN",
         "HACKZERO_ORIGIN"
       ],
-      "requires": ["core", "ui"],
+      "requires": [
+        "core",
+        "ui"
+      ],
       "conflicts": [],
       "dataNotes": "Signed short-lived session cookies. No account database.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "dashboard",
@@ -92,15 +128,26 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["app/dashboard/page.tsx", "app/dashboard/admin"],
+      "ownedPaths": [
+        "app/dashboard/page.tsx",
+        "app/dashboard/admin"
+      ],
       "sharedHooks": [],
-      "routes": ["/dashboard", "/dashboard/admin"],
+      "routes": [
+        "/dashboard",
+        "/dashboard/admin"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["auth", "ui"],
+      "requires": [
+        "auth",
+        "ui"
+      ],
       "conflicts": [],
       "dataNotes": "Workspace entry points. Access is checked on the server.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "ui",
@@ -108,15 +155,25 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["components/ui.tsx", "components/site-header.tsx"],
-      "sharedHooks": ["app-layout", "landing-navigation"],
+      "ownedPaths": [
+        "components/ui.tsx",
+        "components/site-header.tsx"
+      ],
+      "sharedHooks": [
+        "app-layout",
+        "landing-navigation"
+      ],
       "routes": [],
       "packages": [],
       "environmentNames": [],
-      "requires": ["core"],
+      "requires": [
+        "core"
+      ],
       "conflicts": [],
       "dataNotes": "Presentation only.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "database",
@@ -124,50 +181,91 @@
       "status": "installed",
       "aliases": [],
       "removable": false,
-      "ownedPaths": ["lib/database.ts"],
-      "sharedHooks": ["environment-example"],
+      "ownedPaths": [
+        "lib/database.ts"
+      ],
+      "sharedHooks": [
+        "environment-example"
+      ],
       "routes": [],
-      "packages": ["@libsql/client"],
+      "packages": [
+        "@libsql/client"
+      ],
       "environmentNames": [
         "HACKZERO_DATABASE_URL",
         "HACKZERO_DATABASE_TOKEN",
         "HACKZERO_DATABASE_FILE"
       ],
-      "requires": ["core"],
+      "requires": [
+        "core"
+      ],
       "conflicts": [],
       "dataNotes": "SQLite file by default. Optional hosted libSQL. Features own their schema.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "workspace",
       "name": "Workspace projects, profiles and fixtures",
       "status": "installed",
-      "aliases": ["projects", "profiles"],
+      "aliases": [
+        "projects",
+        "profiles"
+      ],
       "removable": true,
-      "ownedPaths": ["lib/workspace", "app/dashboard/workspace"],
-      "sharedHooks": ["dashboard-navigation"],
-      "routes": ["/dashboard/workspace", "/dashboard/workspace/manage"],
+      "ownedPaths": [
+        "lib/workspace",
+        "app/dashboard/workspace",
+        "tests/workspace.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/workspace",
+        "/dashboard/workspace/manage"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["database", "dashboard"],
+      "requires": [
+        "database",
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Owner-scoped profiles and projects. Keep existing tables and data when removing the feature.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "updates",
       "name": "Private files, email and notifications",
       "status": "installed",
-      "aliases": ["storage", "email", "notifications"],
+      "aliases": [
+        "storage",
+        "email",
+        "notifications"
+      ],
       "removable": true,
-      "ownedPaths": ["app/dashboard/updates", "lib/updates"],
-      "sharedHooks": ["dashboard-navigation", "environment-example"],
+      "ownedPaths": [
+        "app/dashboard/updates",
+        "lib/updates",
+        "tests/updates.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "environment-example"
+      ],
       "routes": [
         "/dashboard/updates",
         "/dashboard/updates/manage",
         "/dashboard/updates/files/[id]"
       ],
-      "packages": ["nodemailer", "@types/nodemailer"],
+      "packages": [
+        "nodemailer",
+        "@types/nodemailer"
+      ],
       "environmentNames": [
         "HACKZERO_SMTP_HOST",
         "HACKZERO_SMTP_USER",
@@ -175,16 +273,23 @@
         "HACKZERO_SMTP_FROM",
         "HACKZERO_SMTP_TO"
       ],
-      "requires": ["database", "dashboard"],
+      "requires": [
+        "database",
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Stores owner-scoped file bytes and recent notifications. Preserve tables if feature code is removed.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "ai-chat",
       "name": "Local and optional provider chat",
       "status": "installed",
-      "aliases": ["chat"],
+      "aliases": [
+        "chat"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/dashboard/chat",
@@ -196,13 +301,27 @@
         "environment-example",
         "stack-smoke"
       ],
-      "routes": ["/dashboard/chat", "/dashboard/chat/reply"],
-      "packages": ["openai"],
-      "environmentNames": ["OPENAI_API_KEY", "HACKZERO_OPENAI_MODEL"],
-      "requires": ["database", "dashboard"],
+      "routes": [
+        "/dashboard/chat",
+        "/dashboard/chat/reply"
+      ],
+      "packages": [
+        "openai"
+      ],
+      "environmentNames": [
+        "OPENAI_API_KEY",
+        "HACKZERO_OPENAI_MODEL"
+      ],
+      "requires": [
+        "database",
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Recent conversation lives in the browser. Optional provider usage stores a daily count. Preserve the count table when removing code.",
-      "verification": ["stack-smoke", "adapter-tests"]
+      "verification": [
+        "stack-smoke",
+        "adapter-tests"
+      ]
     },
     {
       "id": "analytics",
@@ -210,15 +329,28 @@
       "status": "installed",
       "aliases": [],
       "removable": true,
-      "ownedPaths": ["app/dashboard/analytics"],
-      "sharedHooks": ["dashboard-navigation", "stack-smoke"],
-      "routes": ["/dashboard/analytics"],
+      "ownedPaths": [
+        "app/dashboard/analytics",
+        "tests/analytics.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "stack-smoke"
+      ],
+      "routes": [
+        "/dashboard/analytics"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["workspace", "updates"],
+      "requires": [
+        "workspace",
+        "updates"
+      ],
       "conflicts": [],
       "dataNotes": "Calculates counts from current workspace records. No analytics events are collected.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "maps",
@@ -226,15 +358,27 @@
       "status": "installed",
       "aliases": [],
       "removable": true,
-      "ownedPaths": ["app/dashboard/maps"],
-      "sharedHooks": ["dashboard-navigation", "stack-smoke"],
-      "routes": ["/dashboard/maps"],
+      "ownedPaths": [
+        "app/dashboard/maps",
+        "tests/maps.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "stack-smoke"
+      ],
+      "routes": [
+        "/dashboard/maps"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["dashboard"],
+      "requires": [
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Explicit browser request sends the selected location to OpenStreetMap. No coordinates stored by the app.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "tasks",
@@ -242,15 +386,30 @@
       "status": "installed",
       "aliases": [],
       "removable": true,
-      "ownedPaths": ["app/dashboard/tasks", "lib/tasks"],
-      "sharedHooks": ["dashboard-navigation", "stack-smoke"],
-      "routes": ["/dashboard/tasks", "/dashboard/tasks/manage"],
+      "ownedPaths": [
+        "app/dashboard/tasks",
+        "lib/tasks",
+        "tests/tasks.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "stack-smoke"
+      ],
+      "routes": [
+        "/dashboard/tasks",
+        "/dashboard/tasks/manage"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["database", "dashboard"],
+      "requires": [
+        "database",
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Owner-scoped task records. Preserve task tables when removing feature code.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     },
     {
       "id": "file-tools",
@@ -258,15 +417,28 @@
       "status": "installed",
       "aliases": [],
       "removable": true,
-      "ownedPaths": ["app/dashboard/file-tools", "tests/file-tools.test.mjs"],
-      "sharedHooks": ["dashboard-navigation", "stack-smoke"],
-      "routes": ["/dashboard/file-tools"],
+      "ownedPaths": [
+        "app/dashboard/file-tools",
+        "tests/file-tools.test.mjs",
+        "tests/file-tools-page.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation",
+        "stack-smoke"
+      ],
+      "routes": [
+        "/dashboard/file-tools"
+      ],
       "packages": [],
       "environmentNames": [],
-      "requires": ["dashboard"],
+      "requires": [
+        "dashboard"
+      ],
       "conflicts": [],
       "dataNotes": "Processes local text in the browser without uploads.",
-      "verification": ["stack-smoke"]
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

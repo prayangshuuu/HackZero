@@ -96,3 +96,12 @@ export async function demoCookie() {
   const response = await signIn({ intent: "demo" });
   return response.headers.get("set-cookie").split(";")[0];
 }
+
+export function postForm(path, cookie, form, origin = baseUrl) {
+  return fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: origin },
+    body: new URLSearchParams(form),
+    redirect: "manual",
+  });
+}

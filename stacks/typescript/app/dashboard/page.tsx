@@ -2,6 +2,7 @@ import { ActionButton, ActionLink, Page } from "../../components/ui";
 import { requireSession } from "../../lib/session";
 
 const workspaceLinks = [
+  // Optional feature links. HackZero tooling adds and removes these entries.
   ["/dashboard/workspace", "Workspace"],
   ["/dashboard/updates", "Files and notifications"],
   ["/dashboard/chat", "Workspace chat"],

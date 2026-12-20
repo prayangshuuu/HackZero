@@ -1,3 +1,5 @@
 .next/
 next-env.d.ts
 package-lock.json
+# Machine-managed by HackZero tooling with JSON.stringify formatting.
+features.json

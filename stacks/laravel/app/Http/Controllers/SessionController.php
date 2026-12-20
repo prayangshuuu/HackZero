@@ -48,6 +48,7 @@ final class SessionController
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:254', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],
+            'terms' => ['accepted'],
         ]);
 
         if (strlen($details['password']) > 72 || str_contains($details['password'], "\0")) {
@@ -85,6 +86,17 @@ final class SessionController
         AccountSignIn::record($user, $request);
 
         return redirect()->route('dashboard');
+    }
+
+    public function start(Request $request, User $user, bool $remember): RedirectResponse
+    {
+        $guard = Auth::guard('web');
+        $guard->setRememberDuration(30 * 24 * 60);
+        $guard->login($user, $remember);
+        $request->session()->regenerate();
+        AccountSignIn::record($user, $request);
+
+        return redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse

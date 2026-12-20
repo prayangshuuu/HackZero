@@ -67,3 +67,4 @@ Route::middleware('auth')->group(function (): void {
 });
 
 require __DIR__.'/account_webhooks.php';
+require __DIR__.'/auth.php';

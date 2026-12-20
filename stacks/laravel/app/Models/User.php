@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-final class User extends Authenticatable
+final class User extends Authenticatable implements MustVerifyEmail
 {
+    use Notifiable;
+
     protected $hidden = ['password', 'remember_token'];
 
     /** An isolated, passwordless demo member. */
@@ -27,6 +31,7 @@ final class User extends Authenticatable
             'is_staff' => 'boolean',
             'is_demo' => 'boolean',
             'password' => 'hashed',
+            'email_verified_at' => 'datetime',
         ];
     }
 }

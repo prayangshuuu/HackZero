@@ -85,7 +85,7 @@ final class AccountTest extends TestCase
         $this->get('/sign-in')->assertOk()->assertSee('Create a free account');
         $this->get('/register')->assertOk()->assertSee('Create your account');
         $this->post('/register', [
-            'name' => 'New member',
+            'name' => 'New member', 'terms' => '1',
             'email' => 'MEMBER@example.test',
             'password' => $password,
             'password_confirmation' => $password,
@@ -112,7 +112,7 @@ final class AccountTest extends TestCase
         $member->password = $password;
         $member->save();
 
-        $details = ['name' => 'New member', 'email' => 'MEMBER@example.test'];
+        $details = ['name' => 'New member', 'terms' => '1', 'email' => 'MEMBER@example.test'];
         $this->from('/register')->post('/register', $details + [
             'password' => $password,
             'password_confirmation' => 'does not match',
@@ -122,7 +122,7 @@ final class AccountTest extends TestCase
 
         $longPassword = str_repeat('é', 37);
         $this->from('/register')->post('/register', [
-            'name' => 'New member',
+            'name' => 'New member', 'terms' => '1',
             'email' => 'another@example.test',
             'password' => $longPassword,
             'password_confirmation' => $longPassword,

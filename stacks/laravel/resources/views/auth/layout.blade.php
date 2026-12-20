@@ -3,36 +3,72 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#FFF8F3">
-    <title>@yield('title') | HackZero</title>
+    <title>@yield('title') | {{ config('app.name') }}</title>
+    <link rel="icon" href="{{ asset('auth/mark-coral.svg') }}">
+    <link rel="preload" href="{{ asset('fonts/manrope-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/manrope-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/manrope-700.woff2') }}" as="font" type="font/woff2" crossorigin>
     <script src="{{ asset('site.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('site.css') }}">
     <link rel="stylesheet" href="{{ asset('auth.css') }}">
     <script src="{{ asset('auth.js') }}" defer></script>
 </head>
 <body class="auth-page">
+@php
+    $brandSite = 'https://unreleasedaudio.com';
+    $links = ['#features' => 'Stores', '#how-it-works' => 'How it works', '#services' => 'Services', '#faqs' => 'FAQ', '#for-labels' => 'For labels'];
+    $footerLinks = ['/terms' => 'Terms of service', '/privacy' => 'Privacy policy', '/anti-fraud' => 'Anti-fraud and content', '/faqs' => 'Help'];
+@endphp
 <a class="skip" href="#main">Skip to content</a>
 <header class="auth-header">
     <nav aria-label="Primary">
-        <a class="auth-brand" href="{{ route('home') }}">HackZero</a>
+        <a class="auth-brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }} home">
+            <img class="auth-mark-light" src="{{ asset('auth/mark-jet.svg') }}" width="32" height="32" alt="">
+            <img class="auth-mark-dark" src="{{ asset('auth/mark-coral.svg') }}" width="32" height="32" alt="">
+        </a>
+        <div class="auth-nav-links">
+            @foreach ($links as $anchor => $label)
+                <a href="{{ $brandSite.'/'.$anchor }}">{{ $label }}</a>
+            @endforeach
+        </div>
         <div class="auth-actions">
-            @include('layouts.theme-toggle')
-            @if (request()->routeIs('register'))
-                <a href="{{ route('login') }}">Sign in</a>
-            @else
-                <a class="auth-start" href="{{ route('register') }}">Start free</a>
-            @endif
+            <button class="auth-theme" type="button" data-theme-toggle aria-label="Switch color mode" hidden>
+                <svg class="auth-mark-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg class="auth-mark-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
+            </button>
+            <div class="auth-desktop-actions">@include('auth.navigation-actions')</div>
+            <button class="auth-menu-toggle" data-auth-menu type="button" aria-controls="auth-mobile-nav" aria-expanded="false" aria-label="Toggle navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
         </div>
     </nav>
+    <div id="auth-mobile-nav" class="auth-mobile-nav" hidden>
+        @foreach ($links as $anchor => $label)
+            <a href="{{ $brandSite.'/'.$anchor }}">{{ $label }}</a>
+        @endforeach
+        <div class="auth-mobile-actions">@include('auth.navigation-actions')</div>
+    </div>
 </header>
-<main id="main" class="auth-grid">
+<main id="main" class="{{ isset($figure) ? 'auth-grid' : 'auth-centered' }}">
     <section class="auth-panel" aria-labelledby="auth-title">
         @yield('form')
     </section>
-    @include('auth.figure', ['registering' => request()->routeIs('register')])
+    @isset($figure)
+        @include('auth.figure', ['registering' => $figure === 'register'])
+    @endisset
 </main>
 <footer class="auth-footer">
-    <a href="{{ route('home') }}">HackZero</a>
+    <div>
+        <nav aria-label="Footer">
+            @foreach ($footerLinks as $path => $label)
+                <a href="{{ $brandSite.$path }}">{{ $label }}</a>
+            @endforeach
+            <a class="auth-support" href="mailto:hello@unreleasedaudio.com">hello@unreleasedaudio.com</a>
+        </nav>
+        <p>© {{ date('Y') }} Unreleased Audio, a division of Unreleased Audio LLC. All rights reserved.</p>
+    </div>
 </footer>
 </body>
 </html>

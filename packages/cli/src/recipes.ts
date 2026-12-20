@@ -377,7 +377,9 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "routes/web.php",
-        find: "\nrequire __DIR__.'/account_webhooks.php';\n",
+        find:
+          "\nrequire __DIR__.'/account_webhooks.php';\n" +
+          "require __DIR__.'/auth.php';\n",
       },
       {
         path: "bootstrap/providers.php",

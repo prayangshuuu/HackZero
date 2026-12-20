@@ -57,10 +57,20 @@ final class AccountSettingsController
         if (isset($details['email']) && $user->email !== $details['email']) {
             $this->requireCurrentPassword($request, $user, 'profileUpdate');
             $user->email = $details['email'];
+            $user->email_verified_at = null;
         }
 
         try {
-            $user->save();
+            DB::transaction(function () use ($user): void {
+                if ($user->isDirty('email')) {
+                    $oldEmail = $user->getOriginal('email');
+                    User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                    DB::table('password_reset_tokens')->where('email', $oldEmail)->delete();
+                    DB::table('email_sign_in_codes')->where('user_id', $user->id)->delete();
+                }
+
+                $user->save();
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'An account already uses this email.'])->errorBag('profileUpdate');
         }

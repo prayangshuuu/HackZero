@@ -8,6 +8,18 @@
     @include('profile.partials.heading', ['heading' => 'Security settings', 'description' => 'Keep your account yours.', 'icon' => 'shield'])
     @include('profile.partials.tabs')
 
+    @unless (auth()->user()->is_demo || auth()->user()->hasVerifiedEmail())
+        <section class="profile-card">
+            <div class="profile-card-header">
+                <div>
+                    <h2>Email verification</h2>
+                    <p>Verify your email address to sign in with a code.</p>
+                </div>
+                <a href="{{ route('verification.notice') }}" class="button outline">Verify email</a>
+            </div>
+        </section>
+    @endunless
+
     @if ($canEndSessions)
         <section class="profile-card">
             <div class="profile-card-header">

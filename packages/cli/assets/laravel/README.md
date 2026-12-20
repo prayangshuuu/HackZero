@@ -51,3 +51,12 @@ Use Manrope, Floral White surfaces, Jet text and Coral for primary actions. In d
 Extend `layouts.app` for new pages. Use the shared page heading for workbench screens, `.panel` for related fields or records, and `.button` or `.button.outline` for links that act as buttons. The auth kit has a dedicated guest layout for account forms. Keep navigation entries and views inside their owning kit or document the shared integration in the manifest and its CLI removal recipe.
 
 Use real links for navigation and native forms for mutations. Apply authorization and validation in the controller, include CSRF protection, and make success, errors and empty states readable without relying on color. Give buttons accessible names and preserve visible focus. Load page-specific CSS through the `styles` stack and keep JavaScript in local assets. Test the narrow viewport and both themes, then run the checks above.
+
+### Optional authentication email
+
+Password reset, address verification and email login codes use the standard Laravel SMTP mailer.
+Set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, and `MAIL_FROM_ADDRESS` on the server. Set
+`MAIL_SCHEME`, `MAIL_USERNAME`, and `MAIL_PASSWORD` as required by your SMTP provider. Set `APP_URL`
+to the application's public origin for account links. Run `php artisan migrate` when updating an
+existing installation. Members can verify their address under **Security settings** before using login codes.
+Passwords and sample accounts work without SMTP.

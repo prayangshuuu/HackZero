@@ -129,6 +129,7 @@ describe("remove and restore", () => {
       "database/migrations/2026_01_01_000009_add_details_to_api_tokens.php",
       "database/migrations/2026_01_01_000010_create_account_settings_tables.php",
       "database/migrations/2026_01_01_000012_create_account_webhooks.php",
+      "database/migrations/2026_01_01_000013_add_web_authentication_flows.php",
     ];
     assert.deepEqual(plan.retained, migrations);
     const after = await snapshot(root);

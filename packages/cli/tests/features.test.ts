@@ -111,6 +111,8 @@ describe("feature selection", () => {
     const { catalog } = await project("django");
     const { removed } = selectFeatures(catalog, { include: [] });
     assert.deepEqual(removed, [
+      "referrals",
+      "registration",
       "branding",
       "api-keys",
       "help-portal",

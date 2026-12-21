@@ -313,7 +313,9 @@
       "id": "user-management",
       "name": "Admin user management",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "users"
+      ],
       "removable": true,
       "ownedPaths": [
         "user_management"
@@ -345,7 +347,9 @@
       "id": "profile",
       "name": "Account and security settings",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "account"
+      ],
       "removable": true,
       "ownedPaths": [
         "account_profile"
@@ -375,7 +379,9 @@
       "id": "maintenance-mode",
       "name": "Maintenance mode",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "maintenance"
+      ],
       "removable": true,
       "ownedPaths": [
         "maintenance"
@@ -436,7 +442,10 @@
       "id": "api-keys",
       "name": "Account API key management",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "keys",
+        "tokens"
+      ],
       "removable": true,
       "ownedPaths": [
         "api_keys"
@@ -466,7 +475,9 @@
       "id": "branding",
       "name": "Branding customization",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "brand"
+      ],
       "removable": true,
       "ownedPaths": [
         "branding"
@@ -486,6 +497,64 @@
       ],
       "conflicts": [],
       "dataNotes": "Shares system settings. Restoring branding resets only its identity fields.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "registration",
+      "name": "Account registration",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "signup"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "sign-in"
+      ],
+      "routes": [
+        "/register/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Creates Django member accounts with native password validation.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "referrals",
+      "name": "Referral program",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "referrals"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/referrals/",
+        "/dashboard/referrals/{id}/",
+        "/dashboard/referrals/{id}/revoke/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "registration"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores owner-managed links and sign-up attribution. Revoked links retain attribution.",
       "verification": [
         "stack-smoke"
       ]

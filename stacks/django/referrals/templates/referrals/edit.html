@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Manage referral link | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="link-title">
+  <a href="{% url 'referrals:index' %}">Back to referral program</a>
+  <h1 id="link-title">Manage referral link</h1>
+  <label for="share-url">Share URL</label>
+  <input id="share-url" value="{{ share_url }}" readonly>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Rename link</button>
+  </form>
+  <form method="post" action="{% url 'referrals:revoke' link.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="outline">Revoke link</button>
+  </form>
+</section>
+{% endblock %}

@@ -21,6 +21,8 @@ INSTALLED_APPS = [
     "help_portal",
     "api_keys",
     "branding",
+    "signup",
+    "referrals",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

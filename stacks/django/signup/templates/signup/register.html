@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Create an account | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<div class="auth-grid">
+  <section class="auth-panel" aria-labelledby="account-title">
+    <p class="ua-kicker">Your account</p>
+    <h1 id="account-title">Create your account</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="auth-submit">Create account</button>
+    </form>
+    <p>Already have an account? <a href="{% url 'signin' %}">Sign in</a></p>
+  </section>
+  <figure class="auth-figure">
+    <svg class="auth-arc" viewBox="28 8 344 394" fill="none" aria-hidden="true">
+      <path pathLength="1" d="M60 40 V230 A140 140 0 0 0 340 230 V40" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>
+    </svg>
+    <figcaption>
+      <p class="ua-kicker">{{ brand_name|default:"HackZero" }}</p>
+      <p class="auth-heading">Set up your account in minutes.</p>
+      <p class="auth-lede">Manage your profile and security settings from the dashboard.</p>
+    </figcaption>
+  </figure>
+</div>
+{% endblock %}

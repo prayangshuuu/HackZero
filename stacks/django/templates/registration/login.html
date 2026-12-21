@@ -12,6 +12,7 @@
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit" class="auth-submit">Sign in</button>
     </form>
+    <p>New to {{ brand_name|default:"HackZero" }}? <a href="{% url 'signup:register' %}">Create an account</a></p>
     {% if demo_enabled %}
       <div class="auth-demo">
         <p class="ua-kicker" id="demo-title">Demo accounts</p>

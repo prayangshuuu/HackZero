@@ -12,7 +12,7 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 ## Shared architecture & kits
 
 - **Free-tier-first & credential-free demo**: Every backend starts with SQLite locally, server-verified sessions, and demo member sign-in without external API keys. TypeScript admin sign-in uses a configured operator token.
-- **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. Laravel also includes registration, password recovery, email-code sign-in and passkeys.
+- **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. Django and Laravel include registration. Laravel also includes password recovery, email-code sign-in and passkeys.
 - **Shared REST API (`/api/v1`)**: `GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`, and endpoints for installed kits (`system-settings`, `audit-logs`, `support-tickets`, `ai`, etc.) defined in [contracts/openapi.json](contracts/openapi.json).
 - **Base app modules** (`removable: false`, included in every blank `hackzero new` app): `core`, `landing`, `health`, `ui`.
 - **Installable starter kits** (`removable: true`, managed via `hackzero install` / `uninstall`):
@@ -31,7 +31,8 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 | `help-portal` | `faq` | Help & FAQ portal CRUD | `auth` | — | yes | yes | — |
 | `api-keys` | — | Scoped account API key management | `auth` | — | yes | yes | — |
 | `branding` | — | Platform branding customization | `system-settings` (Django) / `auth` (Laravel) | — | yes | yes | — |
-| `referrals` | — | Referral program & invite tracking | `auth` | — | — | yes | — |
+| `registration` | — | Self-service account registration | `auth` | — | yes | built in `auth` | — |
+| `referrals` | — | Referral program & invite tracking | `registration` (Django) / `auth` (Laravel) | — | yes | yes | — |
 | `passkeys` | — | Passkey sign-in & device management | `auth` | — | — | yes | — |
 | `email-sign-in` | — | One-time email-code sign-in | `auth` | — | — | yes | — |
 

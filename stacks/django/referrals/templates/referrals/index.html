@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Referral program | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="referral-title">
+  <h1 id="referral-title">Referral program</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create referral link</button>
+  </form>
+  <ul>
+    {% for link in links %}
+      <li><a href="{% url 'referrals:edit' link.pk %}">{{ link.label }}</a> · {{ link.signup_count }} sign-up{{ link.signup_count|pluralize }}</li>
+    {% empty %}
+      <li>No active referral links.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

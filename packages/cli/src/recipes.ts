@@ -121,6 +121,28 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
   },
   django: {
+    registration: [
+      { path: "hackzero/settings/base.py", find: '    "signup",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("register/", include("signup.urls")),\n',
+      },
+      {
+        path: "templates/registration/login.html",
+        find: '    <p>New to {{ brand_name|default:"HackZero" }}? <a href="{% url \'signup:register\' %}">Create an account</a></p>\n',
+      },
+    ],
+    referrals: [
+      { path: "hackzero/settings/base.py", find: '    "referrals",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/referrals/", include("referrals.urls")),\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  {% if user.has_usable_password %}<a class="button outline" href="{% url \'referrals:index\' %}">Referral program</a>{% endif %}\n',
+      },
+    ],
     branding: [
       { path: "hackzero/settings/base.py", find: '    "branding",\n' },
       {

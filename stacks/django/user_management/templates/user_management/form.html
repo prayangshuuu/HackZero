@@ -2,11 +2,11 @@
 {% block content %}
 <section class="panel">
   <p class="ua-kicker">Administration</p>
-  <h1>{% if account %}Edit user{% else %}Add user{% endif %}</h1>
+  <h1>{% if managed_user %}Edit user{% else %}Add user{% endif %}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button>{% if account %}Save changes{% else %}Create user{% endif %}</button>
+    <button>{% if managed_user %}Save changes{% else %}Create user{% endif %}</button>
   </form>
   <a href="{% url 'user_management:index' %}">All users</a>
 </section>

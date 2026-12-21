@@ -40,7 +40,7 @@
         "operationId": "createToken",
         "x-hackzero-kit": "auth",
         "security": [],
-        "description": "Issue a bearer token. `demo` starts an isolated demo account where demo access is enabled. `password` signs in a stored account (Django: username, Laravel: email) and is not offered by the TypeScript stack. `operator` exchanges the configured operator token for an admin token and is offered only by the TypeScript stack.",
+        "description": "Issue a bearer token. `demo` starts an isolated demo account where demo access is enabled. `password` signs in a stored account (Django: username, Laravel and TypeScript: email). `operator` exchanges the configured operator token for an admin token and is offered only by the TypeScript stack.",
         "requestBody": {
           "required": true,
           "content": {
@@ -356,6 +356,19 @@
             }
           },
           "400": { "$ref": "#/components/responses/ErrorResponse" },
+          "401": { "$ref": "#/components/responses/ErrorResponse" },
+          "403": { "$ref": "#/components/responses/ErrorResponse" },
+          "404": { "$ref": "#/components/responses/ErrorResponse" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSupportTicket",
+        "x-hackzero-kit": "support-tickets",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Ticket deleted." },
           "401": { "$ref": "#/components/responses/ErrorResponse" },
           "403": { "$ref": "#/components/responses/ErrorResponse" },
           "404": { "$ref": "#/components/responses/ErrorResponse" }

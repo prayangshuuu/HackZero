@@ -7,6 +7,7 @@ import {
 import { getSession } from "../../../../lib/session";
 import {
   createSupportTicket,
+  deleteSupportTicket,
   getSupportTicket,
   updateSupportTicket,
   type TicketPriority,
@@ -26,7 +27,9 @@ export async function POST(request: Request) {
   const intent = String(form.get("intent") ?? "");
   const actor = {
     id: session.id,
-    name: session.role === "operator" ? "Operator" : "Demo Member",
+    name:
+      session.name ??
+      (session.role === "operator" ? "Operator" : "Demo Member"),
     role: (session.role === "operator" ? "admin" : "user") as "admin" | "user",
   };
 
@@ -40,6 +43,30 @@ export async function POST(request: Request) {
       });
     }
     await createSupportTicket({ subject, description, priority, actor });
+    return redirectTo("/dashboard/support");
+  }
+
+  if (intent === "edit" || intent === "delete") {
+    const ticket = await getSupportTicket(String(form.get("id") ?? ""));
+    if (!ticket) return new NextResponse("Not found", { status: 404 });
+    if (actor.role !== "admin" && ticket.requesterId !== actor.id) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+    if (intent === "delete") {
+      await deleteSupportTicket(ticket, actor);
+    } else {
+      const subject = String(form.get("subject") ?? "").trim();
+      const description = String(form.get("description") ?? "").trim();
+      if (
+        !subject ||
+        subject.length > 160 ||
+        !description ||
+        description.length > 4000
+      ) {
+        return new NextResponse("Invalid ticket details", { status: 400 });
+      }
+      await updateSupportTicket(ticket, { subject, description }, actor);
+    }
     return redirectTo("/dashboard/support");
   }
 

@@ -133,7 +133,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                         style: TextStyle(
                                             color: theme.colorScheme.error))),
                               ),
-                            if (!isTypeScript) ...[
+                            ...[
                               TextField(
                                 controller: _loginController,
                                 autofillHints: const [AutofillHints.username],
@@ -158,7 +158,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                         _passwordController.text)),
                                 child: const Text('Sign In with Password'),
                               ),
-                            ] else ...[
+                            ],
+                            if (isTypeScript) ...[
+                              const SizedBox(height: 16),
                               TextField(
                                 controller: _operatorController,
                                 obscureText: true,

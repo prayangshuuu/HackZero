@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -105,14 +106,14 @@ final class AccountRecoveryController
 
         $request->session()->passwordConfirmed();
 
-        return redirect()->intended(route('profile.security'));
+        return redirect()->intended(route(Route::has('profile.security') ? 'profile.security' : 'dashboard'));
     }
 
     public function verificationNotice(Request $request): View|RedirectResponse
     {
         abort_if($request->user()->is_demo, 403);
 
-        return $request->user()->hasVerifiedEmail() ? to_route('profile.edit') : view('auth.verify-email');
+        return $request->user()->hasVerifiedEmail() ? to_route(Route::has('profile.edit') ? 'profile.edit' : 'dashboard') : view('auth.verify-email');
     }
 
     public function sendVerification(Request $request): RedirectResponse
@@ -121,7 +122,7 @@ final class AccountRecoveryController
         abort_if($user->is_demo, 403);
 
         if ($user->hasVerifiedEmail()) {
-            return to_route('profile.edit');
+            return to_route(Route::has('profile.edit') ? 'profile.edit' : 'dashboard');
         }
 
         if (! config('mail.auth_enabled')) {
@@ -149,6 +150,6 @@ final class AccountRecoveryController
             }
         });
 
-        return to_route('profile.edit')->with('status', 'Email address verified.');
+        return to_route(Route::has('profile.edit') ? 'profile.edit' : 'dashboard')->with('status', 'Email address verified.');
     }
 }

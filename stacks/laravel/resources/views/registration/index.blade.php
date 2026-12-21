@@ -1,4 +1,4 @@
-@extends('auth.layout', ['figure' => 'register'])
+@extends('auth.layout', ['figure' => true, 'registering' => true])
 
 @section('title', 'Create your account')
 @section('form')

@@ -157,3 +157,14 @@ class SupportTicketDetailApi(APIView):
             changes,
         )
         return Response({"ticket": ticket.to_payload()})
+
+    def delete(self, request, pk):
+        ticket = SupportTicket.objects.filter(pk=pk).first()
+        if ticket is None:
+            raise ApiError(404, "not_found", "Support ticket not found.")
+        staff = request.user.is_staff and request.user.has_usable_password()
+        if not staff and ticket.requester_id != request.user.pk:
+            raise ApiError(403, "forbidden", "You do not own this ticket.")
+        ticket.delete()
+        _try_audit(request.user, "ticket.deleted", pk, "Deleted support ticket", {})
+        return Response(status=status.HTTP_204_NO_CONTENT)

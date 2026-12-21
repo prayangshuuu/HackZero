@@ -1,3 +1,4 @@
+import { authenticateAccount } from "../../../../../lib/accounts";
 import { NextResponse } from "next/server";
 import { apiError, parseJsonBody } from "../../../../../lib/api";
 import { requireApiUser } from "../../../../../lib/api-auth";
@@ -13,6 +14,8 @@ import {
 type TokenRequestBody = {
   intent?: unknown;
   token?: unknown;
+  login?: unknown;
+  password?: unknown;
 };
 
 export async function POST(request: Request) {
@@ -22,6 +25,31 @@ export async function POST(request: Request) {
   const body = await parseJsonBody<TokenRequestBody>(request);
   if (!body || typeof body.intent !== "string") {
     return apiError(400, "invalid_request", "A valid intent is required.");
+  }
+  if (body.intent === "password") {
+    if (typeof body.login !== "string" || typeof body.password !== "string") {
+      return apiError(400, "invalid_request", "Enter an email and password.");
+    }
+    const account = await authenticateAccount(body.login, body.password);
+    if (!account)
+      return apiError(
+        401,
+        "invalid_credentials",
+        "The email or password was not accepted.",
+      );
+    return NextResponse.json(
+      {
+        token: await issueSession(account.role, account.id),
+        tokenType: "Bearer",
+        expiresAt: new Date(Date.now() + sessionSeconds * 1000).toISOString(),
+        user: {
+          id: account.id,
+          name: account.name,
+          role: account.role === "operator" ? "admin" : "user",
+        },
+      },
+      { status: 201 },
+    );
   }
   if (body.intent === "demo") {
     const jwt = await issueSession("member");

@@ -81,6 +81,10 @@ final class SupportTicketsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('ticket.status', 'in_progress')
             ->assertJsonPath('ticket.assignedToName', $staff->name);
+
+        $this->withToken($tok2)->deleteJson('/api/v1/support-tickets/'.$id)->assertForbidden();
+        $this->withToken($tok1)->deleteJson('/api/v1/support-tickets/'.$id)->assertNoContent();
+        $this->withToken($tok1)->getJson('/api/v1/support-tickets/'.$id)->assertNotFound();
     }
 
     public function test_ticket_owner_can_view_edit_and_delete_from_the_portal(): void

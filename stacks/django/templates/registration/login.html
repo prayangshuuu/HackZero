@@ -12,6 +12,9 @@
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit" class="auth-submit">Sign in</button>
     </form>
+    <p><a href="{% url 'email_sign_in:request' %}">Sign in with email code</a></p>
+    <button type="button" id="passkey-signin-btn" class="button outline" data-options-url="{% url 'passkeys:signin_options' %}" data-complete-url="{% url 'passkeys:signin_complete' %}">Sign in with passkey</button>
+    <script src="/static/passkeys/passkeys.js" defer></script>
     <p>New to {{ brand_name|default:"HackZero" }}? <a href="{% url 'signup:register' %}">Create an account</a></p>
     {% if demo_enabled %}
       <div class="auth-demo">

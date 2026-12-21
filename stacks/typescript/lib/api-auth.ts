@@ -1,7 +1,9 @@
 import "server-only";
+import { accountsDb } from "./accounts";
+import { findApiKey } from "./api-keys";
 import { apiError } from "./api";
 import { maintenanceApplies } from "./maintenance";
-import { readSession } from "./session";
+import { operatorEnabled, readSession } from "./session";
 
 export interface ApiUser {
   id: string;
@@ -26,7 +28,34 @@ export async function requireApiUser(
       response: apiError(401, "unauthorized", "Authentication is required."),
     };
   }
-  const session = await readSession(token);
+  let session = await readSession(token);
+  const key = session ? null : await findApiKey(token);
+  if (key) {
+    const db = await accountsDb();
+    const account = (
+      await db.execute({
+        sql: "SELECT role FROM users WHERE id = ? AND active = 1",
+        args: [key.userId],
+      })
+    ).rows[0];
+    if (account || (key.userId === "operator" && operatorEnabled())) {
+      session = {
+        id: key.userId,
+        role: account?.role === "member" ? "member" : "operator",
+      };
+      const read = request.method === "GET" || request.method === "HEAD";
+      if (!read && key.scopes !== "read,write") {
+        return {
+          ok: false,
+          response: apiError(
+            403,
+            "forbidden",
+            "This key has read access only.",
+          ),
+        };
+      }
+    }
+  }
   if (!session) {
     return {
       ok: false,
@@ -35,7 +64,9 @@ export async function requireApiUser(
   }
   const user: ApiUser = {
     id: session.id,
-    name: session.role === "operator" ? "Operator" : "Demo Member",
+    name:
+      session.name ??
+      (session.role === "operator" ? "Operator" : "Demo Member"),
     role: session.role === "operator" ? "admin" : "user",
   };
   if (requiredRole && user.role !== requiredRole) {

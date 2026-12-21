@@ -65,16 +65,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "HACKZERO_ORIGIN=\n",
       },
     ],
-    database: [
-      {
-        path: ".env.example",
-        find:
-          "# Optional shared libSQL storage. Without a URL, the workspace uses local SQLite.\n" +
-          "HACKZERO_DATABASE_URL=\nHACKZERO_DATABASE_TOKEN=\n" +
-          "# Optional local file path. Keep this persistent when self-hosting.\n" +
-          "HACKZERO_DATABASE_FILE=\n",
-      },
-    ],
     profile: [
       {
         path: "app/dashboard/page.tsx",
@@ -129,6 +119,155 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "app/dashboard/layout.tsx",
         find: '  ["/dashboard/support", "Support tickets"],\n',
+      },
+    ],
+    registration: [
+      {
+        path: "app/sign-in/page.tsx",
+        find: '              <a href="/register" className="underline">\n                Create account\n              </a>\n',
+      },
+    ],
+    "user-management": [
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/users", "User management"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/users", "User management"],\n',
+      },
+      {
+        path: "app/dashboard/admin/page.tsx",
+        find: '  ["/dashboard/users", "User management"],\n',
+      },
+    ],
+    "help-portal": [
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/help", "Help portal"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/help", "Help portal"],\n',
+      },
+      {
+        path: "app/dashboard/admin/page.tsx",
+        find: '  ["/dashboard/help", "Help portal"],\n',
+      },
+    ],
+    "api-keys": [
+      {
+        path: "lib/api-auth.ts",
+        find: '  let session = await readSession(token);\n  const key = session ? null : await findApiKey(token);\n  if (key) {\n    const db = await accountsDb();\n    const account = (\n      await db.execute({\n        sql: "SELECT role FROM users WHERE id = ? AND active = 1",\n        args: [key.userId],\n      })\n    ).rows[0];\n    if (account || (key.userId === "operator" && operatorEnabled())) {\n      session = {\n        id: key.userId,\n        role: account?.role === "member" ? "member" : "operator",\n      };\n      const read = request.method === "GET" || request.method === "HEAD";\n      if (!read && key.scopes !== "read,write") {\n        return {\n          ok: false,\n          response: apiError(\n            403,\n            "forbidden",\n            "This key has read access only.",\n          ),\n        };\n      }\n    }\n  }\n',
+        replace: "  const session = await readSession(token);\n",
+      },
+      {
+        path: "lib/api-auth.ts",
+        find: 'import { operatorEnabled, readSession } from "./session";\n',
+        replace: 'import { readSession } from "./session";\n',
+      },
+      {
+        path: "lib/api-auth.ts",
+        find: 'import { findApiKey } from "./api-keys";\n',
+      },
+      {
+        path: "lib/api-auth.ts",
+        find: 'import { accountsDb } from "./accounts";\n',
+      },
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/api-keys", "API keys"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/api-keys", "API keys"],\n',
+      },
+    ],
+    branding: [
+      {
+        path: "app/layout.tsx",
+        find: 'import type { CSSProperties, ReactNode } from "react";\n',
+        replace: 'import type { ReactNode } from "react";\n',
+      },
+      {
+        path: "app/layout.tsx",
+        find: 'import { getBranding } from "../lib/branding";\n',
+        replace: "",
+      },
+      {
+        path: "app/layout.tsx",
+        find: 'export const dynamic = "force-dynamic";\n\nexport async function generateMetadata(): Promise<Metadata> {\n  const branding = await getBranding();\n  return { title: branding.brandName, description: branding.tagline };\n}\n\nexport default async function Layout({ children }: { children: ReactNode }) {\n  const branding = await getBranding();\n',
+        replace:
+          'export const metadata: Metadata = {\n  title: "HackZero",\n  description: "HackZero TypeScript starter",\n};\n\nexport default function Layout({ children }: { children: ReactNode }) {\n',
+      },
+      {
+        path: "app/layout.tsx",
+        find: '      <body\n        className="flex min-h-dvh flex-col"\n        style={{ "--brand-accent": branding.accentColor } as CSSProperties}\n      >\n        <SiteHeader brandName={branding.brandName} />\n',
+        replace:
+          '      <body className="flex min-h-dvh flex-col">\n        <SiteHeader />\n',
+      },
+      {
+        path: "app/layout.tsx",
+        find: "              {branding.brandName}\n",
+        replace: "              HackZero\n",
+      },
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/branding", "Branding"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/branding", "Branding"],\n',
+      },
+      {
+        path: "app/dashboard/admin/page.tsx",
+        find: '  ["/dashboard/branding", "Branding"],\n',
+      },
+    ],
+    referrals: [
+      {
+        path: "app/register/submit/route.ts",
+        find: '  await recordReferralUse(form.get("ref") ?? "");\n',
+      },
+      {
+        path: "app/register/submit/route.ts",
+        find: 'import { recordReferralUse } from "../../../lib/referrals";\n',
+      },
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/referrals", "Referrals"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/referrals", "Referrals"],\n',
+      },
+    ],
+    "email-sign-in": [
+      {
+        path: ".env.example",
+        find: "\n# SMTP configuration for email-code sign-in.\nHACKZERO_SMTP_HOST=\nHACKZERO_SMTP_PORT=\nHACKZERO_SMTP_FROM=\nHACKZERO_SMTP_USER=\nHACKZERO_SMTP_PASSWORD=\n",
+      },
+      {
+        path: "app/sign-in/page.tsx",
+        find: '              <a href="/sign-in/code" className="underline">\n                Sign in with email code\n              </a>\n',
+      },
+    ],
+    passkeys: [
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/passkeys", "Passkeys"],\n',
+      },
+      {
+        path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/passkeys", "Passkeys"],\n',
+      },
+      {
+        path: "app/sign-in/page.tsx",
+        find: '              <button\n                type="button"\n                id="passkey-signin-btn"\n                className="underline"\n              >\n                Sign in with passkey\n              </button>\n',
+      },
+      {
+        path: "app/sign-in/page.tsx",
+        find: '            <script src="/passkeys.js" defer />\n',
       },
     ],
   },
@@ -357,6 +496,40 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "    <a href=\"{% url 'support_tickets:index' %}\">Support tickets</a>\n",
       },
     ],
+    "email-sign-in": [
+      {
+        path: "hackzero/settings/production.py",
+        find: '\n\nEMAIL_HOST = os.environ.get("DJANGO_SMTP_HOST", "localhost")\nEMAIL_PORT = int(os.environ.get("DJANGO_SMTP_PORT", "587"))\nEMAIL_HOST_USER = os.environ.get("DJANGO_SMTP_USER", "")\nEMAIL_HOST_PASSWORD = os.environ.get("DJANGO_SMTP_PASSWORD", "")\nEMAIL_USE_SSL = EMAIL_PORT == 465\nEMAIL_USE_TLS = not EMAIL_USE_SSL\nEMAIL_TIMEOUT = 10\nDEFAULT_FROM_EMAIL = os.environ.get("DJANGO_SMTP_FROM", "no-reply@hackzero.local")\n',
+      },
+      { path: "hackzero/settings/base.py", find: '    "email_sign_in",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("sign-in/code/", include("email_sign_in.urls")),\n',
+      },
+      {
+        path: "templates/registration/login.html",
+        find: "    <p><a href=\"{% url 'email_sign_in:request' %}\">Sign in with email code</a></p>\n",
+      },
+    ],
+    passkeys: [
+      { path: "hackzero/settings/base.py", find: '    "passkeys",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("", include("passkeys.urls")),\n',
+      },
+      {
+        path: "templates/registration/login.html",
+        find: '    <button type="button" id="passkey-signin-btn" class="button outline" data-options-url="{% url \'passkeys:signin_options\' %}" data-complete-url="{% url \'passkeys:signin_complete\' %}">Sign in with passkey</button>\n',
+      },
+      {
+        path: "templates/registration/login.html",
+        find: '    <script src="/static/passkeys/passkeys.js" defer></script>\n',
+      },
+      {
+        path: "templates/dashboard_navigation.html",
+        find: "    <a href=\"{% url 'passkeys:index' %}\">Passkeys</a>\n",
+      },
+    ],
   },
   laravel: {
     "email-sign-in": [
@@ -464,19 +637,19 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "            ['referrals.index', 'Referral program', 'referrals.*'],\n",
       },
       {
-        path: "app/Http/Controllers/SessionController.php",
+        path: "app/Http/Controllers/RegistrationController.php",
         find: "use App\\Models\\ReferralCode;\n",
       },
       {
-        path: "app/Http/Controllers/SessionController.php",
+        path: "app/Http/Controllers/RegistrationController.php",
         find: "use Illuminate\\Support\\Facades\\DB;\n",
       },
       {
-        path: "app/Http/Controllers/SessionController.php",
+        path: "app/Http/Controllers/RegistrationController.php",
         find: "        $request->session()->forget('referral_code');\n",
       },
       {
-        path: "app/Http/Controllers/SessionController.php",
+        path: "app/Http/Controllers/RegistrationController.php",
         find: "            DB::transaction(function () use ($user, $request): void {\n                $user->save();\n                ReferralCode::attribute($user, $request->session()->get('referral_code'));\n            });\n",
         replace: "            $user->save();\n",
       },
@@ -515,6 +688,63 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "        $middleware->appendToGroup('web', ApplyPlatformBranding::class);\n",
       },
     ],
+    profile: [
+      { path: "routes/web.php", find: "    require __DIR__.'/account.php';\n" },
+      {
+        path: "routes/web.php",
+        find: "require __DIR__.'/account_webhooks.php';\n",
+      },
+      {
+        path: "resources/views/layouts/account-links.blade.php",
+        find: "        ['profile.edit', 'Account settings', 'profile.edit', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z'],\n",
+      },
+      {
+        path: "resources/views/layouts/account-links.blade.php",
+        find: "        ['profile.security', 'Security settings', 'profile.security', 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4'],\n",
+      },
+      {
+        path: "resources/views/layouts/account-links.blade.php",
+        find: "        ['webhooks.index', 'Webhooks', 'webhooks.*', 'M12 4v4m-6 9h12M4 15l5-7m11 7-5-7M14 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0zm14 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0z'],\n",
+      },
+      {
+        path: "resources/views/layouts/app-footer.blade.php",
+        find: "            @if (Route::has('profile.edit'))\n                <a href=\"{{ route('profile.edit') }}\">Account settings</a>\n                <a href=\"{{ route('profile.security') }}\">Security settings</a>\n            @endif\n",
+      },
+      {
+        path: "bootstrap/providers.php",
+        find:
+          "use App\\Providers\\AccountWebhookServiceProvider;\n" +
+          "\n" +
+          "return [\n" +
+          "    AccountWebhookServiceProvider::class,\n" +
+          "];\n",
+        replace: "return [];\n",
+      },
+      {
+        path: ".env.example",
+        find:
+          "# Optional server-approved HTTPS destination and pinned public IPv4 for account webhook delivery.\n" +
+          "HACKZERO_WEBHOOK_RECEIVER_URL=\nHACKZERO_WEBHOOK_RECEIVER_IP=\n",
+      },
+    ],
+    registration: [
+      {
+        path: "routes/web.php",
+        find: "require __DIR__.'/registration.php';\n",
+      },
+      {
+        path: "resources/views/auth/navigation-actions.blade.php",
+        find: "    @if (Route::has('register'))\n        <a class=\"auth-start\" href=\"{{ route('register') }}\">Start free</a>\n    @endif\n",
+      },
+      {
+        path: "resources/views/auth/login.blade.php",
+        find: "@if (Route::has('register'))\n    <p class=\"auth-switch\">New here? <a href=\"{{ route('register') }}\">Create a free account</a></p>\n@endif\n",
+      },
+      {
+        path: "resources/views/layouts/app.blade.php",
+        find: "                    @if (Route::has('register'))\n                        <a class=\"button\" href=\"{{ route('register') }}\">Create account</a>\n                    @endif\n",
+      },
+    ],
     auth: [
       {
         path: "routes/web.php",
@@ -528,32 +758,17 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "\nRoute::middleware('guest')->group(function (): void {\n" +
           "    Route::view('/sign-in', 'auth.login')->name('login');\n" +
           "    Route::post('/sign-in', [SessionController::class, 'store'])->middleware('throttle:8,1')->name('login.store');\n" +
-          "    Route::view('/register', 'auth.register')->name('register');\n" +
-          "    Route::post('/register', [SessionController::class, 'register'])->middleware('throttle:8,1,register')->name('register.store');\n" +
           "    Route::post('/demo', [SessionController::class, 'demo'])->middleware('throttle:8,1')->name('demo');\n" +
           "});\n" +
           "\nRoute::middleware('auth')->group(function (): void {\n" +
           "    Route::post('/sign-out', [SessionController::class, 'destroy'])->name('logout');\n" +
           "    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');\n" +
           "    Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');\n" +
-          "    require __DIR__.'/account.php';\n" +
           "});\n",
       },
       {
         path: "routes/web.php",
-        find:
-          "\nrequire __DIR__.'/account_webhooks.php';\n" +
-          "require __DIR__.'/auth.php';\n",
-      },
-      {
-        path: "bootstrap/providers.php",
-        find:
-          "use App\\Providers\\AccountWebhookServiceProvider;\n" +
-          "\n" +
-          "return [\n" +
-          "    AccountWebhookServiceProvider::class,\n" +
-          "];\n",
-        replace: "return [];\n",
+        find: "\nrequire __DIR__.'/auth.php';\n",
       },
       {
         path: "bootstrap/app.php",
@@ -576,7 +791,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find:
           "                @if (Route::has('login'))\n" +
           '                    <a class="button outline" href="{{ route(\'login\') }}">Sign in</a>\n' +
-          '                    <a class="button" href="{{ route(\'register\') }}">Create account</a>\n' +
           "                @endif\n",
       },
       {
@@ -602,12 +816,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "config/hackzero.php",
         find: "    'demo' => env('HACKZERO_DEMO', env('APP_ENV') === 'local'),\n",
-      },
-      {
-        path: ".env.example",
-        find:
-          "# Optional server-approved HTTPS destination and pinned public IPv4 for account webhook delivery.\n" +
-          "HACKZERO_WEBHOOK_RECEIVER_URL=\nHACKZERO_WEBHOOK_RECEIVER_IP=\n",
       },
       { path: ".env.example", find: "HACKZERO_DEMO=true\n" },
       {
@@ -780,7 +988,8 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "    Route::get('/support-tickets', [SupportTicketsApiController::class, 'index']);\n" +
           "    Route::post('/support-tickets', [SupportTicketsApiController::class, 'store']);\n" +
           "    Route::get('/support-tickets/{id}', [SupportTicketsApiController::class, 'show'])->whereNumber('id');\n" +
-          "    Route::patch('/support-tickets/{id}', [SupportTicketsApiController::class, 'update'])->whereNumber('id');\n",
+          "    Route::patch('/support-tickets/{id}', [SupportTicketsApiController::class, 'update'])->whereNumber('id');\n" +
+          "    Route::delete('/support-tickets/{id}', [SupportTicketsApiController::class, 'destroy'])->whereNumber('id');\n",
       },
       {
         path: "resources/views/dashboard/index.blade.php",
@@ -868,6 +1077,106 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "lib/screens/home_screen.dart",
         find: "      ('AI RAG', (_) => AiScreen(client: widget.client)),\n",
+      },
+    ],
+    profile: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'profile_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Profile', (_) => ProfileScreen(client: widget.client)),\n",
+      },
+    ],
+    "user-management": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'users_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('User Management', (_) => UsersScreen(client: widget.client)),\n",
+      },
+    ],
+    "maintenance-mode": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'maintenance_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Maintenance Mode', (_) => MaintenanceScreen(client: widget.client)),\n",
+      },
+    ],
+    "help-portal": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'help_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Help Portal', (_) => HelpScreen(client: widget.client)),\n",
+      },
+    ],
+    "api-keys": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'api_keys_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('API Keys', (_) => ApiKeysScreen(client: widget.client)),\n",
+      },
+    ],
+    branding: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'branding_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Branding', (_) => BrandingScreen(client: widget.client)),\n",
+      },
+    ],
+    registration: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'register_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Register', (_) => RegisterScreen(client: widget.client)),\n",
+      },
+    ],
+    referrals: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'referrals_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Referrals', (_) => ReferralsScreen(client: widget.client)),\n",
+      },
+    ],
+    "email-sign-in": [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'email_sign_in_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Email Sign-In', (_) => EmailSignInScreen(client: widget.client)),\n",
+      },
+    ],
+    passkeys: [
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "import 'passkeys_screen.dart';\n",
+      },
+      {
+        path: "lib/screens/home_screen.dart",
+        find: "      ('Passkeys', (_) => PasskeysScreen(client: widget.client)),\n",
       },
     ],
   },

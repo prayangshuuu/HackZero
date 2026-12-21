@@ -128,7 +128,10 @@ export async function generate(
     options.stack,
   );
   const catalog = catalogFromFiles(template, options.stack);
-  const selection = selectFeatures(catalog, options.features);
+  const selection = selectFeatures(
+    catalog,
+    options.features ?? { include: [] },
+  );
   const project = new Map(template.map((file) => [file.path, file]));
   const packages = removeFeatures(project, catalog, selection);
   if (packages.length > 0 && options.stack !== "typescript") {

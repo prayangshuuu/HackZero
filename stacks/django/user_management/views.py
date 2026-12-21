@@ -76,7 +76,9 @@ def index(request):
 @platform_staff
 def show(request, pk):
     return render(
-        request, "user_management/show.html", {"account": managed_account(request, pk)}
+        request,
+        "user_management/show.html",
+        {"managed_user": managed_account(request, pk)},
     )
 
 
@@ -103,7 +105,9 @@ def form(request, pk=None):
         else:
             return redirect("user_management:show", pk=account.pk)
     return render(
-        request, "user_management/form.html", {"form": form, "account": account}
+        request,
+        "user_management/form.html",
+        {"form": form, "managed_user": account},
     )
 
 
@@ -121,7 +125,7 @@ def destroy(request, pk):
             request,
             "user_management/show.html",
             {
-                "account": account,
+                "managed_user": account,
                 "deletion_error": "This account has retained records.",
             },
             status=409,

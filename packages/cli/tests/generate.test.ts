@@ -46,6 +46,7 @@ describe("generate", () => {
       const result = await generate({
         stack,
         target: "my-app",
+        features: { exclude: [] },
         cwd: parent,
         templateDir: await templates(),
       });

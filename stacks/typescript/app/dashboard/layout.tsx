@@ -4,11 +4,17 @@ import { requireSession } from "../../lib/session";
 
 const memberLinks: readonly (readonly [href: string, label: string])[] = [
   ["/dashboard/profile", "Account settings"],
+  ["/dashboard/api-keys", "API keys"],
+  ["/dashboard/referrals", "Referrals"],
+  ["/dashboard/passkeys", "Passkeys"],
   ["/dashboard/support", "Support tickets"],
 ];
 
 const staffLinks: readonly (readonly [href: string, label: string])[] = [
   ["/dashboard/settings", "System settings"],
+  ["/dashboard/users", "User management"],
+  ["/dashboard/help", "Help portal"],
+  ["/dashboard/branding", "Branding"],
 ];
 
 export default async function DashboardLayout({

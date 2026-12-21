@@ -88,4 +88,28 @@ test("support tickets API enforces ownership and allows staff queue assignment",
   const updated = await assignedRes.json();
   assert.equal(updated.ticket.status, "in_progress");
   assert.equal(updated.ticket.assignedToName, "Operator");
+  const path = `${baseUrl}/api/v1/support-tickets/${ticket.id}`;
+  assert.equal(
+    (
+      await fetch(path, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${demo2.token}` },
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(path, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${demo1.token}` },
+      })
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await fetch(path, { headers: { Authorization: `Bearer ${demo1.token}` } }))
+      .status,
+    404,
+  );
 });

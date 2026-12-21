@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
-export function SiteHeader() {
+export function SiteHeader({ brandName = "HackZero" }: { brandName?: string }) {
   return (
     <header className="sticky top-0 z-10 border-b border-[var(--ua-border)] bg-[var(--ua-panel)]/90 backdrop-blur-md">
       <a
@@ -15,8 +15,11 @@ export function SiteHeader() {
         className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8"
       >
         <Link href="/" className="text-lg font-extrabold tracking-tight">
-          HackZero
-          <span aria-hidden="true" className="text-[#FF7F50]">
+          {brandName}
+          <span
+            aria-hidden="true"
+            className="text-[var(--brand-accent,#FF7F50)]"
+          >
             .
           </span>
         </Link>

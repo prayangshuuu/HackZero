@@ -235,3 +235,23 @@ export async function updateSupportTicket(
   );
   return next;
 }
+
+export async function deleteSupportTicket(
+  ticket: SupportTicket,
+  actor: { id: string; name: string; role: "admin" | "user" },
+) {
+  const db = await ensureTicketsSchema();
+  const removed = await db.execute({
+    sql: "DELETE FROM support_tickets WHERE id = ? AND (? = 'admin' OR requester_id = ?)",
+    args: [ticket.id, actor.role, actor.id],
+  });
+  if (!removed.rowsAffected) return false;
+  await tryAudit(
+    actor,
+    "ticket.deleted",
+    ticket.id,
+    "Deleted support ticket",
+    {},
+  );
+  return true;
+}

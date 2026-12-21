@@ -1,7 +1,7 @@
 from django.apps import apps
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import SupportTicket
 
@@ -44,6 +44,39 @@ def index(request):
                     f"Created support ticket: {ticket.subject}",
                     {"priority": priority},
                 )
+            return redirect("support_tickets:index")
+        if intent in {"edit", "delete"}:
+            ticket_id = request.POST.get("ticket_id", "")
+            if (
+                not ticket_id.isascii()
+                or not ticket_id.isdecimal()
+                or len(ticket_id) > 18
+            ):
+                return redirect("support_tickets:index")
+            staff = request.user.is_staff and request.user.has_usable_password()
+            tickets = (
+                SupportTicket.objects.all()
+                if staff
+                else SupportTicket.objects.filter(requester=request.user)
+            )
+            ticket = get_object_or_404(tickets, pk=ticket_id)
+            if intent == "delete":
+                pk = ticket.pk
+                ticket.delete()
+                _try_audit(
+                    request.user, "ticket.deleted", pk, "Deleted support ticket", {}
+                )
+            else:
+                subject = request.POST.get("subject", "").strip()
+                description = request.POST.get("description", "").strip()
+                if (
+                    subject
+                    and description
+                    and len(subject) <= 160
+                    and len(description) <= 4000
+                ):
+                    ticket.subject, ticket.description = subject, description
+                    ticket.save(update_fields=["subject", "description", "updated_at"])
             return redirect("support_tickets:index")
         if intent == "update":
             if not request.user.is_staff:

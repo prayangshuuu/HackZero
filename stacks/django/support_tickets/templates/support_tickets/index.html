@@ -37,6 +37,24 @@
         <span style="font-size:.8rem;font-weight:700">{{ ticket.status }} · {{ ticket.priority }}</span>
       </div>
       <p style="opacity:.75">Assigned: {{ ticket.assigned_to_name|default:"Unassigned" }}</p>
+      <p>{{ ticket.description }}</p>
+      <details>
+        <summary>Edit ticket</summary>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="intent" value="edit">
+          <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+          <label>Subject <input name="subject" value="{{ ticket.subject }}" required maxlength="160"></label>
+          <label>Description <textarea name="description" required maxlength="4000">{{ ticket.description }}</textarea></label>
+          <button class="outline" type="submit">Save ticket</button>
+        </form>
+      </details>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="intent" value="delete">
+        <input type="hidden" name="ticket_id" value="{{ ticket.pk }}">
+        <button class="outline" type="submit">Delete ticket</button>
+      </form>
       {% if user.is_staff %}
       <form method="post" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem">
         {% csrf_token %}

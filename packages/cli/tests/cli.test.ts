@@ -99,16 +99,16 @@ describe("run", () => {
     assert.match(again.err.join("\n"), /not empty/);
   });
 
-  it("prompts for a directory, a numbered stack and kits in a terminal", async () => {
+  it("prompts only for a directory and a numbered stack in a terminal", async () => {
     const cwd = await scratch("interactive");
     const { value, out } = io({
       cwd,
       templateDir: await templates(),
       interactive: true,
-      answers: ["prompted", "2", ""],
+      answers: ["prompted", "2"],
     });
     assert.equal(await run([], value), 0);
-    assert.match(out.join("\n"), /Starter kits/);
+    assert.match(out.join("\n"), /No kits installed yet/);
     assert.match(out.join("\n"), /Created a django app/);
     const files = await readdir(join(cwd, "prompted"));
     assert.ok(files.includes("manage.py"));
@@ -140,36 +140,28 @@ describe("kit options", () => {
     assert.doesNotMatch(text, /^(core|ui|landing|health)\t/m);
   });
 
-  it("installs kits and their requirements with --with", async () => {
-    const cwd = await scratch("with");
+  it("requires a separate install command before adding kits", async () => {
+    const cwd = await scratch("install-after-new");
     const templateDir = await templates();
-    const chat = io({ cwd, templateDir });
+    const rejected = io({ cwd, templateDir });
     assert.equal(
-      await run(["new", "chat-only", "-s", "php", "--with", "ai"], chat.value),
-      0,
-    );
-    const text = chat.out.join("\n");
-    assert.match(text, /Installed kits: auth, ai/);
-    assert.match(text, /Required kits included: auth/);
-
-    const unknown = io({ cwd, templateDir });
-    assert.equal(
-      await run(["new", "x", "-s", "php", "--with", "payments"], unknown.value),
+      await run(
+        ["new", "example", "-s", "php", "--with", "auth"],
+        rejected.value,
+      ),
       2,
     );
-    assert.match(unknown.err.join("\n"), /Unknown laravel kit "payments"/);
-    assert.deepEqual(await readdir(cwd), ["chat-only"]);
-  });
+    assert.deepEqual(await readdir(cwd), []);
 
-  it("prompts for kits after a prompted stack", async () => {
-    const cwd = await scratch("prompt-kits");
-    const { value, out } = io({
-      cwd,
-      templateDir: await templates(),
-      interactive: true,
-      answers: ["picked", "laravel", "ai"],
-    });
-    assert.equal(await run([], value), 0);
-    assert.match(out.join("\n"), /Installed kits: auth, ai/);
+    const created = io({ cwd, templateDir });
+    assert.equal(await run(["new", "example", "-s", "php"], created.value), 0);
+    assert.match(created.out.join("\n"), /No kits installed yet/);
+
+    const installed = io({ cwd, templateDir });
+    assert.equal(
+      await run(["install", "ai", "-C", join(cwd, "example")], installed.value),
+      0,
+    );
+    assert.match(installed.out.join("\n"), /Installed: auth, ai/);
   });
 });

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Verify code | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<div class="auth-grid">
+  <section class="auth-panel" aria-labelledby="verify-code-title">
+    <p class="ua-kicker">One-time code</p>
+    <h1 id="verify-code-title">Check your email</h1>
+    <p class="auth-lede">If an account exists for {{ email }}, we sent a 6-digit code.</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label for="id_code">6-digit code</label>
+        <input id="id_code" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+      </p>
+      <button type="submit" class="auth-submit">Verify and sign in</button>
+    </form>
+    <p><a href="{% url 'email_sign_in:request' %}">Request another code</a></p>
+  </section>
+</div>
+{% endblock %}

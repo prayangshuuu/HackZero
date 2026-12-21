@@ -9,13 +9,15 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
+import { activeAccount } from "./accounts";
+
 const local = globalThis as typeof globalThis & { hackzeroLocalKey?: Buffer };
 const issuer = "hackzero";
 const audience = "hackzero-dashboard";
 export const sessionCookie = "hackzero_session";
 export const sessionSeconds = 30 * 60;
 
-type Session = { id: string; role: "member" | "operator" };
+type Session = { id: string; role: "member" | "operator"; name?: string };
 
 export function sessionConfigurationReady() {
   const key = process.env.HACKZERO_SESSION_KEY;
@@ -46,9 +48,15 @@ export function acceptsOperatorToken(token: string) {
   );
 }
 
-export function issueSession(role: Session["role"]) {
-  const id = role === "operator" ? "operator" : randomUUID();
-  return new SignJWT({ role })
+export async function issueSession(role: Session["role"], subject?: string) {
+  const id = subject ?? (role === "operator" ? "operator" : randomUUID());
+  const account = subject ? await activeAccount(subject) : null;
+  if (subject && !account) throw new Error("Account unavailable.");
+  return new SignJWT({
+    role,
+    account: subject !== undefined,
+    version: account?.version ?? 0,
+  })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuer(issuer)
     .setAudience(audience)
@@ -69,6 +77,11 @@ export async function readSession(token?: string): Promise<Session | null> {
       requiredClaims: ["sub", "iat", "exp"],
     });
     if (!payload.sub) return null;
+    if (payload.account === true) {
+      const account = await activeAccount(payload.sub);
+      if (!account || (payload.version ?? 0) !== account.version) return null;
+      return { id: payload.sub, role: account.role, name: account.name };
+    }
     if (payload.role === "member") return { id: payload.sub, role: "member" };
     if (
       payload.role === "operator" &&

@@ -40,3 +40,13 @@ DATABASES = {
         "OPTIONS": {"sslmode": os.environ.get("DJANGO_DB_SSLMODE", "verify-full")},
     }
 }
+
+
+EMAIL_HOST = os.environ.get("DJANGO_SMTP_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("DJANGO_SMTP_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("DJANGO_SMTP_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_SMTP_PASSWORD", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_SMTP_FROM", "no-reply@hackzero.local")

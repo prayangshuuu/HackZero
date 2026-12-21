@@ -16,12 +16,15 @@
         "lib/main.dart",
         "lib/config/api_config.dart",
         "lib/services/api_client.dart",
-        "test/api_client_test.dart"
+        "test/api_client_test.dart",
+        "lib/screens/backend_page.dart",
+        "test/backend_page_test.dart"
       ],
       "sharedHooks": [],
       "routes": [],
       "packages": [
-        "flutter"
+        "flutter",
+        "url_launcher"
       ],
       "environmentNames": [
         "API_BASE_URL",
@@ -200,8 +203,8 @@
       "name": "Support tickets and queue assignment",
       "status": "installed",
       "aliases": [
-        "tickets",
-        "support"
+        "support",
+        "tickets"
       ],
       "removable": true,
       "ownedPaths": [
@@ -230,8 +233,8 @@
       "name": "AI RAG and provider workbench",
       "status": "installed",
       "aliases": [
-        "rag",
-        "ai-rag"
+        "ai-rag",
+        "rag"
       ],
       "removable": true,
       "ownedPaths": [
@@ -253,6 +256,278 @@
       ],
       "conflicts": [],
       "dataNotes": "Consumes /api/v1/ai/config, /api/v1/ai/documents, and /api/v1/ai/query.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Account profile",
+      "status": "installed",
+      "aliases": [
+        "account"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/profile_screen.dart",
+        "test/profile_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "user-management",
+      "name": "Admin user management",
+      "status": "installed",
+      "aliases": [
+        "users"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/users_screen.dart",
+        "test/users_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "maintenance-mode",
+      "name": "Maintenance mode",
+      "status": "installed",
+      "aliases": [
+        "maintenance"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/maintenance_screen.dart",
+        "test/maintenance_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [
+        "/api/v1/maintenance"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "system-settings"
+      ],
+      "conflicts": [],
+      "dataNotes": "Consumes GET and PATCH /api/v1/maintenance.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "help-portal",
+      "name": "Help and FAQ portal",
+      "status": "installed",
+      "aliases": [
+        "faq"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/help_screen.dart",
+        "test/help_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "api-keys",
+      "name": "Account API keys",
+      "status": "installed",
+      "aliases": [
+        "keys",
+        "tokens"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/api_keys_screen.dart",
+        "test/api_keys_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "branding",
+      "name": "Platform branding",
+      "status": "installed",
+      "aliases": [
+        "brand"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/branding_screen.dart",
+        "test/branding_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "registration",
+      "name": "Account registration",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/register_screen.dart",
+        "test/register_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "referrals",
+      "name": "Referral program",
+      "status": "installed",
+      "aliases": [
+        "referral"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/referrals_screen.dart",
+        "test/referrals_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "email-sign-in",
+      "name": "Email-code sign-in",
+      "status": "installed",
+      "aliases": [
+        "email-code",
+        "magic-code"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/email_sign_in_screen.dart",
+        "test/email_sign_in_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "passkeys",
+      "name": "Passkeys",
+      "status": "installed",
+      "aliases": [
+        "webauthn"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "lib/screens/passkeys_screen.dart",
+        "test/passkeys_test.dart"
+      ],
+      "sharedHooks": [
+        "home-navigation"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Opens the corresponding web workflow on the configured backend.",
       "verification": [
         "stack-smoke"
       ]

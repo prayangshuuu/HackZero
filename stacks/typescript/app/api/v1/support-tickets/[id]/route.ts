@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, parseJsonBody } from "../../../../../lib/api";
 import { requireApiUser } from "../../../../../lib/api-auth";
 import {
+  deleteSupportTicket,
   getSupportTicket,
   updateSupportTicket,
   type TicketPriority,
@@ -132,4 +133,22 @@ export async function PATCH(
 
   const updated = await updateSupportTicket(ticket, patch, auth.user);
   return NextResponse.json({ ticket: updated });
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireApiUser(request);
+  if (!auth.ok) return auth.response;
+  const { id } = await context.params;
+  const ticket = await getSupportTicket(id);
+  if (!ticket) return apiError(404, "not_found", "Support ticket not found.");
+  if (auth.user.role !== "admin" && ticket.requesterId !== auth.user.id) {
+    return apiError(403, "forbidden", "You do not own this ticket.");
+  }
+  if (!(await deleteSupportTicket(ticket, auth.user))) {
+    return apiError(404, "not_found", "Support ticket not found.");
+  }
+  return new NextResponse(null, { status: 204 });
 }

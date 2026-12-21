@@ -101,6 +101,45 @@ export default async function SupportTicketsPage() {
                   Requester: {ticket.requesterName} · Assigned:{" "}
                   {ticket.assignedToName ?? "Unassigned"}
                 </p>
+                <details>
+                  <summary>Edit ticket</summary>
+                  <form
+                    action="/dashboard/support/manage"
+                    method="post"
+                    className="grid gap-2"
+                  >
+                    <input type="hidden" name="intent" value="edit" />
+                    <input type="hidden" name="id" value={ticket.id} />
+                    <label>
+                      Subject{" "}
+                      <input
+                        name="subject"
+                        defaultValue={ticket.subject}
+                        maxLength={160}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Description{" "}
+                      <textarea
+                        name="description"
+                        defaultValue={ticket.description}
+                        maxLength={4000}
+                        required
+                      />
+                    </label>
+                    <ActionButton type="submit" secondary>
+                      Save ticket
+                    </ActionButton>
+                  </form>
+                </details>
+                <form action="/dashboard/support/manage" method="post">
+                  <input type="hidden" name="intent" value="delete" />
+                  <input type="hidden" name="id" value={ticket.id} />
+                  <ActionButton type="submit" secondary>
+                    Delete ticket
+                  </ActionButton>
+                </form>
                 {isAdmin && (
                   <form
                     action="/dashboard/support/manage"

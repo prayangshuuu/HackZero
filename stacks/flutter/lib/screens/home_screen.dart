@@ -10,6 +10,16 @@ import 'system_settings_screen.dart';
 import 'audit_logs_screen.dart';
 import 'support_tickets_screen.dart';
 import 'ai_screen.dart';
+import 'profile_screen.dart';
+import 'users_screen.dart';
+import 'maintenance_screen.dart';
+import 'help_screen.dart';
+import 'api_keys_screen.dart';
+import 'branding_screen.dart';
+import 'register_screen.dart';
+import 'referrals_screen.dart';
+import 'email_sign_in_screen.dart';
+import 'passkeys_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.client});
@@ -49,6 +59,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ('Audit Logs', (_) => AuditLogsScreen(client: widget.client)),
       ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),
       ('AI RAG', (_) => AiScreen(client: widget.client)),
+      ('Profile', (_) => ProfileScreen(client: widget.client)),
+      ('User Management', (_) => UsersScreen(client: widget.client)),
+      ('Maintenance Mode', (_) => MaintenanceScreen(client: widget.client)),
+      ('Help Portal', (_) => HelpScreen(client: widget.client)),
+      ('API Keys', (_) => ApiKeysScreen(client: widget.client)),
+      ('Branding', (_) => BrandingScreen(client: widget.client)),
+      ('Register', (_) => RegisterScreen(client: widget.client)),
+      ('Referrals', (_) => ReferralsScreen(client: widget.client)),
+      ('Email Sign-In', (_) => EmailSignInScreen(client: widget.client)),
+      ('Passkeys', (_) => PasskeysScreen(client: widget.client)),
     ];
 
     return Scaffold(
@@ -62,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Dashboard',
+                  Text('Backend status',
                       style: Theme.of(context).textTheme.headlineMedium),
                   const SizedBox(height: 6),
                   Row(

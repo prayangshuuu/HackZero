@@ -216,7 +216,15 @@ def verify_stack(stack, work):
     kits = [entry["id"] for entry in json.loads(
         (ROOT / "stacks" / stack / "features.json").read_text()
     )["features"] if entry["removable"]]
-    cli("new", "reference", "--stack", stack, "--with", ",".join(kits), cwd=work)
+    # The public new command always creates a blank app. Use the internal
+    # generator for an independent full template to compare with installation.
+    run([
+        "node", "--input-type=module", "-e",
+        "const { generate } = await import(process.argv[1]); "
+        "await generate({ stack: process.argv[2], target: 'reference', "
+        "features: { exclude: [] } });",
+        (CLI / "dist/generate.js").as_uri(), stack,
+    ], work)
     assert not [f for f in manifest(app)["features"] if f["removable"]], "the new app is not blank"
     blank_paths = tree(blank)
     check_contract(app, stack)

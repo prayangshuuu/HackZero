@@ -19,7 +19,7 @@ import { VERSION } from "./version.ts";
 const USAGE = `Usage: hackzero <command> [options]
 
 Create a blank app:
-  hackzero new <directory> --stack <stack> [--with <kits>]
+  hackzero new <directory> --stack <stack>
 
 Manage starter kits inside a project:
   hackzero list                  Show installed and available kits
@@ -33,14 +33,13 @@ Other commands:
 
 Options:
   -s, --stack <stack>     ${STACK_IDS.join(", ")}
-      --with <kits>       Install these kits right away (comma-separated)
       --flutter <dir>     Sync kits with a companion Flutter app directory
   -C, --dir <project>     Project directory for list, install, uninstall, sync-flutter
       --dry-run           Show what install or uninstall would change
   -h, --help              Show this help
   -v, --version           Show the version
 
-A new app starts blank: layout, landing page and /health. Without --stack or
+Every new app starts blank. Run hackzero install to add kits. Without --stack or
 a directory, an interactive terminal prompts for them. Existing files are
 never overwritten, and install refuses files with local changes.`;
 
@@ -170,14 +169,6 @@ async function projectCommand(
   return 0;
 }
 
-function parseList(value: string): string[] {
-  const items = value
-    .split(/[\s,]+/)
-    .map((item) => item.trim())
-    .filter((item) => item !== "");
-  return items.length === 1 && items[0]?.toLowerCase() === "none" ? [] : items;
-}
-
 function kitsOf(catalog: Catalog) {
   const kits = catalog.features.filter((feature) => feature.removable);
   return { kits, ids: new Set(kits.map((kit) => kit.id)) };
@@ -188,17 +179,6 @@ function describeKits(catalog: Catalog, io: Io) {
   for (const kit of kits) {
     io.stdout(`${kit.id}\t${kit.name}${requirementText(kit.requires, ids)}`);
   }
-}
-
-async function chooseKits(stack: StackId, io: Io): Promise<string[]> {
-  const { kits, ids } = kitsOf(await loadCatalog(stack, io.templateDir));
-  io.stdout("Starter kits (install more later with `hackzero install`):");
-  for (const kit of kits) {
-    io.stdout(`  ${kit.id} - ${kit.name}${requirementText(kit.requires, ids)}`);
-  }
-  return parseList(
-    await io.ask("Kits to install now, comma-separated [none]: "),
-  );
 }
 
 export interface Io {
@@ -229,7 +209,6 @@ export async function run(argv: string[], io: Io): Promise<number> {
       strict: true,
       options: {
         stack: { type: "string", short: "s" },
-        with: { type: "string" },
         flutter: { type: "string" },
         dir: { type: "string", short: "C" },
         "dry-run": { type: "boolean" },
@@ -278,8 +257,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
       return 0;
     }
     if (command !== undefined && PROJECT_COMMANDS.has(command)) {
-      if (values.with !== undefined || values.stack !== undefined) {
-        throw new UsageError(`${command} does not take --stack or --with.`);
+      if (values.stack !== undefined) {
+        throw new UsageError(`${command} does not take --stack.`);
       }
       if (command !== "list" && rest.length === 0) {
         throw new UsageError(`Name at least one kit to ${command}.`);
@@ -315,30 +294,18 @@ export async function run(argv: string[], io: Io): Promise<number> {
     if (target === "") {
       throw new UsageError("A project directory is required.");
     }
-    const prompted = stack === undefined;
     stack ??= await chooseStack(io);
-    let kits: string[] = [];
-    if (values.with !== undefined) kits = parseList(values.with);
-    else if (prompted) kits = await chooseKits(stack, io);
 
     const result = await generate({
       stack,
       target,
-      features: { include: kits },
       ...(io.cwd === undefined ? {} : { cwd: io.cwd }),
       ...(io.templateDir === undefined ? {} : { templateDir: io.templateDir }),
     });
     io.stdout(
       `Created a ${stack} app with ${String(result.files)} files in ${result.root}`,
     );
-    io.stdout(
-      result.kits.length
-        ? `Installed kits: ${result.kits.join(", ")}`
-        : "No kits installed yet; it is a blank app.",
-    );
-    if (result.added.length > 0) {
-      io.stdout(`Required kits included: ${result.added.join(", ")}`);
-    }
+    io.stdout("No kits installed yet; it is a blank app.");
     io.stdout("\nNext steps:");
     io.stdout(`  cd ${JSON.stringify(result.root)}`);
     for (const step of STACKS[stack].nextSteps) {
@@ -348,15 +315,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
     io.stdout("  npx hackzero install <kit>   # add one");
     io.stdout("\nSee README.md for configuration and deployment notes.");
     if (values.flutter && stack !== "flutter") {
-      const flutterCatalog = await loadCatalog("flutter", io.templateDir);
-      const flutterKits = new Set(
-        flutterCatalog.features.filter((f) => f.removable).map((f) => f.id),
-      );
-      const syncedKits = result.kits.filter((id) => flutterKits.has(id));
       const flutterResult = await generate({
         stack: "flutter",
         target: values.flutter,
-        features: { include: syncedKits },
         ...(io.cwd === undefined ? {} : { cwd: io.cwd }),
         ...(io.templateDir === undefined
           ? {}

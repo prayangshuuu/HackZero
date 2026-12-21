@@ -82,3 +82,18 @@ class SupportTicketsTests(TestCase):
         self.assertEqual(assigned.status_code, 200)
         self.assertEqual(assigned.json()["ticket"]["status"], "in_progress")
         self.assertEqual(assigned.json()["ticket"]["assignedToName"], staff.username)
+
+        denied_delete = self.client.delete(
+            f"/api/v1/support-tickets/{tid}", HTTP_AUTHORIZATION=f"Bearer {tok2}"
+        )
+        self.assertEqual(denied_delete.status_code, 403)
+        deleted = self.client.delete(
+            f"/api/v1/support-tickets/{tid}", HTTP_AUTHORIZATION=f"Bearer {tok1}"
+        )
+        self.assertEqual(deleted.status_code, 204)
+        self.assertEqual(
+            self.client.get(
+                f"/api/v1/support-tickets/{tid}", HTTP_AUTHORIZATION=f"Bearer {tok1}"
+            ).status_code,
+            404,
+        )

@@ -163,27 +163,12 @@
         "app/Http/Controllers/Api/TokenController.php",
         "database/migrations/2026_01_01_000003_create_api_tokens.php",
         "tests/ApiTokenTest.php",
-        "app/Http/Controllers/AccountSettingsController.php",
-        "app/Http/Controllers/AccountWebhookController.php",
         "app/Models/AccountSignIn.php",
-        "app/Models/AccountWebhook.php",
-        "app/Providers/AccountWebhookServiceProvider.php",
-        "app/Webhooks",
-        "config/account-webhooks.php",
-        "routes/account.php",
-        "routes/account_webhooks.php",
         "resources/views/layouts/account-links.blade.php",
         "resources/views/layouts/app-footer.blade.php",
-        "resources/views/profile",
-        "public/profile.css",
-        "public/profile.js",
-        "public/webhooks.css",
         "database/migrations/2026_01_01_000009_add_details_to_api_tokens.php",
         "database/migrations/2026_01_01_000010_create_account_settings_tables.php",
-        "database/migrations/2026_01_01_000012_create_account_webhooks.php",
         "database/migrations/2026_01_01_000013_add_web_authentication_flows.php",
-        "tests/AccountSettingsTest.php",
-        "tests/AccountWebhooksTest.php",
         "tests/RetiredKitsTest.php",
         "app/Http/Middleware/RequirePlatformStaff.php"
       ],
@@ -199,7 +184,6 @@
       ],
       "routes": [
         "/sign-in",
-        "/register",
         "/sign-out",
         "/forgot-password",
         "/reset-password",
@@ -212,7 +196,53 @@
         "/dashboard",
         "/dashboard/operator",
         "/api/v1/auth/token",
-        "/api/v1/me",
+        "/api/v1/me"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "HACKZERO_DEMO"
+      ],
+      "requires": [
+        "ui"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owns user accounts, private photos, recent sign-ins, revocable API tokens, and outbound webhook subscriptions and event summaries. The sessions table belongs to the base app.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Account and security settings",
+      "status": "installed",
+      "aliases": [
+        "account"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/AccountSettingsController.php",
+        "app/Http/Controllers/AccountWebhookController.php",
+        "app/Models/AccountWebhook.php",
+        "app/Providers/AccountWebhookServiceProvider.php",
+        "app/Webhooks",
+        "config/account-webhooks.php",
+        "routes/account.php",
+        "routes/account_webhooks.php",
+        "resources/views/profile",
+        "public/profile.css",
+        "public/profile.js",
+        "public/webhooks.css",
+        "database/migrations/2026_01_01_000012_create_account_webhooks.php",
+        "tests/AccountSettingsTest.php",
+        "tests/AccountWebhooksTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "account-navigation",
+        "service-providers",
+        "environment-example"
+      ],
+      "routes": [
         "/profile",
         "/profile/security",
         "/profile/password",
@@ -227,15 +257,45 @@
       ],
       "packages": [],
       "environmentNames": [
-        "HACKZERO_DEMO",
         "HACKZERO_WEBHOOK_RECEIVER_URL",
         "HACKZERO_WEBHOOK_RECEIVER_IP"
       ],
       "requires": [
-        "ui"
+        "auth"
       ],
       "conflicts": [],
-      "dataNotes": "Owns user accounts, private photos, recent sign-ins, revocable API tokens, and outbound webhook subscriptions and event summaries. The sessions table belongs to the base app.",
+      "dataNotes": "Uses the existing account tables. Retains applied migration history.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "registration",
+      "name": "Account registration",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/RegistrationController.php",
+        "resources/views/registration",
+        "routes/registration.php",
+        "tests/RegistrationTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "sign-in",
+        "public-navigation"
+      ],
+      "routes": [
+        "/register"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Uses the existing account tables. Retains applied migration history.",
       "verification": [
         "stack-smoke"
       ]
@@ -245,8 +305,8 @@
       "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
       "aliases": [
-        "rag",
-        "ai-rag"
+        "ai-rag",
+        "rag"
       ],
       "removable": true,
       "ownedPaths": [
@@ -366,8 +426,8 @@
       "name": "Support tickets and queue assignment",
       "status": "installed",
       "aliases": [
-        "tickets",
-        "support"
+        "support",
+        "tickets"
       ],
       "removable": true,
       "ownedPaths": [
@@ -403,7 +463,9 @@
       "id": "user-management",
       "name": "Admin user management",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "users"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/UserManagementController.php",
@@ -436,7 +498,9 @@
       "id": "help-portal",
       "name": "Help and FAQ portal",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "faq"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Models/HelpArticle.php",
@@ -473,7 +537,9 @@
       "id": "referrals",
       "name": "Referral program",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "referral"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Models/ReferralCode.php",
@@ -496,7 +562,7 @@
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "auth"
+        "registration"
       ],
       "conflicts": [],
       "dataNotes": "Stores private attribution and owner-managed invitation links. Keep migration history.",
@@ -508,7 +574,9 @@
       "id": "maintenance-mode",
       "name": "Platform maintenance",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "maintenance"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Http/Middleware/PlatformMaintenance.php",
@@ -535,7 +603,9 @@
       "id": "branding",
       "name": "Platform branding",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "brand"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/BrandingController.php",
@@ -568,7 +638,10 @@
       "id": "api-keys",
       "name": "Account API keys",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "keys",
+        "tokens"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/ApiTokenWebController.php",
@@ -589,7 +662,7 @@
       "packages": [],
       "environmentNames": [],
       "requires": [
-        "auth"
+        "profile"
       ],
       "conflicts": [],
       "dataNotes": "Owner-scoped API keys can be created, listed, renamed and revoked. Secrets are shown only when issued.",
@@ -601,7 +674,9 @@
       "id": "passkeys",
       "name": "Passkey sign-in and device management",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "webauthn"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Providers/PlatformPasskeyServiceProvider.php",
@@ -630,7 +705,7 @@
       ],
       "environmentNames": [],
       "requires": [
-        "auth"
+        "profile"
       ],
       "conflicts": [],
       "dataNotes": "Stores public WebAuthn credentials only. Keep migration history and match APP_URL to the browser origin.",
@@ -642,7 +717,10 @@
       "id": "email-sign-in",
       "name": "Email-code sign-in",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "email-code",
+        "magic-code"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/Http/Controllers/EmailSignInController.php",

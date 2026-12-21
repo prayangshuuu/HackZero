@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('API healthy'), findsOneWidget);
-    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Backend status'), findsOneWidget);
     for (final label in [
       'Workspace',
       'Role Dashboards',

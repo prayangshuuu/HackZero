@@ -12,7 +12,7 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 ## Shared architecture & kits
 
 - **Free-tier-first & credential-free demo**: Every backend starts with SQLite locally, server-verified sessions, and demo member sign-in without external API keys. TypeScript admin sign-in uses a configured operator token.
-- **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. Django and Laravel include registration. Laravel also includes password recovery, email-code sign-in and passkeys.
+- **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. All three web editions offer installable registration, email-code sign-in, and passkeys.
 - **Shared REST API (`/api/v1`)**: `GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`, and endpoints for installed kits (`system-settings`, `audit-logs`, `support-tickets`, `ai`, etc.) defined in [contracts/openapi.json](contracts/openapi.json).
 - **Base app modules** (`removable: false`, included in every blank `hackzero new` app): `core`, `landing`, `health`, `ui`.
 - **Installable starter kits** (`removable: true`, managed via `hackzero install` / `uninstall`):
@@ -20,21 +20,23 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 | Kit ID | Aliases | Description | Requires | TypeScript | Django | Laravel | Flutter |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `auth` | `dashboard` | Authentication, demo sessions, member & operator dashboards, `/api/v1/auth/token`, `/api/v1/me` | `ui` (`core`, `ui` on TS) | yes | yes | yes | yes |
-| `database` | — | Local SQLite & optional remote libSQL storage | `core` | yes | built in | built in | — |
+| Database infrastructure | — | Local SQLite with optional remote storage | — | built in | built in | built in | — |
 | `ai` | `rag`, `ai-rag` | Configurable AI provider & RAG workbench | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
 | `system-settings` | `settings` | Platform-wide system settings CRUD | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
 | `audit-logs` | `audit` | Append-only platform audit logs | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
 | `support-tickets` | `tickets`, `support` | Support tickets & staff queue assignment | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
-| `profile` | — | Account & security settings (display name on TS) | `auth` (`database`, `auth` on TS) | yes | yes | built in `auth` | — |
-| `user-management` | — | Admin user management CRUD | `auth` | — | yes | yes | — |
-| `maintenance-mode` | — | Platform maintenance mode toggle & bypass | `system-settings` | — | yes | yes | — |
-| `help-portal` | `faq` | Help & FAQ portal CRUD | `auth` | — | yes | yes | — |
-| `api-keys` | — | Scoped account API key management | `auth` | — | yes | yes | — |
-| `branding` | — | Platform branding customization | `system-settings` (Django) / `auth` (Laravel) | — | yes | yes | — |
-| `registration` | — | Self-service account registration | `auth` | — | yes | built in `auth` | — |
-| `referrals` | — | Referral program & invite tracking | `registration` (Django) / `auth` (Laravel) | — | yes | yes | — |
-| `passkeys` | — | Passkey sign-in & device management | `auth` | — | — | yes | — |
-| `email-sign-in` | — | One-time email-code sign-in | `auth` | — | — | yes | — |
+| `profile` | `account` | Account and security settings | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `user-management` | `users` | Admin user management CRUD | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `maintenance-mode` | `maintenance` | Platform maintenance mode toggle & bypass | `system-settings` | yes | yes | yes | yes |
+| `help-portal` | `faq` | Help & FAQ portal CRUD | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `api-keys` | `keys`, `tokens` | Scoped account API key management | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `branding` | `brand` | Platform branding customization | `auth` (`database`, `auth` on TS; `system-settings` on Django) | yes | yes | yes | yes |
+| `registration` | — | Self-service account registration | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `referrals` | `referral` | Referral program & invite tracking | `registration` (TS, Django) / `auth` (Laravel, Flutter) | yes | yes | yes | yes |
+| `passkeys` | `webauthn` | Passkey sign-in & device management | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `email-sign-in` | `email-code`, `magic-code` | One-time email-code sign-in | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+
+Email-code sign-in requires a configured mail transport. Set the `HACKZERO_SMTP_*` variables for TypeScript, `DJANGO_SMTP_*` for Django, or Laravel’s `MAIL_*` settings.
 
 ## Run locally
 
@@ -95,7 +97,7 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=BACKEND_STACK=django
 ```
 
-`stacks/flutter` is a REST client implementing [contracts/openapi.json](contracts/openapi.json) for whichever backend stack (`typescript`, `django`, or `laravel`) you target. Run `flutter analyze` and `flutter test` inside `stacks/flutter` to verify. Pair or sync a Flutter app with a backend using `hackzero new ... --flutter <dir>` or `hackzero sync-flutter <flutter-dir> -C <backend-dir>`.
+`stacks/flutter` is a REST client implementing [contracts/openapi.json](contracts/openapi.json) for whichever backend stack (`typescript`, `django`, or `laravel`) you target. Run `flutter analyze` and `flutter test` inside `stacks/flutter` to verify. Flutter opens the selected backend’s web flows for account management, registration, email codes, and passkeys. Those flows use the browser’s session. Pair or sync a Flutter app with a backend using `hackzero new ... --flutter <dir>` or `hackzero sync-flutter <flutter-dir> -C <backend-dir>`.
 
 ## CLI & maintainer tools
 
@@ -113,20 +115,19 @@ cd my-app && node ../dist/cli.js install auth
 **Commands:**
 
 ```sh
-hackzero new <directory> --stack <stack> [--with <kits>] [--flutter <dir>]
+hackzero new <directory> --stack <stack> [--flutter <dir>]
 hackzero list [-C <project>]
 hackzero list --stack <stack>
 hackzero install <kits...> [-C <project>] [--dry-run] [--flutter <dir>]
 hackzero uninstall <kits...> [-C <project>] [--dry-run] [--flutter <dir>]
-hackzero sync-flutter <dir> [-C <project>] [--dry-run]
+hackzero sync-flutter <dir> [-C <project>]
 hackzero stacks
 ```
 
 | Option | Description |
 | --- | --- |
 | `-s, --stack <stack>` | Stack (`typescript`, `django`, `laravel`, `flutter`) |
-| `--with <kits>` | Comma-separated kits to install during `new` |
-| `--flutter <dir>` | Sync kits with a companion Flutter app directory |
+| `--flutter <dir>` | Sync kits with a companion Flutter app directory (`new`, `install`, `uninstall`) |
 | `-C, --dir <project>` | Target project directory for `list`, `install`, `uninstall`, `sync-flutter` (defaults to `.`) |
 | `--dry-run` | Preview changes for `install` or `uninstall` without modifying files |
 | `-h, --help` | Show CLI help |

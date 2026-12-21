@@ -1,3 +1,4 @@
+import { authenticateAccount } from "../../../lib/accounts";
 import { cookies } from "next/headers";
 import { isSameOrigin, redirectTo } from "../../../lib/form-request";
 import {
@@ -35,16 +36,26 @@ export async function POST(request: Request) {
     return redirectTo("/");
   }
   if (!sessionConfigurationReady()) return new Response(null, { status: 503 });
+  const account =
+    intent === "password"
+      ? await authenticateAccount(
+          form.get("email") ?? "",
+          form.get("password") ?? "",
+        )
+      : null;
+  if (intent === "password" && !account)
+    return redirectTo("/sign-in?error=credentials");
   if (intent === "operator") {
     if (!acceptsOperatorToken(form.get("token") ?? "")) {
       return redirectTo("/sign-in?error=credentials");
     }
-  } else if (intent !== "demo") {
+  } else if (intent !== "demo" && intent !== "password") {
     return new Response(null, { status: 400 });
   }
 
   const token = await issueSession(
-    intent === "operator" ? "operator" : "member",
+    account?.role ?? (intent === "operator" ? "operator" : "member"),
+    account?.id,
   );
   cookieStore.set(sessionCookie, token, {
     ...attributes,

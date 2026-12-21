@@ -6,6 +6,7 @@ use App\Http\Api\ApiError;
 use App\Models\SupportTicket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -76,6 +77,21 @@ final class SupportTicketsApiController
         }
 
         return response()->json(['ticket' => $ticket->toPayload()]);
+    }
+
+    public function destroy(Request $request, int $id): Response
+    {
+        $ticket = SupportTicket::query()->find($id);
+        if ($ticket === null) {
+            throw new ApiError(404, 'not_found', 'Support ticket not found.');
+        }
+        $user = $request->user();
+        if ((! $user->is_staff || $user->is_demo) && $ticket->requester_id !== $user->id) {
+            throw new ApiError(403, 'forbidden', 'You do not own this ticket.');
+        }
+        $ticket->delete();
+
+        return response()->noContent();
     }
 
     public function update(Request $request, int $id): JsonResponse

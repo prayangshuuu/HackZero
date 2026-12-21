@@ -23,6 +23,8 @@ INSTALLED_APPS = [
     "branding",
     "signup",
     "referrals",
+    "email_sign_in",
+    "passkeys",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

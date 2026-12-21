@@ -35,28 +35,25 @@ describe("flutter stack and backend sync", () => {
 
     const createIo = io({ templateDir });
     const code1 = await run(
-      [
-        "new",
-        backendDir,
-        "--stack",
-        "django",
-        "--with",
-        "audit-logs,support-tickets",
-        "--flutter",
-        flutterDir,
-      ],
+      ["new", backendDir, "--stack", "django", "--flutter", flutterDir],
       createIo.value,
     );
     assert.equal(code1, 0, createIo.err.join("\n"));
-    assert.deepEqual((await installedIds(flutterDir)).sort(), [
-      "audit-logs",
-      "auth",
-      "support-tickets",
-    ]);
+    assert.deepEqual(await installedIds(backendDir), []);
+    assert.deepEqual(await installedIds(flutterDir), []);
 
     const installIo = io({ templateDir });
     const code2 = await run(
-      ["install", "system-settings", "-C", backendDir, "--flutter", flutterDir],
+      [
+        "install",
+        "system-settings",
+        "audit-logs",
+        "support-tickets",
+        "-C",
+        backendDir,
+        "--flutter",
+        flutterDir,
+      ],
       installIo.value,
     );
     assert.equal(code2, 0, installIo.err.join("\n"));

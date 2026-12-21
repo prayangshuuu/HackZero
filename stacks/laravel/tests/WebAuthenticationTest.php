@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 
 final class WebAuthenticationTest extends TestCase
 {
@@ -25,18 +26,7 @@ final class WebAuthenticationTest extends TestCase
     {
         $this->get('/sign-in')->assertOk()->assertSee('auth/mark-jet.svg')
             ->assertSee('Ship any MVP from one modular boilerplate.')->assertSee('Forgot it?');
-        $this->get('/register')->assertOk()->assertSee('Your HackZero account')
-            ->assertSee('data-auth-strength', false)->assertSee('data-auth-match', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Send Reset Link');
-
-        $this->post('/register', [
-            'name' => 'Member',
-            'email' => 'member@example.test',
-            'password' => 'A very long password',
-            'password_confirmation' => 'A very long password',
-        ])->assertSessionHasErrors('terms');
-
-        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_password_reset_uses_a_single_use_email_link(): void
@@ -70,7 +60,7 @@ final class WebAuthenticationTest extends TestCase
 
         $this->post('/email/verification-notification')->assertSessionHas('status');
         $notification = Notification::sent($user, VerifyEmail::class)->sole();
-        $this->get($notification->toMail($user)->actionUrl)->assertRedirect('/profile');
+        $this->get($notification->toMail($user)->actionUrl)->assertRedirect(route(Route::has('profile.edit') ? 'profile.edit' : 'dashboard'));
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 

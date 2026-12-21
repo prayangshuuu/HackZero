@@ -175,8 +175,8 @@
       "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
       "aliases": [
-        "rag",
-        "ai-rag"
+        "ai-rag",
+        "rag"
       ],
       "removable": true,
       "ownedPaths": [
@@ -281,8 +281,8 @@
       "name": "Support tickets and queue assignment",
       "status": "installed",
       "aliases": [
-        "tickets",
-        "support"
+        "support",
+        "tickets"
       ],
       "removable": true,
       "ownedPaths": [
@@ -534,7 +534,9 @@
       "id": "referrals",
       "name": "Referral program",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "referral"
+      ],
       "removable": true,
       "ownedPaths": [
         "referrals"
@@ -556,6 +558,79 @@
       ],
       "conflicts": [],
       "dataNotes": "Stores owner-managed links and sign-up attribution. Revoked links retain attribution.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "email-sign-in",
+      "name": "Email-code sign-in",
+      "status": "installed",
+      "aliases": [
+        "email-code",
+        "magic-code"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "email_sign_in"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "sign-in"
+      ],
+      "routes": [
+        "/sign-in/code/",
+        "/sign-in/code/verify/"
+      ],
+      "packages": [],
+      "environmentNames": [
+        "DJANGO_SMTP_HOST",
+        "DJANGO_SMTP_PORT",
+        "DJANGO_SMTP_USER",
+        "DJANGO_SMTP_PASSWORD",
+        "DJANGO_SMTP_FROM"
+      ],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Short-lived, one-time codes for active accounts. Keep migration history.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "passkeys",
+      "name": "Passkey sign-in and device management",
+      "status": "installed",
+      "aliases": [
+        "webauthn"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "passkeys"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "sign-in",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/passkeys/",
+        "/dashboard/passkeys/options/",
+        "/dashboard/passkeys/register/",
+        "/sign-in/passkeys/options/",
+        "/sign-in/passkeys/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores public WebAuthn ES256 credentials only. Keep migration history.",
       "verification": [
         "stack-smoke"
       ]

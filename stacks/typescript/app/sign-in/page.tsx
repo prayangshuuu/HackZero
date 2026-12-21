@@ -58,6 +58,49 @@ export default async function SignIn({
                 Continue with demo
               </ActionButton>
             </form>
+            {error === "credentials" && (
+              <p role="alert">The credentials were not accepted.</p>
+            )}
+            <form action="/auth/session" method="post" className="space-y-3">
+              <input type="hidden" name="intent" value="password" />
+              <label className="block">
+                Email{" "}
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="username"
+                  required
+                  maxLength={254}
+                />
+              </label>
+              <label className="block">
+                Password{" "}
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  maxLength={128}
+                />
+              </label>
+              <ActionButton type="submit">Sign in</ActionButton>
+            </form>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <a href="/register" className="underline">
+                Create account
+              </a>
+              <a href="/sign-in/code" className="underline">
+                Sign in with email code
+              </a>
+              <button
+                type="button"
+                id="passkey-signin-btn"
+                className="underline"
+              >
+                Sign in with passkey
+              </button>
+            </div>
+            <script src="/passkeys.js" defer />
 
             {operatorEnabled() && (
               <>

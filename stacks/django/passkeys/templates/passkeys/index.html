@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Passkeys | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<div class="dashboard-main">
+  <p class="ua-kicker">Security</p>
+  <h1>Passkeys</h1>
+  <p class="auth-lede">Register a device passkey for passwordless sign-in.</p>
+  <form id="passkey-register-form" data-options-url="{% url 'passkeys:register_options' %}" data-complete-url="{% url 'passkeys:register_complete' %}">
+    {% csrf_token %}
+    <label for="passkey-name">Device label</label>
+    <input id="passkey-name" name="name" type="text" maxlength="80" value="My device">
+    <button type="submit" class="button">Add passkey</button>
+  </form>
+  <p id="passkey-status" role="status"></p>
+  {% if passkeys %}
+    <ul>
+      {% for item in passkeys %}
+        <li>
+          <strong>{{ item.name }}</strong>
+          <form method="post" action="{% url 'passkeys:rename' item.pk %}" style="display:inline">
+            {% csrf_token %}
+            <input type="text" name="name" value="{{ item.name }}" maxlength="80" aria-label="Passkey name">
+            <button type="submit" class="button outline">Rename</button>
+          </form>
+          <form method="post" action="{% url 'passkeys:delete' item.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="button outline">Remove</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No passkeys registered yet.</p>
+  {% endif %}
+</div>
+<script src="{% static 'passkeys/passkeys.js' %}" defer></script>
+{% endblock %}

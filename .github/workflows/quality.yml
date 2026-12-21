@@ -134,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [typescript, django, laravel]
+        stack: [typescript, django, laravel, flutter]
     env:
       UV_PYTHON: '3.12'
     steps:
@@ -154,6 +154,18 @@ jobs:
           extensions: mbstring, dom, xml, xmlwriter, pdo_sqlite
           tools: composer:2.11.4
           coverage: none
+      - if: matrix.stack == 'flutter'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: flutter/flutter
+          ref: 6b182d2c7585eba26d4edce0f97630effd256c33 # Flutter 3.44.9
+          path: .ci-flutter
+          persist-credentials: false
+      - if: matrix.stack == 'flutter'
+        name: Set up Flutter
+        run: |
+          echo "$GITHUB_WORKSPACE/.ci-flutter/bin" >> "$GITHUB_PATH"
+          "$GITHUB_WORKSPACE/.ci-flutter/bin/flutter" --version
       - run: uv sync --locked --project tests
       - name: Create a blank app, then install, uninstall and reinstall every kit
         run: uv run --locked --project tests python tests/verify_cli_e2e.py ${{ matrix.stack }}

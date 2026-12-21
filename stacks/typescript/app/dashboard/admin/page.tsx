@@ -4,6 +4,9 @@ import { requireSession } from "../../../lib/session";
 const adminLinks: readonly (readonly [href: string, label: string])[] = [
   ["/dashboard/settings", "System settings"],
   ["/dashboard/audit-logs", "Audit logs"],
+  ["/dashboard/users", "User management"],
+  ["/dashboard/help", "Help portal"],
+  ["/dashboard/branding", "Branding"],
 ];
 
 export default async function OperatorDashboard() {

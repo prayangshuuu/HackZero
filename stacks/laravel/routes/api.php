@@ -29,6 +29,7 @@ Route::middleware([AuthenticateApiToken::class, PlatformMaintenance::class])->gr
     Route::post('/support-tickets', [SupportTicketsApiController::class, 'store']);
     Route::get('/support-tickets/{id}', [SupportTicketsApiController::class, 'show'])->whereNumber('id');
     Route::patch('/support-tickets/{id}', [SupportTicketsApiController::class, 'update'])->whereNumber('id');
+    Route::delete('/support-tickets/{id}', [SupportTicketsApiController::class, 'destroy'])->whereNumber('id');
 
     // ai
     Route::get('/ai/config', [AiApiController::class, 'config']);

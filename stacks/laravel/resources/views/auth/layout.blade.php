@@ -67,7 +67,7 @@
         @yield('form')
     </section>
     @isset($figure)
-        @include('auth.figure', ['registering' => $figure === 'register'])
+        @include('auth.figure', ['registering' => $registering ?? false])
     @endisset
 </main>
 <footer class="auth-footer">

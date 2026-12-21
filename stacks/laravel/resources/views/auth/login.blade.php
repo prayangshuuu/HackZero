@@ -29,7 +29,9 @@
     @include('email-sign-in.button')
 @endif
 @include('passkeys.login')
-<p class="auth-switch">New here? <a href="{{ route('register') }}">Create a free account</a></p>
+@if (Route::has('register'))
+    <p class="auth-switch">New here? <a href="{{ route('register') }}">Create a free account</a></p>
+@endif
 
 @if (config('hackzero.demo'))
     <div class="auth-demo">

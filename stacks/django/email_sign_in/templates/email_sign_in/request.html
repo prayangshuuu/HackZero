@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Email sign-in | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<div class="auth-grid">
+  <section class="auth-panel" aria-labelledby="email-signin-title">
+    <p class="ua-kicker">One-time code</p>
+    <h1 id="email-signin-title">Sign in with email</h1>
+    <p class="auth-lede">Enter your account email address to receive a 6-digit sign-in code.</p>
+    {% if status %}<p role="alert">{{ status }}</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label for="id_email">Email address</label>
+        <input id="id_email" type="email" name="email" required autocomplete="email">
+      </p>
+      <button type="submit" class="auth-submit">Send sign-in code</button>
+    </form>
+    <p><a href="{% url 'signin' %}">Back to password sign-in</a></p>
+  </section>
+</div>
+{% endblock %}

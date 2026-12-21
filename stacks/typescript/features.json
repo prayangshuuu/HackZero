@@ -108,7 +108,8 @@
         "app/api/v1/auth",
         "app/api/v1/me",
         "tests/auth.test.mjs",
-        "tests/auth-support.mjs"
+        "tests/auth-support.mjs",
+        "lib/accounts.ts"
       ],
       "sharedHooks": [
         "landing-navigation",
@@ -133,7 +134,8 @@
       ],
       "requires": [
         "core",
-        "ui"
+        "ui",
+        "database"
       ],
       "conflicts": [],
       "dataNotes": "Signed, expiring session cookies. No database tables.",
@@ -170,10 +172,12 @@
     },
     {
       "id": "database",
-      "name": "Local and remote application database",
+      "name": "Application database infrastructure",
       "status": "installed",
-      "aliases": [],
-      "removable": true,
+      "aliases": [
+        "db"
+      ],
+      "removable": false,
       "ownedPaths": [
         "lib/database.ts",
         "tests/database-support.mjs"
@@ -203,7 +207,9 @@
       "id": "profile",
       "name": "Account display name",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "account"
+      ],
       "removable": true,
       "ownedPaths": [
         "app/dashboard/profile",
@@ -234,8 +240,8 @@
       "name": "Configurable AI provider and RAG workbench",
       "status": "installed",
       "aliases": [
-        "rag",
-        "ai-rag"
+        "ai-rag",
+        "rag"
       ],
       "removable": true,
       "ownedPaths": [
@@ -348,8 +354,8 @@
       "name": "Support tickets and queue assignment",
       "status": "installed",
       "aliases": [
-        "tickets",
-        "support"
+        "support",
+        "tickets"
       ],
       "removable": true,
       "ownedPaths": [
@@ -383,7 +389,9 @@
       "id": "maintenance-mode",
       "name": "Maintenance mode",
       "status": "installed",
-      "aliases": [],
+      "aliases": [
+        "maintenance"
+      ],
       "removable": true,
       "ownedPaths": [
         "lib/maintenance",
@@ -402,6 +410,285 @@
       ],
       "conflicts": [],
       "dataNotes": "Uses the system settings flag to pause member dashboards and protected API requests.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "registration",
+      "name": "Account registration",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/register",
+        "lib/registration",
+        "tests/registration.test.mjs"
+      ],
+      "sharedHooks": [
+        "sign-in"
+      ],
+      "routes": [
+        "/register",
+        "/register/submit"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Creates member accounts in the users table using scrypt password hashes.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "user-management",
+      "name": "Admin user management",
+      "status": "installed",
+      "aliases": [
+        "users"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/users",
+        "lib/user-management",
+        "tests/user-management.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/users",
+        "/dashboard/users/manage"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Operator-only CRUD over the users table.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "help-portal",
+      "name": "Help and FAQ portal",
+      "status": "installed",
+      "aliases": [
+        "faq"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/help",
+        "app/dashboard/help",
+        "lib/help-portal",
+        "tests/help-portal.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/help",
+        "/dashboard/help",
+        "/dashboard/help/manage"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Published articles are public; drafts and management stay operator-only.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "api-keys",
+      "name": "Account API keys",
+      "status": "installed",
+      "aliases": [
+        "keys",
+        "tokens"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/api-keys",
+        "lib/api-keys",
+        "tests/api-keys.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/api-keys",
+        "/dashboard/api-keys/manage"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped API keys; secret values are shown only at issuance.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "branding",
+      "name": "Platform branding",
+      "status": "installed",
+      "aliases": [
+        "brand"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/branding",
+        "lib/branding",
+        "tests/branding.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/branding",
+        "/dashboard/branding/manage"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores optional platform branding overrides in platform_branding.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "referrals",
+      "name": "Referral program",
+      "status": "installed",
+      "aliases": [
+        "referral"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/referrals",
+        "app/r",
+        "lib/referrals",
+        "tests/referrals.test.mjs"
+      ],
+      "sharedHooks": [
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/referrals",
+        "/dashboard/referrals/manage",
+        "/r/[code]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "registration"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores owner-managed referral links and tracks clicks in referral_codes.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "email-sign-in",
+      "name": "Email-code sign-in",
+      "status": "installed",
+      "aliases": [
+        "email-code",
+        "magic-code"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/sign-in/code",
+        "lib/email-sign-in",
+        "tests/email-sign-in.test.mjs"
+      ],
+      "sharedHooks": [
+        "sign-in",
+        "environment-example"
+      ],
+      "routes": [
+        "/sign-in/code",
+        "/sign-in/code/submit"
+      ],
+      "packages": [
+        "nodemailer",
+        "@types/nodemailer"
+      ],
+      "environmentNames": [
+        "HACKZERO_SMTP_HOST",
+        "HACKZERO_SMTP_PORT",
+        "HACKZERO_SMTP_FROM",
+        "HACKZERO_SMTP_USER",
+        "HACKZERO_SMTP_PASSWORD"
+      ],
+      "requires": [
+        "database",
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores short-lived hashed one-time codes in email_sign_in_codes.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "passkeys",
+      "name": "Passkey sign-in and device management",
+      "status": "installed",
+      "aliases": [
+        "webauthn"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "app/dashboard/passkeys",
+        "app/sign-in/passkeys",
+        "lib/passkeys",
+        "public/passkeys.js",
+        "tests/passkeys.test.mjs"
+      ],
+      "sharedHooks": [
+        "sign-in",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/passkeys",
+        "/dashboard/passkeys/options",
+        "/dashboard/passkeys/register",
+        "/dashboard/passkeys/manage",
+        "/sign-in/passkeys/options",
+        "/sign-in/passkeys"
+      ],
+      "packages": [
+        "@simplewebauthn/server"
+      ],
+      "environmentNames": [],
+      "requires": [
+        "database",
+        "auth",
+        "registration"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores public WebAuthn ES256 credentials in passkey_credentials.",
       "verification": [
         "stack-smoke"
       ]

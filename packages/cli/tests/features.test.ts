@@ -39,6 +39,21 @@ function validExclusions(catalog: Catalog): string[][] {
 }
 
 describe("feature catalog", () => {
+  it("offers the same kit IDs and aliases for every stack", async () => {
+    const catalogs = await Promise.all(
+      STACK_IDS.map(async (stack) => (await project(stack)).catalog),
+    );
+    const kits = (catalog: Catalog) =>
+      Object.fromEntries(
+        catalog.features
+          .filter((feature) => feature.removable)
+          .map((feature) => [feature.id, [...feature.aliases].sort()]),
+      );
+    const [first, ...others] = catalogs;
+    assert.ok(first);
+    const expected = kits(first);
+    for (const catalog of others) assert.deepEqual(kits(catalog), expected);
+  });
   for (const stack of STACK_IDS) {
     it(`has a removal recipe for exactly the optional ${stack} features`, async () => {
       const { catalog } = await project(stack);
@@ -94,7 +109,7 @@ describe("feature selection", () => {
   it("adds requirements to an include list and keeps the base app", async () => {
     const { catalog } = await project("typescript");
     const selection = selectFeatures(catalog, { include: ["profile"] });
-    assert.deepEqual(selection.added.sort(), ["auth", "database"]);
+    assert.deepEqual(selection.added.sort(), ["auth"]);
     assert.ok(
       selection.kept.includes("auth") && selection.kept.includes("profile"),
     );
@@ -111,6 +126,8 @@ describe("feature selection", () => {
     const { catalog } = await project("django");
     const { removed } = selectFeatures(catalog, { include: [] });
     assert.deepEqual(removed, [
+      "passkeys",
+      "email-sign-in",
       "referrals",
       "registration",
       "branding",
@@ -164,7 +181,7 @@ describe("feature selection", () => {
     const { catalog: typescript } = await project("typescript");
     assert.throws(
       () => selectFeatures(typescript, { exclude: ["database"] }),
-      /requires database/,
+      /part of the typescript base app/,
     );
     assert.throws(
       () => selectFeatures(catalog, { include: [], exclude: [] }),
@@ -217,9 +234,9 @@ describe("selective generation", () => {
       target: "lean",
       cwd: parent,
       templateDir: await templates(),
-      features: { exclude: ["ai"] },
+      features: { exclude: ["ai", "email-sign-in"] },
     });
-    assert.deepEqual(result.removed, ["ai"]);
+    assert.deepEqual(result.removed.sort(), ["ai", "email-sign-in"]);
     const read = (path: string) => readFile(join(result.root, path), "utf8");
     const pkg = JSON.parse(await read("package.json")) as {
       dependencies: Record<string, string>;

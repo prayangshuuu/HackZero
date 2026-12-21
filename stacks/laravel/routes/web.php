@@ -21,8 +21,6 @@ Route::get('/health', fn () => response()->json(['status' => 'ok']))->withoutMid
 Route::middleware('guest')->group(function (): void {
     Route::view('/sign-in', 'auth.login')->name('login');
     Route::post('/sign-in', [SessionController::class, 'store'])->middleware('throttle:8,1')->name('login.store');
-    Route::view('/register', 'auth.register')->name('register');
-    Route::post('/register', [SessionController::class, 'register'])->middleware('throttle:8,1,register')->name('register.store');
     Route::post('/demo', [SessionController::class, 'demo'])->middleware('throttle:8,1')->name('demo');
 });
 
@@ -47,6 +45,7 @@ Route::middleware('auth')->group(function (): void {
 
 require __DIR__.'/account_webhooks.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/registration.php';
 require __DIR__.'/user_management.php';
 require __DIR__.'/help.php';
 require __DIR__.'/referrals.php';

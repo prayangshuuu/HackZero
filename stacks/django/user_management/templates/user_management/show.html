@@ -2,17 +2,17 @@
 {% block content %}
 <section class="panel">
   <p class="ua-kicker">Administration</p>
-  <h1>{{ account.get_full_name|default:account.username }}</h1>
+  <h1>{{ managed_user.get_full_name|default:managed_user.username }}</h1>
   {% if deletion_error %}<p role="alert">{{ deletion_error }}</p>{% endif %}
   <dl>
-    <dt>Username</dt><dd>{{ account.username }}</dd>
-    <dt>Email</dt><dd>{{ account.email }}</dd>
-    <dt>Role</dt><dd>{% if account.is_staff %}Staff{% else %}Member{% endif %}</dd>
-    <dt>Status</dt><dd>{% if account.is_active %}Active{% else %}Inactive{% endif %}</dd>
+    <dt>Username</dt><dd>{{ managed_user.username }}</dd>
+    <dt>Email</dt><dd>{{ managed_user.email }}</dd>
+    <dt>Role</dt><dd>{% if managed_user.is_staff %}Staff{% else %}Member{% endif %}</dd>
+    <dt>Status</dt><dd>{% if managed_user.is_active %}Active{% else %}Inactive{% endif %}</dd>
   </dl>
-  {% if account != user and not account.is_superuser %}
-    <a class="button outline" href="{% url 'user_management:edit' account.pk %}">Edit user</a>
-    <form method="post" action="{% url 'user_management:destroy' account.pk %}">
+  {% if managed_user != user and not managed_user.is_superuser %}
+    <a class="button outline" href="{% url 'user_management:edit' managed_user.pk %}">Edit user</a>
+    <form method="post" action="{% url 'user_management:destroy' managed_user.pk %}">
       {% csrf_token %}
       <label><input type="checkbox" name="confirm" value="1" required> Confirm permanent deletion of this account</label>
       <button class="outline">Delete user</button>

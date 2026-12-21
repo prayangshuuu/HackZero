@@ -14,7 +14,14 @@ description: Manage HackZero hackathon boilerplates and generated applications i
 ## Platform foundation
 
 - Use the owner's Unreleased Audio source as the design/layout reference when adapting its UI or platform workflows, but never ship Unreleased Audio brand names, store logos, or external `unreleasedaudio.com` links in public HackZero templates. Carry over the authorized layout and interaction states with HackZero branding. Implement the smallest working native version of each kit. Review shared assets before including them in a public template.
-- Keep the starter focused on authentication, member and admin dashboards, user management, account and security settings, system settings, maintenance, API keys, referrals, branding, help and FAQs, and support. Start generated apps blank. Ship each independent capability as an installable kit with explicit requirements, and keep retired workspace, project, file, notification, toolkit, billing and maps features out of the catalog.
+- Keep the starter focused on authentication, member and admin dashboards, user management, account and security settings, system settings, maintenance, API keys, referrals, branding, help and FAQs, and support. Keep retired workspace, project, file, notification, toolkit, billing and maps features out of the catalog.
+
+## Blank apps and kit parity
+
+- Every new app contains only the selected framework, landing screen, base layout and health check. This applies to interactive creation and new Flutter companions. Creation has no kit prompt or install option. Users opt in with `hackzero install` after creation. Adding required kits during an explicit installation is allowed.
+- Keep one public set of kit IDs across TypeScript, Django, Laravel and Flutter. Keep framework infrastructure out of the selectable catalog. Register each independent feature behind its own kit and declare the required kits explicitly.
+- Verify that each kit works after an independent install and that uninstall removes its routes and navigation while preserving applied migrations and stored data. Test client workflows against the real backend. Flutter may open an installed kit's web flow when the REST contract lacks that operation. Use the backend's actual URL and label the browser handoff.
+- Keep full templates as maintainer sources. Check the generated blank app, a selected installation, and uninstall/reinstall for every stack. Establish functional parity with workflow tests in addition to comparing catalogs.
 - Provide create, list/read, edit and delete or reset for resources managed by a kit when applicable. Treat logs as append-only, show credential values only at issuance, and authorize every operation at the server. Use provider-free demonstrations and never copy production data or credentials.
 
 ## Discover the target

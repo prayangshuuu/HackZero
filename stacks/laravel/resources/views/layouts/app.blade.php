@@ -25,7 +25,9 @@
                 @include('layouts.theme-toggle')
                 @if (Route::has('login'))
                     <a class="button outline" href="{{ route('login') }}">Sign in</a>
-                    <a class="button" href="{{ route('register') }}">Create account</a>
+                    @if (Route::has('register'))
+                        <a class="button" href="{{ route('register') }}">Create account</a>
+                    @endif
                 @endif
             </div>
         </nav>

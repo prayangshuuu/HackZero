@@ -15,3 +15,5 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=BACKE
 flutter analyze
 flutter test
 ```
+
+New Flutter projects start blank. Install the kits you need or sync them from a backend. Account workflows that use the backend’s web authentication open in the browser.

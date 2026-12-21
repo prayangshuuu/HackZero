@@ -32,7 +32,9 @@
         </div>
       </nav>
     </header>
+    {% if user.is_authenticated %}<div class="dashboard-shell">{% include "dashboard_navigation.html" %}{% endif %}
     <main id="main">{% block content %}{% endblock %}</main>
+    {% if user.is_authenticated %}</div>{% endif %}
     <footer class="site-footer">
       <div>
         <a class="brand" href="{% url 'home' %}">{{ brand_name|default:"HackZero" }}</a>

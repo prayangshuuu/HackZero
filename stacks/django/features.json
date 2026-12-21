@@ -137,6 +137,7 @@
         "templates/registration/login.html",
         "hackzero/test_accounts.py",
         "templates/dashboard.html",
+        "templates/dashboard_navigation.html",
         "templates/operator.html",
         "tokens"
       ],

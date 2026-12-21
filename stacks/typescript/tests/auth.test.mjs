@@ -31,10 +31,11 @@ test("member sessions enter their dashboard and cannot access the operator view"
   assert.match(session, /SameSite=lax/i);
   const cookie = session.split(";")[0];
   const headers = { Cookie: cookie };
-  assert.match(
-    await (await fetch(`${baseUrl}/dashboard`, { headers })).text(),
-    /Dashboard/,
-  );
+  const dashboard = await (
+    await fetch(`${baseUrl}/dashboard`, { headers })
+  ).text();
+  assert.match(dashboard, /Dashboard/);
+  assert.match(dashboard, /aria-label="Account navigation"/);
   assert.equal(
     (await fetch(`${baseUrl}/dashboard/admin`, { headers })).status,
     404,

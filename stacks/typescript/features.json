@@ -103,6 +103,7 @@
         "lib/form-request.ts",
         "proxy.ts",
         "app/dashboard/page.tsx",
+        "app/dashboard/layout.tsx",
         "app/dashboard/admin",
         "app/api/v1/auth",
         "app/api/v1/me",

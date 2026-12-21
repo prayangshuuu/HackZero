@@ -1,0 +1,9 @@
+<aside class="dashboard-sidebar">
+  <nav aria-label="Account navigation">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    {% if user.is_staff %}<a href="{% url 'operator' %}">Admin dashboard</a>{% endif %}
+    <a href="{% url 'account_profile:information' %}">Account settings</a>
+    <a href="{% url 'support_tickets:index' %}">Support tickets</a>
+    {% if user.is_staff %}<a href="{% url 'system_settings:index' %}">System settings</a>{% endif %}
+  </nav>
+</aside>

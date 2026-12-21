@@ -3,7 +3,7 @@
 {% block content %}
 <section class="dashboard-heading" aria-labelledby="dashboard-title">
   <h1 id="dashboard-title">Dashboard</h1>
-  <p>Signed in as <strong>{{ user.get_full_name|default:user.username }}</strong>.</p>
+  <p>Signed in as <strong>{% if user.has_usable_password %}{{ user.get_full_name|default:user.username }}{% elif user.is_staff %}Demo admin{% else %}Demo member{% endif %}</strong>.</p>
 </section>
 <section class="panel" aria-labelledby="account-actions">
   <h2 id="account-actions">Quick actions</h2>

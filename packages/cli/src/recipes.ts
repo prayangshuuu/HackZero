@@ -80,6 +80,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "app/dashboard/page.tsx",
         find: '  ["/dashboard/profile", "Account profile"],\n',
       },
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/profile", "Account settings"],\n',
+      },
     ],
     ai: [
       {
@@ -102,6 +106,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "app/dashboard/admin/page.tsx",
         find: '  ["/dashboard/settings", "System settings"],\n',
       },
+      {
+        path: "app/dashboard/layout.tsx",
+        find: '  ["/dashboard/settings", "System settings"],\n',
+      },
     ],
     "audit-logs": [
       {
@@ -116,6 +124,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     "support-tickets": [
       {
         path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/support", "Support tickets"],\n',
+      },
+      {
+        path: "app/dashboard/layout.tsx",
         find: '  ["/dashboard/support", "Support tickets"],\n',
       },
     ],
@@ -212,6 +224,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "templates/dashboard.html",
         find: '  <a class="button outline" href="{% url \'account_profile:information\' %}">Account settings</a>\n',
       },
+      {
+        path: "templates/dashboard_navigation.html",
+        find: "    <a href=\"{% url 'account_profile:information' %}\">Account settings</a>\n",
+      },
     ],
     auth: [
       {
@@ -264,6 +280,14 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "templates/home.html",
         find: '      <a class="button" href="{% url \'signin\' %}">Sign in</a>\n',
       },
+      {
+        path: "templates/base.html",
+        find: '    {% if user.is_authenticated %}<div class="dashboard-shell">{% include "dashboard_navigation.html" %}{% endif %}\n',
+      },
+      {
+        path: "templates/base.html",
+        find: "    {% if user.is_authenticated %}</div>{% endif %}\n",
+      },
     ],
     ai: [
       { path: "hackzero/settings/base.py", find: '    "ai",\n' },
@@ -294,6 +318,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "templates/operator.html",
         find: '  <a class="button outline" href="{% url \'system_settings:index\' %}">System settings</a>\n',
       },
+      {
+        path: "templates/dashboard_navigation.html",
+        find: "    {% if user.is_staff %}<a href=\"{% url 'system_settings:index' %}\">System settings</a>{% endif %}\n",
+      },
     ],
     "audit-logs": [
       { path: "hackzero/settings/base.py", find: '    "audit_logs",\n' },
@@ -323,6 +351,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "templates/dashboard.html",
         find: '  <a class="button outline" href="{% url \'support_tickets:index\' %}">Support tickets</a>\n',
+      },
+      {
+        path: "templates/dashboard_navigation.html",
+        find: "    <a href=\"{% url 'support_tickets:index' %}\">Support tickets</a>\n",
       },
     ],
   },

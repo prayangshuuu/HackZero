@@ -24,6 +24,7 @@ class AccountTests(TestCase):
         self.client.force_login(self.member)
         dashboard = self.client.get(reverse("dashboard"))
         self.assertContains(dashboard, "Quick actions")
+        self.assertContains(dashboard, 'aria-label="Account navigation"')
         self.assertNotContains(dashboard, "Admin dashboard")
         self.assertEqual(self.client.get(reverse("operator")).status_code, 403)
 

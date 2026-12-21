@@ -57,6 +57,7 @@ body {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   line-height: 1.6;
 }
 header.public-header {
@@ -209,6 +210,18 @@ input:not([type="hidden"]):not([type="checkbox"]), textarea, select {
 
 .dashboard-heading { margin-bottom: 1.5rem; }
 .dashboard-heading h1 { margin-bottom: .45rem; }
-.dashboard-heading p { margin: 0; color: var(--muted); }
+.dashboard-heading p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .dashboard-actions { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .dashboard-actions .button { justify-content: flex-start; border-radius: 1rem; }
+
+.dashboard-shell { width: 100%; }
+.dashboard-shell > main { margin-block: 0; }
+.dashboard-sidebar { padding: .75rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--line); background: var(--panel); }
+.dashboard-sidebar nav { display: flex; flex-wrap: wrap; gap: .375rem; }
+.dashboard-sidebar a { border-radius: .75rem; padding: .45rem .75rem; text-decoration: none; font-size: .875rem; font-weight: 600; }
+.dashboard-sidebar a:hover, .dashboard-sidebar a:focus-visible { background: var(--surface); }
+@media (min-width: 64rem) {
+  .dashboard-shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); max-width: 96rem; margin-inline: auto; }
+  .dashboard-sidebar { padding: 2rem 1.25rem; border-bottom: 0; border-right: 1px solid var(--line); }
+  .dashboard-sidebar nav { position: sticky; top: 6rem; flex-direction: column; }
+}

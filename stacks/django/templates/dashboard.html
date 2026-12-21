@@ -9,6 +9,7 @@
   <h2 id="account-actions">Quick actions</h2>
   <nav class="dashboard-actions" aria-label="Quick actions">
   <a class="button outline" href="{% url 'account_profile:information' %}">Account settings</a>
+  {% if user.has_usable_password %}<a class="button outline" href="{% url 'api_keys:index' %}">API keys</a>{% endif %}
   <a class="button outline" href="{% url 'support_tickets:index' %}">Support tickets</a>
   <a class="button outline" href="{% url 'ai:index' %}">AI RAG &amp; provider</a>
   {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Admin dashboard</a>{% endif %}

@@ -32,6 +32,9 @@ urlpatterns = [
     path("dashboard/operator/", accounts.operator_dashboard, name="operator"),
     path("dashboard/users/", include("user_management.urls")),
     path("dashboard/account/", include("account_profile.urls")),
+    path("help/", include("help_portal.urls")),
+    path("dashboard/api-keys/", include("api_keys.urls")),
+    path("dashboard/branding/", include("branding.urls")),
 ]
 
 handler404 = "hackzero.api.not_found"

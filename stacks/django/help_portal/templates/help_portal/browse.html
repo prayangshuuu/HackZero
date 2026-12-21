@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; FAQ | HackZero{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="help-title">
+  <h1 id="help-title">Help &amp; FAQ</h1>
+  <form class="actions" method="get">
+    <label for="help-query">Search articles</label>
+    <input type="search" id="help-query" name="q" value="{{ query }}" maxlength="100">
+    <button type="submit">Search</button>
+  </form>
+  <ul>
+    {% for article in page %}
+      <li><a href="{% url 'help_portal:article' article.slug %}">{{ article.title }}</a></li>
+    {% empty %}
+      <li>No articles found.</li>
+    {% endfor %}
+  </ul>
+  {% include "help_portal/pagination.html" %}
+</section>
+{% endblock %}

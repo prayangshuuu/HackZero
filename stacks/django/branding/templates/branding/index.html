@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Branding | {{ brand_name|default:"HackZero" }}{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="branding-title">
+  <h1 id="branding-title">Branding</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save branding</button>
+  </form>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" name="intent" value="reset" class="outline">Restore HackZero branding</button>
+  </form>
+</section>
+{% endblock %}

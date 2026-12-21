@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Help articles | HackZero{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="manage-help-title">
+  <h1 id="manage-help-title">Help articles</h1>
+  <a class="button" href="{% url 'help_portal:new' %}">Create article</a>
+  <ul>
+    {% for article in page %}
+      <li><a href="{% url 'help_portal:edit' article.pk %}">{{ article.title }}</a> · {% if article.published %}Published{% else %}Draft{% endif %}</li>
+    {% empty %}
+      <li>No articles yet.</li>
+    {% endfor %}
+  </ul>
+  {% include "help_portal/pagination.html" %}
+</section>
+{% endblock %}

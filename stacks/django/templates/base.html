@@ -5,15 +5,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFF8F3">
-    <title>{% block title %}HackZero{% endblock %}</title>
+    <title>{% block title %}{{ brand_name|default:"HackZero" }}{% endblock %}</title>
     <script src="{% static 'hackzero/site.js' %}"></script>
     <link rel="stylesheet" href="{% static 'hackzero/site.css' %}">
   </head>
-  <body>
+  <body{% if brand_accent %} style="--brand-accent: {{ brand_accent }}"{% endif %}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="public-header">
       <nav aria-label="Primary">
-        <a class="brand" href="{% url 'home' %}">HackZero</a>
+        <a class="brand" href="{% url 'home' %}">{{ brand_name|default:"HackZero" }}</a>
         <div class="actions">
           <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode" hidden>
             <svg class="mark-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -35,8 +35,9 @@
     <main id="main">{% block content %}{% endblock %}</main>
     <footer class="site-footer">
       <div>
-        <a class="brand" href="{% url 'home' %}">HackZero</a>
+        <a class="brand" href="{% url 'home' %}">{{ brand_name|default:"HackZero" }}</a>
         <div class="site-footer-links">
+          <a href="{% url 'help_portal:browse' %}">Help &amp; FAQ</a>
           <a href="{% url 'health' %}">System health</a>
           <a href="/api/v1/health">API v1</a>
         </div>

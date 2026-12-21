@@ -16,7 +16,7 @@ The Laravel UI uses Blade and the self-hosted Manrope, Coral, Floral White and J
 
 The Laravel auth kit includes account information and photo management, recent sign-ins and session controls, owner-scoped API tokens, and account webhooks. Web-issued tokens support explicit read and write permissions. Webhook subscriptions record the latest selected account event locally. Explicit remote delivery requires an exact HTTPS receiver and its public IPv4 address in server configuration. The transport pins the approved address and disables redirects. [OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html), [cURL address resolution](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html).
 
-Laravel's platform foundation uses independently installable kits for user management, API keys, passkeys, maintenance, branding, referrals, and the public help portal. The maintenance kit applies the system-settings flag to web requests and authenticated API requests. Passkey ceremonies use Laravel Passkeys, with its locked Composer packages removed from generated apps that omit the kit.
+Laravel's platform foundation uses independently installable kits for user management, API keys, passkeys, maintenance, branding, referrals, and the public help portal. The Laravel and Django maintenance kits apply the system-settings flag to web and API traffic and keep staff recovery and health checks available. Passkey ceremonies use Laravel Passkeys, with its locked Composer packages removed from generated apps that omit the kit. Django also ships independently installable user management, account profile, API keys, help, and branding kits.
 
 ## Feature manifests
 

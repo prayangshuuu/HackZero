@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | HackZero{% endblock %}
+{% block content %}
+<article class="panel">
+  <a href="{% url 'help_portal:browse' %}">Back to Help &amp; FAQ</a>
+  <h1>{{ article.title }}</h1>
+  {{ article.body|linebreaks }}
+</article>
+{% endblock %}

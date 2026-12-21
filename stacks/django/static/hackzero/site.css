@@ -79,7 +79,7 @@ nav form { margin: 0; }
 main { padding-block: clamp(2rem, 5vw, 3.5rem); }
 a { color: var(--ink); text-underline-offset: .2em; }
 .brand { color: var(--ink); font-weight: 800; text-decoration: none; letter-spacing: -.02em; font-size: 1.05rem; }
-.brand::after { content: "."; color: var(--coral); }
+.brand::after { content: "."; color: var(--brand-accent, var(--coral)); }
 h1 { margin: 0 0 1.15rem; font-size: clamp(2.2rem, 5.5vw, 4rem); line-height: 1.05; letter-spacing: -.04em; }
 h2 { font-size: 1.2rem; margin-top: 0; letter-spacing: -.015em; }
 p { line-height: 1.6; }
@@ -173,7 +173,7 @@ input:not([type="hidden"]):not([type="checkbox"]), textarea, select {
 }
 .auth-figure .auth-heading { margin: 1rem 0 0; font-size: 2rem; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .auth-figure .auth-lede { margin: .75rem 0 0; max-width: 38ch; color: color-mix(in srgb, #FFF8F3 82%, transparent); }
-.auth-arc { position: absolute; right: -9%; bottom: -19%; width: auto; height: 90%; color: #FF7F50; }
+.auth-arc { position: absolute; right: -9%; bottom: -19%; width: auto; height: 90%; color: var(--brand-accent, #FF7F50); }
 .auth-tiles { width: min(100%, 26rem); overflow: hidden; margin-top: 2rem; border-radius: 1.5rem; background: #FFF8F3; color: #343434; }
 .auth-tiles ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .auth-tiles li {

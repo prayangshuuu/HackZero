@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Sign in | HackZero{% endblock %}
+{% block title %}Sign in | {{ brand_name|default:"HackZero" }}{% endblock %}
 {% block content %}
 <div class="auth-grid">
   <section class="auth-panel" aria-labelledby="account-title">
@@ -43,7 +43,7 @@
       <path pathLength="1" d="M60 40 V230 A140 140 0 0 0 340 230 V40" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>
     </svg>
     <figcaption>
-      <p class="ua-kicker">HackZero</p>
+      <p class="ua-kicker">{{ brand_name|default:"HackZero" }}</p>
       <p class="auth-heading">Ship any MVP from one modular boilerplate.</p>
       <p class="auth-lede">Install account settings, admin tools and support as your app needs them.</p>
     </figcaption>

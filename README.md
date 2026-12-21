@@ -17,7 +17,7 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 - **Modular starter kits** (managed via `features.json` and the `hackzero` CLI):
   - **Core & UI**: `core`, `landing`, `health`, `ui`, `auth`
   - **Shared kits**: `system-settings`, `audit-logs`, `support-tickets`, `ai` (AI RAG & provider)
-  - **Stack-specific**: `database` (TypeScript); `profile` (TypeScript & Django); `user-management` (Django & Laravel); `help-portal`, `referrals`, `maintenance-mode`, `branding`, `api-keys`, `passkeys`, `email-sign-in` (Laravel)
+  - **Stack-specific**: `database` (TypeScript); `profile` (TypeScript & Django); `user-management`, `maintenance-mode`, `help-portal`, `api-keys`, `branding` (Django & Laravel); `referrals`, `passkeys`, `email-sign-in` (Laravel)
 
 ## Run locally
 

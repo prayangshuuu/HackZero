@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Manage API key | HackZero{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="manage-key-title">
+  <a href="{% url 'api_keys:index' %}">Back to API keys</a>
+  <h1 id="manage-key-title">Manage API key</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Rename key</button>
+  </form>
+  <form method="post" action="{% url 'api_keys:revoke' key.pk %}">
+    {% csrf_token %}
+    <button class="outline" type="submit">Revoke key</button>
+  </form>
+</section>
+{% endblock %}

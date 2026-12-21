@@ -102,6 +102,54 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
   },
   django: {
+    branding: [
+      { path: "hackzero/settings/base.py", find: '    "branding",\n' },
+      {
+        path: "hackzero/settings/base.py",
+        find: '                "branding.context.identity",\n',
+      },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/branding/", include("branding.urls")),\n',
+      },
+      {
+        path: "templates/operator.html",
+        find: '  {% if user.has_usable_password %}<a class="button outline" href="{% url \'branding:index\' %}">Branding</a>{% endif %}\n',
+      },
+    ],
+    "api-keys": [
+      { path: "hackzero/settings/base.py", find: '    "api_keys",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/api-keys/", include("api_keys.urls")),\n',
+      },
+      {
+        path: "templates/dashboard.html",
+        find: '  {% if user.has_usable_password %}<a class="button outline" href="{% url \'api_keys:index\' %}">API keys</a>{% endif %}\n',
+      },
+    ],
+    "help-portal": [
+      { path: "hackzero/settings/base.py", find: '    "help_portal",\n' },
+      {
+        path: "hackzero/urls.py",
+        find: '    path("help/", include("help_portal.urls")),\n',
+      },
+      {
+        path: "templates/base.html",
+        find: "          <a href=\"{% url 'help_portal:browse' %}\">Help &amp; FAQ</a>\n",
+      },
+      {
+        path: "templates/operator.html",
+        find: '  {% if user.has_usable_password %}<a class="button outline" href="{% url \'help_portal:manage\' %}">Help articles</a>{% endif %}\n',
+      },
+    ],
+    "maintenance-mode": [
+      { path: "hackzero/settings/base.py", find: '    "maintenance",\n' },
+      {
+        path: "hackzero/settings/base.py",
+        find: '    "maintenance.middleware.MaintenanceMiddleware",\n',
+      },
+    ],
     "user-management": [
       {
         path: "hackzero/urls.py",

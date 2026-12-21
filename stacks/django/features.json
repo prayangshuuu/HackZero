@@ -370,6 +370,125 @@
       "verification": [
         "stack-smoke"
       ]
+    },
+    {
+      "id": "maintenance-mode",
+      "name": "Maintenance mode",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "maintenance"
+      ],
+      "sharedHooks": [
+        "settings",
+        "middleware"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "system-settings"
+      ],
+      "conflicts": [],
+      "dataNotes": "Uses the existing system settings flag. Keeps health, authentication and staff recovery online.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "help-portal",
+      "name": "Help and FAQ portal",
+      "status": "installed",
+      "aliases": [
+        "faq"
+      ],
+      "removable": true,
+      "ownedPaths": [
+        "help_portal"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "footer",
+        "admin-navigation"
+      ],
+      "routes": [
+        "/help/",
+        "/help/articles/{slug}/",
+        "/help/manage/",
+        "/help/manage/new/",
+        "/help/manage/{id}/",
+        "/help/manage/{id}/delete/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores help articles and publication state. Applied migrations are retained.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "api-keys",
+      "name": "Account API key management",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "api_keys"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/api-keys/",
+        "/dashboard/api-keys/{id}/",
+        "/dashboard/api-keys/{id}/revoke/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Uses the token store owned by auth. Only token hashes are persisted.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "branding",
+      "name": "Branding customization",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "branding"
+      ],
+      "sharedHooks": [
+        "settings",
+        "urlconf",
+        "admin-navigation"
+      ],
+      "routes": [
+        "/dashboard/branding/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "system-settings"
+      ],
+      "conflicts": [],
+      "dataNotes": "Shares system settings. Restoring branding resets only its identity fields.",
+      "verification": [
+        "stack-smoke"
+      ]
     }
   ]
 }

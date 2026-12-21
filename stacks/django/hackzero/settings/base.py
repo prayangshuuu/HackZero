@@ -17,6 +17,10 @@ INSTALLED_APPS = [
     "ai",
     "user_management",
     "account_profile",
+    "maintenance",
+    "help_portal",
+    "api_keys",
+    "branding",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -25,6 +29,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "maintenance.middleware.MaintenanceMiddleware",
 ]
 TEMPLATES = [
     {
@@ -32,7 +37,10 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
-            "context_processors": ["django.contrib.auth.context_processors.auth"],
+            "context_processors": [
+                "django.contrib.auth.context_processors.auth",
+                "branding.context.identity",
+            ],
         },
     },
 ]

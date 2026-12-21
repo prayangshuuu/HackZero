@@ -10,6 +10,8 @@
   {% if user.has_usable_password %}<a class="button outline" href="{% url 'user_management:index' %}">Users</a>{% endif %}
   <a class="button outline" href="{% url 'system_settings:index' %}">System settings</a>
   <a class="button outline" href="{% url 'audit_logs:index' %}">Audit logs</a>
+  {% if user.has_usable_password %}<a class="button outline" href="{% url 'help_portal:manage' %}">Help articles</a>{% endif %}
+  {% if user.has_usable_password %}<a class="button outline" href="{% url 'branding:index' %}">Branding</a>{% endif %}
   <a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
   </nav>
 </section>

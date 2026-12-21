@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}API keys | HackZero{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="api-key-title">
+  <h1 id="api-key-title">API keys</h1>
+  {% if issued_key %}
+    <div role="status">
+      <p>Copy your new key now. It is displayed only once.</p>
+      <pre><code>{{ issued_key }}</code></pre>
+    </div>
+  {% endif %}
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create API key</button>
+  </form>
+</section>
+<section class="panel" aria-labelledby="issued-keys-title">
+  <h2 id="issued-keys-title">Your keys</h2>
+  <ul>
+    {% for key in keys %}
+      <li><a href="{% url 'api_keys:edit' key.pk %}">{{ key.label }}</a> · Expires {{ key.expires_at }}</li>
+    {% empty %}
+      <li>No API keys yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

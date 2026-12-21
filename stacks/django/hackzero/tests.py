@@ -1,7 +1,7 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 
-class SmokeTests(SimpleTestCase):
+class SmokeTests(TestCase):
     def test_landing(self):
         self.assertContains(self.client.get("/"), "HackZero")
         self.assertContains(self.client.get("/"), "Django / Python edition")

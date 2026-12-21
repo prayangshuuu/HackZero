@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{% if article %}Edit article{% else %}Create article{% endif %} | HackZero{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="article-title">
+  <a href="{% url 'help_portal:manage' %}">Back to help articles</a>
+  <h1 id="article-title">{% if article %}Edit article{% else %}Create article{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save article</button>
+  </form>
+  {% if article %}
+    <form method="post" action="{% url 'help_portal:delete' article.pk %}">
+      {% csrf_token %}
+      <button class="outline" type="submit">Delete article</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

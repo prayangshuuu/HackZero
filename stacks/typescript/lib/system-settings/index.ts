@@ -33,6 +33,21 @@ export interface SystemSettingsUpdate {
   };
 }
 
+const defaults = {
+  appName: "HackZero",
+  tagline: "Hackathon starter kit",
+  primaryColor: "#0f172a",
+  supportEmail: "support@hackzero.local",
+  maintenanceMode: false,
+  allowDemoAccess: true,
+  integrations: {
+    webhooksEnabled: false,
+    webhookUrl: "",
+    emailNotifications: true,
+    aiAssistantEnabled: true,
+  },
+};
+
 const ensureSettingsSchema = withSchema([
   `CREATE TABLE IF NOT EXISTS system_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -83,10 +98,10 @@ export async function getSystemSettings(): Promise<SystemSettings> {
       updated_at
     ) VALUES (1, ?, ?, ?, ?, 0, 1, 0, '', 1, 1, ?)`,
     args: [
-      "HackZero",
-      "Hackathon starter kit",
-      "#0f172a",
-      "support@hackzero.local",
+      defaults.appName,
+      defaults.tagline,
+      defaults.primaryColor,
+      defaults.supportEmail,
       now,
     ],
   });
@@ -170,4 +185,12 @@ export async function updateSystemSettings(
   }
 
   return next;
+}
+
+export async function restoreSystemSettings(actor: {
+  id: string;
+  name: string;
+  role: "admin" | "user";
+}) {
+  return updateSystemSettings(defaults, actor);
 }

@@ -21,6 +21,25 @@ export interface Edit {
  */
 export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
   typescript: {
+    "maintenance-mode": [
+      { path: "lib/api.ts", find: '  | "maintenance"\n' },
+      {
+        path: "lib/api-auth.ts",
+        find: 'import { maintenanceApplies } from "./maintenance";\n',
+      },
+      {
+        path: "lib/api-auth.ts",
+        find: '  if (\n    new URL(request.url).pathname !== "/api/v1/auth/token" &&\n    (await maintenanceApplies(user.role === "admin"))\n  ) {\n    const response = apiError(\n      503,\n      "maintenance",\n      "HackZero is undergoing maintenance.",\n    );\n    response.headers.set("Cache-Control", "no-store");\n    return { ok: false, response };\n  }\n',
+      },
+      {
+        path: "proxy.ts",
+        find: 'import { maintenanceApplies } from "./lib/maintenance";\n',
+      },
+      {
+        path: "proxy.ts",
+        find: '  if (await maintenanceApplies(session.role === "operator")) {\n    return new NextResponse(\n      "HackZero is undergoing maintenance. Try again later.",\n      {\n        status: 503,\n        headers: { "Cache-Control": "no-store" },\n      },\n    );\n  }\n',
+      },
+    ],
     auth: [
       {
         path: "app/page.tsx",

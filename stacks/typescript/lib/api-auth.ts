@@ -1,5 +1,6 @@
 import "server-only";
 import { apiError } from "./api";
+import { maintenanceApplies } from "./maintenance";
 import { readSession } from "./session";
 
 export interface ApiUser {
@@ -42,6 +43,18 @@ export async function requireApiUser(
       ok: false,
       response: apiError(403, "forbidden", "Admin access is required."),
     };
+  }
+  if (
+    new URL(request.url).pathname !== "/api/v1/auth/token" &&
+    (await maintenanceApplies(user.role === "admin"))
+  ) {
+    const response = apiError(
+      503,
+      "maintenance",
+      "HackZero is undergoing maintenance.",
+    );
+    response.headers.set("Cache-Control", "no-store");
+    return { ok: false, response };
   }
   return { ok: true, user };
 }

@@ -14,10 +14,26 @@ Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**,
 - **Free-tier-first & credential-free demo**: Every backend starts with SQLite locally, server-verified sessions, and demo member sign-in without external API keys. TypeScript admin sign-in uses a configured operator token.
 - **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. Laravel also includes registration, password recovery, email-code sign-in and passkeys.
 - **Shared REST API (`/api/v1`)**: `GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`, and endpoints for installed kits (`system-settings`, `audit-logs`, `support-tickets`, `ai`, etc.) defined in [contracts/openapi.json](contracts/openapi.json).
-- **Modular starter kits** (managed via `features.json` and the `hackzero` CLI):
-  - **Core & UI**: `core`, `landing`, `health`, `ui`, `auth`
-  - **Shared kits**: `system-settings`, `audit-logs`, `support-tickets`, `ai` (AI RAG & provider)
-  - **Stack-specific**: `database` (TypeScript); `profile` (TypeScript & Django); `user-management`, `maintenance-mode`, `help-portal`, `api-keys`, `branding` (Django & Laravel); `referrals`, `passkeys`, `email-sign-in` (Laravel)
+- **Base app modules** (`removable: false`, included in every blank `hackzero new` app): `core`, `landing`, `health`, `ui`.
+- **Installable starter kits** (`removable: true`, managed via `hackzero install` / `uninstall`):
+
+| Kit ID | Aliases | Description | Requires | TypeScript | Django | Laravel | Flutter |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `auth` | `dashboard` | Authentication, demo sessions, member & operator dashboards, `/api/v1/auth/token`, `/api/v1/me` | `ui` (`core`, `ui` on TS) | yes | yes | yes | yes |
+| `database` | — | Local SQLite & optional remote libSQL storage | `core` | yes | built in | built in | — |
+| `ai` | `rag`, `ai-rag` | Configurable AI provider & RAG workbench | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `system-settings` | `settings` | Platform-wide system settings CRUD | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `audit-logs` | `audit` | Append-only platform audit logs | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `support-tickets` | `tickets`, `support` | Support tickets & staff queue assignment | `auth` (`database`, `auth` on TS) | yes | yes | yes | yes |
+| `profile` | — | Account & security settings (display name on TS) | `auth` (`database`, `auth` on TS) | yes | yes | built in `auth` | — |
+| `user-management` | — | Admin user management CRUD | `auth` | — | yes | yes | — |
+| `maintenance-mode` | — | Platform maintenance mode toggle & bypass | `system-settings` | — | yes | yes | — |
+| `help-portal` | `faq` | Help & FAQ portal CRUD | `auth` | — | yes | yes | — |
+| `api-keys` | — | Scoped account API key management | `auth` | — | yes | yes | — |
+| `branding` | — | Platform branding customization | `system-settings` (Django) / `auth` (Laravel) | — | yes | yes | — |
+| `referrals` | — | Referral program & invite tracking | `auth` | — | — | yes | — |
+| `passkeys` | — | Passkey sign-in & device management | `auth` | — | — | yes | — |
+| `email-sign-in` | — | One-time email-code sign-in | `auth` | — | — | yes | — |
 
 ## Run locally
 
@@ -82,14 +98,41 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=BACKE
 
 ## CLI & maintainer tools
 
-- **CLI (`packages/cli`)**: Generates blank apps for a selected stack and installs/uninstalls starter kits cleanly from the bundled reference stacks:
-  ```sh
-  cd packages/cli
-  npm ci && npm run bundle && npm run build
-  node dist/cli.js new my-app --stack laravel
-  cd my-app && node ../dist/cli.js install auth
-  ```
-  See [packages/cli/README.md](packages/cli/README.md).
+### CLI (`packages/cli`)
+
+Build and run the CLI from a repository checkout:
+
+```sh
+cd packages/cli
+npm ci && npm run bundle && npm run build
+node dist/cli.js new my-app --stack laravel
+cd my-app && node ../dist/cli.js install auth
+```
+
+**Commands:**
+
+```sh
+hackzero new <directory> --stack <stack> [--with <kits>] [--flutter <dir>]
+hackzero list [-C <project>]
+hackzero list --stack <stack>
+hackzero install <kits...> [-C <project>] [--dry-run] [--flutter <dir>]
+hackzero uninstall <kits...> [-C <project>] [--dry-run] [--flutter <dir>]
+hackzero sync-flutter <dir> [-C <project>] [--dry-run]
+hackzero stacks
+```
+
+| Option | Description |
+| --- | --- |
+| `-s, --stack <stack>` | Stack (`typescript`, `django`, `laravel`, `flutter`) |
+| `--with <kits>` | Comma-separated kits to install during `new` |
+| `--flutter <dir>` | Sync kits with a companion Flutter app directory |
+| `-C, --dir <project>` | Target project directory for `list`, `install`, `uninstall`, `sync-flutter` (defaults to `.`) |
+| `--dry-run` | Preview changes for `install` or `uninstall` without modifying files |
+| `-h, --help` | Show CLI help |
+| `-v, --version` | Show CLI version |
+
+See [packages/cli/README.md](packages/cli/README.md) for full details.
+
 - **Supertrack skill**: Canonical instructions live at [skills/supertrack/SKILL.md](skills/supertrack/SKILL.md) (mirrored under `.agents/skills/` and `.claude/skills/`). Use `$supertrack` in Codex or `/supertrack` in Claude Code.
 - **Verification & quality gates**: Run `tests/verify_cli_e2e.py`, `tests/verify-typescript-isolation.mjs`, `tests/verify_django_isolation.py`, and `tests/verify_laravel_isolation.py` as documented in [docs/quality-gates.md](docs/quality-gates.md).
 

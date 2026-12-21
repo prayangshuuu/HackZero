@@ -9,6 +9,7 @@ export type ApiErrorCode =
   | "demo_disabled"
   | "not_found"
   | "method_not_allowed"
+  | "maintenance"
   | "rate_limited";
 
 export function apiError(status: number, code: ApiErrorCode, message: string) {

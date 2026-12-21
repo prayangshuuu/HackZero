@@ -169,7 +169,7 @@
     },
     {
       "id": "database",
-      "name": "Local and remote workspace database",
+      "name": "Local and remote application database",
       "status": "installed",
       "aliases": [],
       "removable": true,
@@ -374,6 +374,33 @@
       ],
       "conflicts": [],
       "dataNotes": "Stores support requests, queue status and staff ownership in support_tickets.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "maintenance-mode",
+      "name": "Maintenance mode",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "lib/maintenance",
+        "tests/maintenance.test.mjs"
+      ],
+      "sharedHooks": [
+        "api-auth",
+        "api-error-codes",
+        "dashboard-proxy"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "system-settings"
+      ],
+      "conflicts": [],
+      "dataNotes": "Uses the system settings flag to pause member dashboards and protected API requests.",
       "verification": [
         "stack-smoke"
       ]

@@ -5,7 +5,10 @@ import {
   redirectTo,
 } from "../../../../lib/form-request";
 import { getSession } from "../../../../lib/session";
-import { updateSystemSettings } from "../../../../lib/system-settings";
+import {
+  restoreSystemSettings,
+  updateSystemSettings,
+} from "../../../../lib/system-settings";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
@@ -20,6 +23,11 @@ export async function POST(request: Request) {
     return new NextResponse("Invalid form submission", { status: 400 });
   }
   const form = await request.formData();
+  const actor = { id: session.id, name: "Operator", role: "admin" } as const;
+  if (form.get("intent") === "reset") {
+    await restoreSystemSettings(actor);
+    return redirectTo("/dashboard/settings");
+  }
   const appName = String(form.get("appName") ?? "").trim();
   const tagline = String(form.get("tagline") ?? "").trim();
   const primaryColor = String(form.get("primaryColor") ?? "#0f172a").trim();
@@ -41,7 +49,7 @@ export async function POST(request: Request) {
         webhooksEnabled: form.get("webhooksEnabled") === "on",
       },
     },
-    { id: session.id, name: "Operator", role: "admin" },
+    actor,
   );
 
   return redirectTo("/dashboard/settings");

@@ -196,6 +196,11 @@ export default async function SystemSettingsPage({
             </div>
             <ActionButton type="submit">Save settings</ActionButton>
           </form>
+          <form action="/dashboard/settings/manage" method="post">
+            <ActionButton type="submit" name="intent" value="reset" secondary>
+              Restore defaults
+            </ActionButton>
+          </form>
         </Panel>
       )}
 

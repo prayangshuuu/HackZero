@@ -281,11 +281,11 @@ describe("TypeScript packages", () => {
     const root = await create("typescript", "cache");
     await writeFile(
       join(root, "tsconfig.tsbuildinfo"),
-      '{"root":["./app/dashboard/maps/page.tsx"]}',
+      '{"root":["./app/dashboard/profile/page.tsx"]}',
     );
-    await writeFile(join(root, "next-env.d.ts"), "// dashboard/maps\n");
-    const plan = await remove(root, ["maps"]);
-    assert.deepEqual(plan.features, ["maps"]);
+    await writeFile(join(root, "next-env.d.ts"), "// dashboard/profile\n");
+    const plan = await remove(root, ["profile"]);
+    assert.deepEqual(plan.features, ["profile"]);
   });
 
   it("uninstalls offline and reinstalls from the template's ranges", async () => {

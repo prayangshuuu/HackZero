@@ -7,7 +7,7 @@ attachTestServer(authEnvironment);
 
 test("landing and header link to the demo and dashboard", async () => {
   const html = await (await fetch(baseUrl)).text();
-  assert.match(html, /href="\/sign-in"[^>]*>Try the demo/);
+  assert.match(html, /href="\/sign-in"[^>]*>Sign in/);
   assert.match(html, /href="\/dashboard"[^>]*>Dashboard/);
 });
 
@@ -33,7 +33,7 @@ test("member sessions enter their dashboard and cannot access the operator view"
   const headers = { Cookie: cookie };
   assert.match(
     await (await fetch(`${baseUrl}/dashboard`, { headers })).text(),
-    /Demo workspace/,
+    /Dashboard/,
   );
   assert.equal(
     (await fetch(`${baseUrl}/dashboard/admin`, { headers })).status,
@@ -59,7 +59,7 @@ test("only the configured operator token grants operator access", async () => {
     headers: { Cookie: cookie },
   });
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Operator dashboard/);
+  assert.match(await response.text(), /Admin dashboard/);
 });
 
 test("cross-origin sign-in is rejected", async () => {
@@ -80,6 +80,10 @@ test("retired kits have no dashboard links or HTTP endpoints", async () => {
 
   for (const path of [
     "/dashboard/workspace",
+    "/dashboard/billing",
+    "/dashboard/maps",
+    "/api/v1/billing/plans",
+    "/api/v1/maps",
     "/dashboard/dashboards",
     "/dashboard/updates",
     "/dashboard/analytics",

@@ -1,7 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Operator dashboard | HackZero{% endblock %}
+{% block title %}Admin dashboard | HackZero{% endblock %}
 {% block content %}
-<h1>Operator dashboard</h1>
-<p>This workspace is available to Django staff accounts.</p>
-<a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+<section class="dashboard-heading" aria-labelledby="admin-title">
+  <h1 id="admin-title">Admin dashboard</h1>
+</section>
+<section class="panel" aria-labelledby="admin-actions">
+  <h2 id="admin-actions">Administration</h2>
+  <nav class="dashboard-actions" aria-label="Administration">
+  {% if user.has_usable_password %}<a class="button outline" href="{% url 'user_management:index' %}">Users</a>{% endif %}
+  <a class="button outline" href="{% url 'system_settings:index' %}">System settings</a>
+  <a class="button outline" href="{% url 'audit_logs:index' %}">Audit logs</a>
+  <a class="button outline" href="{% url 'dashboard' %}">Back to dashboard</a>
+  </nav>
+</section>
 {% endblock %}

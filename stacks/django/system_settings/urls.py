@@ -6,4 +6,5 @@ app_name = "system_settings"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("reset/", views.reset, name="reset"),
 ]

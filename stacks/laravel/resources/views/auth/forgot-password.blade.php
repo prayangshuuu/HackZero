@@ -13,7 +13,7 @@
     @csrf
     @include('auth.field', [
         'id' => 'email', 'label' => 'Email address', 'type' => 'email', 'autocomplete' => 'username',
-        'maxlength' => 254, 'placeholder' => 'you@unreleasedaudio.com', 'autofocus' => true,
+        'maxlength' => 254, 'placeholder' => 'you@hackzero.dev', 'autofocus' => true,
     ])
     <button type="submit" class="auth-submit">Send Reset Link</button>
 </form>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Users | HackZero{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="ua-kicker">Administration</p>
+  <h1>Users</h1>
+  <p>Invite and manage users, assign roles, and control platform access.</p>
+  <a class="button" href="{% url 'user_management:create' %}">Add user</a>
+</section>
+<section class="panel">
+  <form method="get" role="search">
+    <input type="search" name="search" value="{{ search }}" maxlength="100" placeholder="Name or email" aria-label="Search users">
+    <select name="role" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option value="staff"{% if role == 'staff' %} selected{% endif %}>Staff</option>
+      <option value="member"{% if role == 'member' %} selected{% endif %}>Members</option>
+    </select>
+    <button>Search</button>
+  </form>
+  <ul class="workspace-list">
+    {% for account in page %}
+      <li><a href="{% url 'user_management:show' account.pk %}">{{ account.username }}</a> · {{ account.email }} · {% if account.is_staff %}Staff{% else %}Member{% endif %}</li>
+    {% empty %}
+      <li>No users found.</li>
+    {% endfor %}
+  </ul>
+  <nav aria-label="Pagination">
+    {% if page.has_previous %}<a href="?search={{ search|urlencode }}&amp;role={{ role|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    {% if page.has_next %}<a href="?search={{ search|urlencode }}&amp;role={{ role|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

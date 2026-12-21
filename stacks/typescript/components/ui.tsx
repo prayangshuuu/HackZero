@@ -32,17 +32,10 @@ export function Page({
   return (
     <main
       id="main"
-      className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="rounded-3xl border border-[var(--ua-border)] bg-[var(--ua-panel)] p-6 sm:p-8">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest opacity-75">
-          <span
-            className="inline-block size-2 bg-[#FF7F50]"
-            aria-hidden="true"
-          />
-          HackZero
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {title}
         </h1>
         {subtitle && (

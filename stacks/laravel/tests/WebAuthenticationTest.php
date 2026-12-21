@@ -24,8 +24,8 @@ final class WebAuthenticationTest extends TestCase
     public function test_auth_pages_render_the_reference_artwork_and_link_to_password_recovery(): void
     {
         $this->get('/sign-in')->assertOk()->assertSee('auth/mark-jet.svg')
-            ->assertSee('auth/logo-spotify-label.png')->assertSee('Forgot it?');
-        $this->get('/register')->assertOk()->assertSee('Your first release')
+            ->assertSee('Ship any MVP from one modular boilerplate.')->assertSee('Forgot it?');
+        $this->get('/register')->assertOk()->assertSee('Your HackZero account')
             ->assertSee('data-auth-strength', false)->assertSee('data-auth-match', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Send Reset Link');
 

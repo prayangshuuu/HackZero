@@ -14,15 +14,14 @@
     ];
     $shortcuts = [
         ['route' => 'settings.index', 'title' => 'System settings', 'description' => 'Review platform configuration.', 'icon' => 'M4 7h16M4 17h16M8 4v6m8 4v6'],
-        ['route' => 'billing.index', 'title' => 'Billing & plans', 'description' => 'View your existing plans and invoices.', 'icon' => 'M3 7h18v11H3zM3 10h18M7 14h3'],
     ];
     $actions = array_filter($actions, fn ($action) => Route::has($action['route']));
     $shortcuts = array_filter($shortcuts, fn ($shortcut) => Route::has($shortcut['route']));
 @endphp
 <div class="dashboard-page">
     @include('dashboard.partials.hero', [
-        'eyebrow' => 'Workspace overview',
-        'heading' => 'Member workspace',
+        'eyebrow' => 'Account overview',
+        'heading' => 'Dashboard',
         'description' => 'Review your account and support activity.',
         'links' => [],
     ])
@@ -45,7 +44,7 @@
             @endif
             @if ($shortcuts)
                 <section class="dashboard-panel">
-                    <h2>Workspace shortcuts</h2>
+                    <h2>Account and settings</h2>
                     <p>Find account details and platform settings.</p>
                     <div class="dashboard-shortcuts">
                         @foreach ($shortcuts as $shortcut)

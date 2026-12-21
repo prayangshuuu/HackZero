@@ -1,39 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Dashboard | HackZero{% endblock %}
 {% block content %}
-<section class="panel" style="margin-bottom:1.5rem">
-  <p class="ua-kicker">{% if user.is_staff %}Platform overview{% else %}Your workspace{% endif %}</p>
-  <h1 style="margin-top:.6rem;margin-bottom:.4rem">Welcome back, {{ user.username }}</h1>
-  <p style="margin:0;opacity:.75">{% if user.is_staff %}Workspace, settings, billing and the platform, in one place.{% else %}Your workspace, kits, billing and help, in one place.{% endif %}</p>
+<section class="dashboard-heading" aria-labelledby="dashboard-title">
+  <h1 id="dashboard-title">Dashboard</h1>
+  <p>Signed in as <strong>{{ user.get_full_name|default:user.username }}</strong>.</p>
 </section>
-
-<div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));margin-bottom:1.5rem">
-  <section class="panel">
-    <p class="ua-kicker" style="margin:0 0 .75rem">Role</p>
-    <p style="font-size:1.5rem;font-weight:700;margin:0">{% if user.is_staff %}Operator{% else %}Member{% endif %}</p>
-    <p style="margin:.75rem 0 0;opacity:.65;font-size:.85rem">{% if user.is_staff %}Operator workspace{% else %}Member workspace{% endif %}</p>
-  </section>
-  <section class="panel">
-    <p class="ua-kicker" style="margin:0 0 .75rem">API Contract</p>
-    <p style="font-size:1.5rem;font-weight:700;margin:0">/api/v1</p>
-    <p style="margin:.75rem 0 0;opacity:.65;font-size:.85rem">Synced across all stacks</p>
-  </section>
-  <section class="panel">
-    <p class="ua-kicker" style="margin:0 0 .75rem">Edition</p>
-    <p style="font-size:1.5rem;font-weight:700;margin:0">Django</p>
-    <p style="margin:.75rem 0 0;opacity:.65;font-size:.85rem">Server-verified sessions</p>
-  </section>
-</div>
-
-<section class="panel" aria-labelledby="workspace-title">
-  <h2 id="workspace-title">{% if user.is_staff %}Quick actions &amp; Operator workspace{% else %}Quick actions &amp; Member workspace{% endif %}</h2>
-  <div class="actions">
-  <a class="button outline" href="{% url 'system_settings:index' %}">System settings</a>
-  {% if user.is_staff %}<a class="button outline" href="{% url 'audit_logs:index' %}">Audit logs</a>{% endif %}
+<section class="panel" aria-labelledby="account-actions">
+  <h2 id="account-actions">Quick actions</h2>
+  <nav class="dashboard-actions" aria-label="Quick actions">
+  <a class="button outline" href="{% url 'account_profile:information' %}">Account settings</a>
   <a class="button outline" href="{% url 'support_tickets:index' %}">Support tickets</a>
   <a class="button outline" href="{% url 'ai:index' %}">AI RAG &amp; provider</a>
-  <a class="button outline" href="{% url 'billing:index' %}">Billing &amp; plans</a>
-  {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Operator dashboard</a>{% endif %}
-  </div>
+  {% if user.is_staff %}<a class="button" href="{% url 'operator' %}">Admin dashboard</a>{% endif %}
+  </nav>
 </section>
 {% endblock %}

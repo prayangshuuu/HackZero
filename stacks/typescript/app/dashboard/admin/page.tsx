@@ -1,28 +1,29 @@
 import { ActionLink, Page, Panel } from "../../../components/ui";
 import { requireSession } from "../../../lib/session";
 
+const adminLinks: readonly (readonly [href: string, label: string])[] = [
+  ["/dashboard/settings", "System settings"],
+  ["/dashboard/audit-logs", "Audit logs"],
+];
+
 export default async function OperatorDashboard() {
   await requireSession("operator");
   return (
-    <Page
-      title="Operator dashboard"
-      subtitle="Administration controls limited to the configured operator."
-    >
-      <div className="grid gap-6 md:grid-cols-2">
+    <Page title="Admin dashboard">
+      {adminLinks.length > 0 && (
         <Panel title="Administration">
-          <p className="text-sm opacity-80">
-            Access is limited to the configured operator.
-          </p>
+          <nav aria-label="Administration" className="flex flex-wrap gap-3">
+            {adminLinks.map(([href, label]) => (
+              <ActionLink key={href} href={href} secondary>
+                {label}
+              </ActionLink>
+            ))}
+          </nav>
         </Panel>
-        <Panel title="Workspace">
-          <p className="text-sm opacity-80">
-            Return to the standard member workspace and installed starter kits.
-          </p>
-          <ActionLink href="/dashboard" secondary>
-            Dashboard
-          </ActionLink>
-        </Panel>
-      </div>
+      )}
+      <ActionLink href="/dashboard" secondary>
+        Dashboard
+      </ActionLink>
     </Page>
   );
 }

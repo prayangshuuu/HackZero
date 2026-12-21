@@ -105,7 +105,8 @@
       "removable": false,
       "ownedPaths": [
         "templates/base.html",
-        "static/hackzero/site.css"
+        "static/hackzero/site.css",
+        "static/hackzero/site.js"
       ],
       "sharedHooks": [
         "settings",
@@ -227,6 +228,7 @@
       ],
       "routes": [
         "/dashboard/settings/",
+        "/dashboard/settings/reset/",
         "/api/v1/settings"
       ],
       "packages": [],
@@ -308,41 +310,63 @@
       ]
     },
     {
-      "id": "billing",
-      "name": "Plans, subscriptions, and invoice history",
+      "id": "user-management",
+      "name": "Admin user management",
       "status": "installed",
-      "aliases": [
-        "plans",
-        "invoices"
-      ],
+      "aliases": [],
       "removable": true,
       "ownedPaths": [
-        "billing",
-        "templates/billing"
+        "user_management"
       ],
       "sharedHooks": [
+        "web-routes",
         "installed-apps",
-        "urlconf",
-        "api-urlconf",
         "dashboard-navigation"
       ],
       "routes": [
-        "/dashboard/billing/",
-        "/api/v1/billing/plans",
-        "/api/v1/billing/subscription",
-        "/api/v1/billing/invoices",
-        "/api/v1/billing/invoices/[id]"
+        "/dashboard/users/",
+        "/dashboard/users/create/",
+        "/dashboard/users/[pk]/",
+        "/dashboard/users/[pk]/edit/",
+        "/dashboard/users/[pk]/delete/"
       ],
       "packages": [],
-      "environmentNames": [
-        "STRIPE_SECRET_KEY",
-        "STRIPE_WEBHOOK_SECRET"
-      ],
+      "environmentNames": [],
       "requires": [
         "auth"
       ],
       "conflicts": [],
-      "dataNotes": "Stores per-owner subscriptions and invoices in billing_subscription and billing_invoice.",
+      "dataNotes": "Uses Django's native user records. No extra user or credential table.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Account and security settings",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "account_profile"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "installed-apps",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/account/",
+        "/dashboard/account/security/",
+        "/dashboard/account/delete/"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Uses Django's native user records. No extra user or credential table.",
       "verification": [
         "stack-smoke"
       ]

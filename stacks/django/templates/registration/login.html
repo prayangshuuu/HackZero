@@ -1,48 +1,63 @@
 {% extends "base.html" %}
 {% block title %}Sign in | HackZero{% endblock %}
 {% block content %}
-<div class="auth-split">
-  <section class="panel" aria-labelledby="account-title">
+<div class="auth-grid">
+  <section class="auth-panel" aria-labelledby="account-title">
     <p class="ua-kicker">Your account</p>
-    <h1 id="account-title" style="margin-top:.75rem">Sign in</h1>
-    <p>Use your Django account or continue with the demo workspace.</p>
+    <h1 id="account-title">Sign in</h1>
+    <p class="auth-lede">Use your Django account or continue with the demo account.</p>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button type="submit">Sign in</button>
+      <button type="submit" class="auth-submit">Sign in</button>
     </form>
     {% if demo_enabled %}
-      <hr style="border:0;border-top:1px solid var(--border);margin:1.5rem 0">
-      <p class="ua-label" id="demo-title" style="margin-bottom:.25rem">Demo accounts</p>
-      <p style="margin-top:0;font-size:.85rem;opacity:.8">Pick one to sign in instantly.</p>
-      <div style="display:grid;gap:.5rem">
-        <form method="post" action="{% url 'demo' %}" style="margin:0">
-          {% csrf_token %}
-          <input type="hidden" name="role" value="member">
-          <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
-            <span>Demo Member</span>
-            <span style="font-size:.8rem;opacity:.75">member@demo.local →</span>
-          </button>
-        </form>
-        <form method="post" action="{% url 'demo' %}" style="margin:0">
-          {% csrf_token %}
-          <input type="hidden" name="role" value="admin">
-          <button class="outline" type="submit" style="width:100%;justify-content:space-between;border-radius:1rem">
-            <span>Demo Admin</span>
-            <span style="font-size:.8rem;opacity:.75">admin@demo.local →</span>
-          </button>
-        </form>
+      <div class="auth-demo">
+        <p class="ua-kicker" id="demo-title">Demo accounts</p>
+        <p style="margin:.375rem 0 0;font-size:.8125rem;opacity:.8">Pick one to sign in instantly.</p>
+        <div class="auth-demo-choices">
+          <form method="post" action="{% url 'demo' %}" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="member">
+            <button type="submit">
+              <span>Demo Member</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <form method="post" action="{% url 'demo' %}" style="margin:0">
+            {% csrf_token %}
+            <input type="hidden" name="role" value="admin">
+            <button type="submit">
+              <span>Demo Admin</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
       </div>
     {% endif %}
   </section>
-  <aside class="auth-aside">
-    <p class="edition" style="margin:0">HackZero Workspace</p>
-    <div>
-      <h2 style="font-size:1.75rem;margin-bottom:.75rem">Ship any MVP from one modular boilerplate.</h2>
-      <p style="opacity:.8">System settings, billing, audit logs, support tickets, and configurable AI RAG — synced across TypeScript, Django, Laravel, and Flutter.</p>
+
+  <figure class="auth-figure">
+    <svg class="auth-arc" viewBox="28 8 344 394" fill="none" aria-hidden="true">
+      <path pathLength="1" d="M60 40 V230 A140 140 0 0 0 340 230 V40" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>
+    </svg>
+    <figcaption>
+      <p class="ua-kicker">HackZero</p>
+      <p class="auth-heading">Ship any MVP from one modular boilerplate.</p>
+      <p class="auth-lede">Install account settings, admin tools and support as your app needs them.</p>
+    </figcaption>
+    <div class="auth-tiles" aria-hidden="true">
+      <ul>
+        <li><strong>TypeScript</strong><span>Next.js</span></li>
+        <li><strong>Python</strong><span>Django</span></li>
+        <li><strong>PHP</strong><span>Laravel</span></li>
+        <li><strong>Mobile</strong><span>Flutter</span></li>
+        <li><strong>REST API</strong><span>/api/v1</span></li>
+        <li><strong>CLI Kits</strong><span>Modular</span></li>
+      </ul>
+      <p>Free-tier-first · Server-verified sessions</p>
     </div>
-    <p style="font-size:.8rem;opacity:.7;margin:0">Free-tier-first · Server-verified sessions</p>
-  </aside>
+  </figure>
 </div>
 {% endblock %}

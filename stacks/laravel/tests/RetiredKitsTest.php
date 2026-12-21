@@ -26,6 +26,8 @@ final class RetiredKitsTest extends TestCase
             ['GET', '/dashboard/tools/text'],
             ['GET', '/dashboard/dashboards'],
             ['GET', '/dashboard/workspace'],
+            ['GET', '/dashboard/billing'],
+            ['GET', '/api/v1/billing/plans'],
             ['POST', '/dashboard/workspace/projects'],
             ['GET', '/dashboard/workspace/files/1'],
             ['POST', '/dashboard/workspace/notifications/read'],
@@ -49,13 +51,13 @@ final class RetiredKitsTest extends TestCase
         $account = User::createDemo();
 
         $this->actingAs($account)->get('/dashboard')->assertOk()
-            ->assertSee('Member workspace')->assertDontSee('Projects, files and notifications')
+            ->assertSee('Account overview')->assertDontSee('Projects, files and notifications')
             ->assertDontSee('Workspace tools')->assertDontSee('Role dashboards');
 
         $account->is_staff = true;
         $account->save();
         $this->actingAs($account)->get('/dashboard/operator')->assertOk()
-            ->assertSee('System control panel')->assertDontSee('Total projects')
+            ->assertSee('Admin dashboard')->assertDontSee('Total projects')
             ->assertDontSee('Workspace tools')->assertDontSee('Role dashboards');
 
         foreach (['workspace_projects', 'workspace_files', 'workspace_notifications', 'toolkit_tasks'] as $table) {

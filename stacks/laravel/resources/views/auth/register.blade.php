@@ -15,7 +15,7 @@
     ])
     @include('auth.field', [
         'id' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'username',
-        'maxlength' => 254, 'placeholder' => 'you@unreleasedaudio.com',
+        'maxlength' => 254, 'placeholder' => 'you@hackzero.dev',
     ])
     @include('auth.field', [
         'id' => 'password', 'label' => 'Password', 'type' => 'password', 'autocomplete' => 'new-password',
@@ -28,7 +28,7 @@
     <div>
         <label class="auth-remember auth-terms" for="terms">
             <input type="checkbox" id="terms" name="terms" value="1" required @checked(old('terms')) @error('terms') aria-describedby="terms-error" @enderror>
-            <span>I agree to the <a href="https://unreleasedaudio.com/terms" target="_blank" rel="noopener noreferrer">terms</a> and <a href="https://unreleasedaudio.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</span>
+            <span>I agree to the terms and privacy notice.</span>
         </label>
         @error('terms')
             <p id="terms-error" class="auth-error" role="alert">{{ $message }}</p>

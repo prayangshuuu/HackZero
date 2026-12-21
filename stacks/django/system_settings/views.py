@@ -1,57 +1,63 @@
-import re
-
 from django.apps import apps
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
+from .forms import SystemSettingsForm
 from .models import SystemSettings
 
-HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+def can_manage(user):
+    return user.is_staff and user.has_usable_password()
 
 
-def _try_audit(user, changes):
+def record_change(user, action, changes):
     if not apps.is_installed("audit_logs"):
         return
     model = apps.get_model("audit_logs", "AuditLog")
     model.objects.create(
         actor_id=str(user.pk),
         actor_name=user.get_full_name() or user.get_username(),
-        actor_role="admin" if user.is_staff else "user",
-        action="settings.updated",
+        actor_role="admin",
+        action=f"settings.{action}",
         resource_type="system_settings",
         resource_id="1",
-        summary="Updated platform system settings",
+        summary=f"System settings {action}",
         changes=changes,
     )
 
 
 @login_required
+@require_http_methods(["GET", "HEAD", "POST"])
 def index(request):
     settings_obj = SystemSettings.get_solo()
+    manage = can_manage(request.user)
+    form = SystemSettingsForm(instance=settings_obj) if manage else None
     if request.method == "POST":
-        if not request.user.is_staff:
+        if not manage:
             return HttpResponseForbidden("Staff access required.")
-        app_name = request.POST.get("app_name", "").strip()
-        tagline = request.POST.get("tagline", "").strip()
-        primary_color = request.POST.get("primary_color", "#0f172a").strip()
-        support_email = request.POST.get("support_email", "").strip()
-        if app_name and HEX_COLOR.match(primary_color):
-            settings_obj.app_name = app_name[:80]
-            settings_obj.tagline = tagline[:160]
-            settings_obj.primary_color = primary_color
-            if support_email:
-                settings_obj.support_email = support_email[:254]
-            settings_obj.maintenance_mode = request.POST.get("maintenance_mode") == "on"
-            settings_obj.allow_demo_access = (
-                request.POST.get("allow_demo_access") == "on"
-            )
-            settings_obj.webhooks_enabled = request.POST.get("webhooks_enabled") == "on"
-            settings_obj.save()
-            _try_audit(request.user, {"appName": settings_obj.app_name})
-        return redirect("system_settings:index")
+        with transaction.atomic():
+            locked, _ = SystemSettings.objects.select_for_update().get_or_create(pk=1)
+            form = SystemSettingsForm(request.POST, instance=locked)
+            if form.is_valid():
+                form.save()
+                record_change(request.user, "updated", {"fields": form.changed_data})
+                return redirect("system_settings:index")
     return render(
         request,
         "system_settings/index.html",
-        {"settings_obj": settings_obj},
+        {"settings_obj": settings_obj, "form": form},
     )
+
+
+@login_required
+@require_POST
+def reset(request):
+    if not can_manage(request.user):
+        return HttpResponseForbidden("Staff access required.")
+    with transaction.atomic():
+        SystemSettings(pk=1).save()
+        record_change(request.user, "reset", {})
+    return redirect("system_settings:index")

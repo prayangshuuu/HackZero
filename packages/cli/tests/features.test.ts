@@ -98,7 +98,7 @@ describe("feature selection", () => {
     assert.ok(
       selection.kept.includes("auth") && selection.kept.includes("profile"),
     );
-    assert.ok(!selection.kept.includes("maps"));
+    assert.ok(!selection.kept.includes("ai"));
     const none = selectFeatures(catalog, { include: [] });
     assert.ok(
       none.kept.every(
@@ -111,7 +111,8 @@ describe("feature selection", () => {
     const { catalog } = await project("django");
     const { removed } = selectFeatures(catalog, { include: [] });
     assert.deepEqual(removed, [
-      "billing",
+      "profile",
+      "user-management",
       "support-tickets",
       "audit-logs",
       "system-settings",
@@ -145,6 +146,8 @@ describe("feature selection", () => {
         "updates",
         "tasks",
         "file-tools",
+        "billing",
+        "maps",
       ]) {
         assert.throws(
           () => selectFeatures(edition, { include: [kit] }),

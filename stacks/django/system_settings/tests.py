@@ -60,3 +60,34 @@ class SystemSettingsTests(TestCase):
         self.assertEqual(payload["appName"], "HackZero Pro")
         self.assertTrue(payload["maintenanceMode"])
         self.assertTrue(payload["integrations"]["webhooksEnabled"])
+
+    def test_settings_form_validates_and_only_real_staff_can_restore_defaults(self):
+        from .models import SystemSettings
+
+        users = get_user_model().objects
+        staff = users.create_user(
+            "settings-admin", password="a-test-password", is_staff=True
+        )
+        demo = users.create_user("settings-demo", is_staff=True)
+        url = "/dashboard/settings/"
+        reset = url + "reset/"
+        form = {
+            "app_name": "Custom name",
+            "primary_color": "red",
+            "support_email": "support@example.test",
+        }
+
+        self.client.force_login(staff)
+        self.assertContains(self.client.post(url, form), "Enter a valid value")
+        self.assertEqual(SystemSettings.get_solo().app_name, "HackZero")
+        form["primary_color"] = "#123456"
+        self.assertRedirects(self.client.post(url, form), url)
+        self.assertEqual(SystemSettings.get_solo().app_name, "Custom name")
+        self.assertEqual(self.client.get(reset).status_code, 405)
+
+        self.client.force_login(demo)
+        self.assertEqual(self.client.post(reset).status_code, 403)
+        self.assertEqual(self.client.post(url, form).status_code, 403)
+        self.client.force_login(staff)
+        self.assertRedirects(self.client.post(reset), url)
+        self.assertEqual(SystemSettings.get_solo().app_name, "HackZero")

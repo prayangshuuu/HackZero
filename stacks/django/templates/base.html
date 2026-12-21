@@ -4,27 +4,43 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF8F3">
     <title>{% block title %}HackZero{% endblock %}</title>
+    <script src="{% static 'hackzero/site.js' %}"></script>
     <link rel="stylesheet" href="{% static 'hackzero/site.css' %}">
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header>
+    <header class="public-header">
       <nav aria-label="Primary">
         <a class="brand" href="{% url 'home' %}">HackZero</a>
         <div class="actions">
-          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color mode" hidden>
+            <svg class="mark-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="mark-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>
+          </button>
           {% if user.is_authenticated %}
+            <a class="button outline" href="{% url 'dashboard' %}">Dashboard</a>
             <form method="post" action="{% url 'signout' %}">
               {% csrf_token %}
               <button class="outline" type="submit">Sign out</button>
             </form>
           {% else %}
             <a class="button outline" href="{% url 'signin' %}">Sign in</a>
+            <a class="button" href="{% url 'dashboard' %}">Dashboard</a>
           {% endif %}
         </div>
       </nav>
     </header>
     <main id="main">{% block content %}{% endblock %}</main>
+    <footer class="site-footer">
+      <div>
+        <a class="brand" href="{% url 'home' %}">HackZero</a>
+        <div class="site-footer-links">
+          <a href="{% url 'health' %}">System health</a>
+          <a href="/api/v1/health">API v1</a>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

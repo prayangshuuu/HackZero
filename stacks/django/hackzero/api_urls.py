@@ -9,7 +9,6 @@ KIT_URLS = [
     "audit_logs.api_urls",
     "support_tickets.api_urls",
     "ai.api_urls",
-    "billing.api_urls",
 ]
 
 urlpatterns = [

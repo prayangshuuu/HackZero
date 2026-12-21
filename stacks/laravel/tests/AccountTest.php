@@ -34,7 +34,7 @@ final class AccountTest extends TestCase
         $this->assertNull($user->password);
         $this->assertAuthenticatedAs($user);
 
-        $this->get('/dashboard')->assertOk()->assertSee('Member workspace');
+        $this->get('/dashboard')->assertOk()->assertSee('Account overview');
         $this->get('/dashboard/operator')->assertForbidden();
         $this->get('/sign-out')->assertMethodNotAllowed();
         $this->post('/sign-out')->assertRedirect('/');
@@ -58,8 +58,8 @@ final class AccountTest extends TestCase
         $this->post('/sign-in', ['email' => 'OPERATOR@example.test', 'password' => $password])
             ->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
-        $this->get('/dashboard')->assertOk()->assertSee('System control panel');
-        $this->get('/dashboard/operator')->assertOk()->assertSee('System control panel');
+        $this->get('/dashboard')->assertOk()->assertSee('Admin dashboard');
+        $this->get('/dashboard/operator')->assertOk()->assertSee('Admin dashboard');
     }
 
     public function test_operator_command_creates_staff_and_keeps_existing_accounts(): void

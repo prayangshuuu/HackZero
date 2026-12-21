@@ -42,7 +42,7 @@
         @csrf
         @include('auth.field', [
             'id' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'username',
-            'maxlength' => 254, 'placeholder' => 'you@unreleasedaudio.com', 'autofocus' => true,
+            'maxlength' => 254, 'placeholder' => 'you@hackzero.dev', 'autofocus' => true,
         ])
         <button type="submit" class="auth-submit">Email me a code</button>
     </form>

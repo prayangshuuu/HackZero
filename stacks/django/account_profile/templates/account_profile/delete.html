@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Delete account | HackZero{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="ua-kicker">Your account</p>
+  <h1>Delete account</h1>
+  {% include 'account_profile/nav.html' %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="outline">Delete account</button>
+  </form>
+</section>
+{% endblock %}

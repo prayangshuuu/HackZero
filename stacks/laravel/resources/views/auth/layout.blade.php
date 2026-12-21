@@ -17,20 +17,31 @@
 </head>
 <body class="auth-page" @if ($brandingColor = request()->attributes->get('platformBranding')?->accent) style="--platform-accent: {{ $brandingColor }}" @endif>
 @php
-    $brandSite = 'https://unreleasedaudio.com';
-    $links = ['#features' => 'Stores', '#how-it-works' => 'How it works', '#services' => 'Services', '#faqs' => 'FAQ', '#for-labels' => 'For labels'];
-    $footerLinks = ['/terms' => 'Terms of service', '/privacy' => 'Privacy policy', '/anti-fraud' => 'Anti-fraud and content', '/faqs' => 'Help'];
+    $links = [
+        route('home') => 'Overview',
+        url('/health') => 'Health',
+        url('/api/v1/health') => 'API v1',
+    ];
+    $footerLinks = [
+        route('home') => 'Home',
+        url('/health') => 'System health',
+        url('/api/v1/health') => 'API v1',
+    ];
+    if (Route::has('help.index')) {
+        $footerLinks[route('help.index')] = 'Help';
+    }
 @endphp
 <a class="skip" href="#main">Skip to content</a>
 <header class="auth-header">
     <nav aria-label="Primary">
         <a class="auth-brand" href="{{ route('home') }}" aria-label="{{ request()->attributes->get('platformBranding')?->name ?? config('app.name') }} home">
-            <img class="auth-mark-light" src="{{ asset('auth/mark-jet.svg') }}" width="32" height="32" alt="">
-            <img class="auth-mark-dark" src="{{ asset('auth/mark-coral.svg') }}" width="32" height="32" alt="">
+            <img class="auth-mark-light" src="{{ asset('auth/mark-jet.svg') }}" width="28" height="28" alt="">
+            <img class="auth-mark-dark" src="{{ asset('auth/mark-coral.svg') }}" width="28" height="28" alt="">
+            <span>{{ request()->attributes->get('platformBranding')?->name ?? config('app.name') }}<span style="color: var(--coral)">.</span></span>
         </a>
         <div class="auth-nav-links">
-            @foreach ($links as $anchor => $label)
-                <a href="{{ $brandSite.'/'.$anchor }}">{{ $label }}</a>
+            @foreach ($links as $href => $label)
+                <a href="{{ $href }}">{{ $label }}</a>
             @endforeach
         </div>
         <div class="auth-actions">
@@ -45,8 +56,8 @@
         </div>
     </nav>
     <div id="auth-mobile-nav" class="auth-mobile-nav" hidden>
-        @foreach ($links as $anchor => $label)
-            <a href="{{ $brandSite.'/'.$anchor }}">{{ $label }}</a>
+        @foreach ($links as $href => $label)
+            <a href="{{ $href }}">{{ $label }}</a>
         @endforeach
         <div class="auth-mobile-actions">@include('auth.navigation-actions')</div>
     </div>
@@ -62,12 +73,12 @@
 <footer class="auth-footer">
     <div>
         <nav aria-label="Footer">
-            @foreach ($footerLinks as $path => $label)
-                <a href="{{ $path === '/faqs' && Route::has('help.index') ? route('help.index') : $brandSite.$path }}">{{ $label }}</a>
+            @foreach ($footerLinks as $href => $label)
+                <a href="{{ $href }}">{{ $label }}</a>
             @endforeach
-            <a class="auth-support" href="mailto:hello@unreleasedaudio.com">hello@unreleasedaudio.com</a>
+            <span class="auth-support">Free-tier-first · Server-verified sessions</span>
         </nav>
-        <p>© {{ date('Y') }} Unreleased Audio, a division of Unreleased Audio LLC. All rights reserved.</p>
+        <p>© {{ date('Y') }} HackZero. Modular hackathon boilerplate across TypeScript, Django, Laravel &amp; Flutter.</p>
     </div>
 </footer>
 </body>

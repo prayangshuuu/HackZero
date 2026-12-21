@@ -24,31 +24,15 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     auth: [
       {
         path: "app/page.tsx",
-        find: '            <ActionLink href="/sign-in">Try the demo</ActionLink>\n',
+        find: '            <ActionLink href="/sign-in">Sign in</ActionLink>\n',
       },
       {
         path: "app/page.tsx",
-        find:
-          '          <Panel title="Demo workspace" heading="h3">\n' +
-          '            <p className="text-slate-300">\n' +
-          "              Start a private session without an account.\n" +
-          "            </p>\n" +
-          "          </Panel>\n" +
-          '          <Panel title="Role-based dashboard" heading="h3">\n' +
-          '            <p className="text-slate-300">\n' +
-          "              Server-side access checks protect member and operator routes.\n" +
-          "            </p>\n" +
-          "          </Panel>\n",
+        find: '          <Panel title="Demo sign-in" heading="h3">\n            <p className="text-sm leading-relaxed text-[var(--ua-muted)]">\n              Start a private session without an account.\n            </p>\n          </Panel>\n          <Panel title="Account and admin access" heading="h3">\n            <p className="text-sm leading-relaxed text-[var(--ua-muted)]">\n              Server-side access checks protect member and operator routes.\n            </p>\n          </Panel>\n',
       },
       {
         path: "components/site-header.tsx",
-        find:
-          "          <Link\n" +
-          '            className="rounded-full bg-[#FF7F50] px-4 py-1.5 text-[#343434] transition-colors hover:bg-[#FF9771]"\n' +
-          '            href="/dashboard"\n' +
-          "          >\n" +
-          "            Dashboard\n" +
-          "          </Link>\n",
+        find: '          <Link\n            className="inline-flex min-h-10 items-center rounded-full border border-[var(--ua-border)] bg-[var(--ua-panel)] px-4 py-2 transition-colors hover:border-[#FF7F50] hover:bg-[var(--ua-surface)]"\n            href="/sign-in"\n          >\n            Sign in\n          </Link>\n          <Link\n            className="inline-flex min-h-10 items-center rounded-full bg-[#FF7F50] px-4 py-2 text-[#343434] transition-colors hover:bg-[#FF9771]"\n            href="/dashboard"\n          >\n            Dashboard\n          </Link>\n',
       },
       {
         path: ".env.example",
@@ -90,21 +74,23 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "AI_API_URL=\nAI_API_KEY=\nAI_MODEL=\n",
       },
     ],
-    maps: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/maps", "Maps"],\n',
-      },
-    ],
     "system-settings": [
       {
         path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/settings", "System settings"],\n',
+      },
+      {
+        path: "app/dashboard/admin/page.tsx",
         find: '  ["/dashboard/settings", "System settings"],\n',
       },
     ],
     "audit-logs": [
       {
         path: "app/dashboard/page.tsx",
+        find: '  ["/dashboard/audit-logs", "Audit logs"],\n',
+      },
+      {
+        path: "app/dashboard/admin/page.tsx",
         find: '  ["/dashboard/audit-logs", "Audit logs"],\n',
       },
     ],
@@ -114,20 +100,30 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '  ["/dashboard/support", "Support tickets"],\n',
       },
     ],
-    billing: [
-      {
-        path: "app/dashboard/page.tsx",
-        find: '  ["/dashboard/billing", "Billing & plans"],\n',
-      },
-      {
-        path: ".env.example",
-        find:
-          "# Optional Stripe keys for billing. Leave blank for local demo billing.\n" +
-          "STRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\n",
-      },
-    ],
   },
   django: {
+    "user-management": [
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/users/", include("user_management.urls")),\n',
+      },
+      { path: "hackzero/settings/base.py", find: '    "user_management",\n' },
+      {
+        path: "templates/operator.html",
+        find: '  {% if user.has_usable_password %}<a class="button outline" href="{% url \'user_management:index\' %}">Users</a>{% endif %}\n',
+      },
+    ],
+    profile: [
+      {
+        path: "hackzero/urls.py",
+        find: '    path("dashboard/account/", include("account_profile.urls")),\n',
+      },
+      { path: "hackzero/settings/base.py", find: '    "account_profile",\n' },
+      {
+        path: "templates/dashboard.html",
+        find: '  <a class="button outline" href="{% url \'account_profile:information\' %}">Account settings</a>\n',
+      },
+    ],
     auth: [
       {
         path: "hackzero/urls.py",
@@ -173,20 +169,11 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "templates/base.html",
-        find:
-          "          <a href=\"{% url 'dashboard' %}\">Dashboard</a>\n" +
-          "          {% if user.is_authenticated %}\n" +
-          '            <form method="post" action="{% url \'signout\' %}">\n' +
-          "              {% csrf_token %}\n" +
-          '              <button class="outline" type="submit">Sign out</button>\n' +
-          "            </form>\n" +
-          "          {% else %}\n" +
-          '            <a class="button outline" href="{% url \'signin\' %}">Sign in</a>\n' +
-          "          {% endif %}\n",
+        find: '          {% if user.is_authenticated %}\n            <a class="button outline" href="{% url \'dashboard\' %}">Dashboard</a>\n            <form method="post" action="{% url \'signout\' %}">\n              {% csrf_token %}\n              <button class="outline" type="submit">Sign out</button>\n            </form>\n          {% else %}\n            <a class="button outline" href="{% url \'signin\' %}">Sign in</a>\n            <a class="button" href="{% url \'dashboard\' %}">Dashboard</a>\n          {% endif %}\n',
       },
       {
         path: "templates/home.html",
-        find: '      <a class="button" href="{% url \'signin\' %}">Open workspace</a>\n',
+        find: '      <a class="button" href="{% url \'signin\' %}">Sign in</a>\n',
       },
     ],
     ai: [
@@ -215,7 +202,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    "system_settings.api_urls",\n',
       },
       {
-        path: "templates/dashboard.html",
+        path: "templates/operator.html",
         find: '  <a class="button outline" href="{% url \'system_settings:index\' %}">System settings</a>\n',
       },
     ],
@@ -230,8 +217,8 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: '    "audit_logs.api_urls",\n',
       },
       {
-        path: "templates/dashboard.html",
-        find: '  {% if user.is_staff %}<a class="button outline" href="{% url \'audit_logs:index\' %}">Audit logs</a>{% endif %}\n',
+        path: "templates/operator.html",
+        find: '  <a class="button outline" href="{% url \'audit_logs:index\' %}">Audit logs</a>\n',
       },
     ],
     "support-tickets": [
@@ -247,21 +234,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "templates/dashboard.html",
         find: '  <a class="button outline" href="{% url \'support_tickets:index\' %}">Support tickets</a>\n',
-      },
-    ],
-    billing: [
-      { path: "hackzero/settings/base.py", find: '    "billing",\n' },
-      {
-        path: "hackzero/urls.py",
-        find: '    path("dashboard/billing/", include("billing.urls")),\n',
-      },
-      {
-        path: "hackzero/api_urls.py",
-        find: '    "billing.api_urls",\n',
-      },
-      {
-        path: "templates/dashboard.html",
-        find: '  <a class="button outline" href="{% url \'billing:index\' %}">Billing &amp; plans</a>\n',
       },
     ],
   },
@@ -504,7 +476,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       },
       {
         path: "resources/views/home.blade.php",
-        find: '            <a class="button" href="{{ route(\'login\') }}">Open workspace</a>\n',
+        find: '            <a class="button" href="{{ route(\'login\') }}">Sign in</a>\n',
       },
       {
         path: "config/hackzero.php",
@@ -698,54 +670,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find: "        ['route' => 'support.index', 'tag' => 'Support', 'title' => 'Support queue', 'description' => 'Review open and in-progress tickets.'],\n",
       },
     ],
-    billing: [
-      {
-        path: "resources/views/dashboard/operator.blade.php",
-        find: "        ['route' => 'billing.index', 'tag' => 'Account', 'title' => 'Billing & plans', 'description' => 'Review plans and invoices.'],\n",
-      },
-      {
-        path: "resources/views/layouts/sidebar.blade.php",
-        find: "            ['billing.index', 'Billing & plans'],\n",
-      },
-      {
-        path: "routes/web.php",
-        find: "use App\\Http\\Controllers\\BillingController;\n",
-      },
-      {
-        path: "routes/web.php",
-        find: "    Route::match(['get', 'post'], '/dashboard/billing', [BillingController::class, 'index'])->name('billing.index');\n",
-      },
-      {
-        path: "routes/api.php",
-        find: "use App\\Http\\Controllers\\Api\\BillingApiController;\n",
-      },
-      {
-        path: "routes/api.php",
-        find:
-          "\n    // billing\n" +
-          "    Route::get('/billing/plans', [BillingApiController::class, 'plans']);\n" +
-          "    Route::get('/billing/subscription', [BillingApiController::class, 'subscription']);\n" +
-          "    Route::post('/billing/subscription', [BillingApiController::class, 'subscribe']);\n" +
-          "    Route::get('/billing/invoices', [BillingApiController::class, 'invoices']);\n" +
-          "    Route::get('/billing/invoices/{id}', [BillingApiController::class, 'showInvoice']);\n",
-      },
-      {
-        path: "resources/views/dashboard/index.blade.php",
-        find: "        ['route' => 'billing.index', 'title' => 'Billing & plans', 'description' => 'View your existing plans and invoices.', 'icon' => 'M3 7h18v11H3zM3 10h18M7 14h3'],\n",
-      },
-      {
-        path: "config/hackzero.php",
-        find:
-          "    'billing' => [\n" +
-          "        'stripe_secret' => env('STRIPE_SECRET_KEY'),\n" +
-          "        'stripe_webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),\n" +
-          "    ],\n",
-      },
-      {
-        path: ".env.example",
-        find: "STRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\n",
-      },
-    ],
   },
   flutter: {
     auth: [
@@ -823,16 +747,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
       {
         path: "lib/screens/home_screen.dart",
         find: "      ('AI RAG', (_) => AiScreen(client: widget.client)),\n",
-      },
-    ],
-    billing: [
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "import 'billing_screen.dart';\n",
-      },
-      {
-        path: "lib/screens/home_screen.dart",
-        find: "      ('Billing', (_) => BillingScreen(client: widget.client)),\n",
       },
     ],
   },

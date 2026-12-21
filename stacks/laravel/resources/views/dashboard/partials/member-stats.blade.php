@@ -5,7 +5,7 @@
     $cards = array_filter($cards, fn ($card) => Route::has($card[0]));
 @endphp
 @if ($cards)
-    <div class="member-metrics" aria-label="Workspace totals">
+    <div class="member-metrics" aria-label="Account totals">
         @foreach ($cards as [$route, $label, $value])
             <a class="member-metric" href="{{ route($route) }}">
                 <span class="dashboard-label">{{ $label }}</span>

@@ -15,8 +15,8 @@
         <label>Email <input name="email" type="email" autocomplete="off" required maxlength="254" value="{{ old('email', $account?->email) }}"></label>
         <label>Role
             <select name="role">
-                <option value="member" @selected(old('role', $account?->is_staff ? 'staff' : 'member') === 'member')>Member</option>
-                <option value="staff" @selected(old('role', $account?->is_staff ? 'staff' : 'member') === 'staff')>Staff</option>
+                <option value="member" @selected(old('role', $account?->is_staff ? 'staff' : 'member') === 'member')>User</option>
+                <option value="staff" @selected(old('role', $account?->is_staff ? 'staff' : 'member') === 'staff')>Admin</option>
             </select>
         </label>
         <label>{{ $account ? 'New password (optional)' : 'Password' }}

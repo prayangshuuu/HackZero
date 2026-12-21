@@ -148,7 +148,8 @@
       "removable": false,
       "ownedPaths": [
         "components/ui.tsx",
-        "components/site-header.tsx"
+        "components/site-header.tsx",
+        "components/theme-toggle.tsx"
       ],
       "sharedHooks": [
         "app-layout",
@@ -274,36 +275,6 @@
       ]
     },
     {
-      "id": "maps",
-      "name": "OpenStreetMap coordinate preview",
-      "status": "installed",
-      "aliases": [],
-      "removable": true,
-      "ownedPaths": [
-        "app/dashboard/maps",
-        "app/api/v1/maps",
-        "tests/maps.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "stack-smoke"
-      ],
-      "routes": [
-        "/dashboard/maps",
-        "/api/v1/maps"
-      ],
-      "packages": [],
-      "environmentNames": [],
-      "requires": [
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Explicit browser request sends the selected location to OpenStreetMap. No coordinates stored by the app.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
       "id": "system-settings",
       "name": "Platform-wide system settings",
       "status": "installed",
@@ -403,48 +374,6 @@
       ],
       "conflicts": [],
       "dataNotes": "Stores support requests, queue status and staff ownership in support_tickets.",
-      "verification": [
-        "stack-smoke"
-      ]
-    },
-    {
-      "id": "billing",
-      "name": "Plans, subscriptions, and invoice history",
-      "status": "installed",
-      "aliases": [
-        "plans",
-        "invoices"
-      ],
-      "removable": true,
-      "ownedPaths": [
-        "lib/billing",
-        "app/dashboard/billing",
-        "app/api/v1/billing",
-        "tests/billing.test.mjs"
-      ],
-      "sharedHooks": [
-        "dashboard-navigation",
-        "environment-example"
-      ],
-      "routes": [
-        "/dashboard/billing",
-        "/dashboard/billing/manage",
-        "/api/v1/billing/plans",
-        "/api/v1/billing/subscription",
-        "/api/v1/billing/invoices",
-        "/api/v1/billing/invoices/[id]"
-      ],
-      "packages": [],
-      "environmentNames": [
-        "STRIPE_SECRET_KEY",
-        "STRIPE_WEBHOOK_SECRET"
-      ],
-      "requires": [
-        "database",
-        "auth"
-      ],
-      "conflicts": [],
-      "dataNotes": "Stores per-owner subscriptions and invoices in billing_subscriptions and billing_invoices.",
       "verification": [
         "stack-smoke"
       ]

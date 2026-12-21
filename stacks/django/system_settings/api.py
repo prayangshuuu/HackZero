@@ -1,43 +1,29 @@
 import re
 
-from django.apps import apps
+from django.db import transaction
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from hackzero.api import ApiError
 
 from .models import SystemSettings
+from .views import can_manage, record_change
 
 HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
-
-
-def _try_audit(user, changes):
-    if not apps.is_installed("audit_logs"):
-        return
-    model = apps.get_model("audit_logs", "AuditLog")
-    model.objects.create(
-        actor_id=str(user.pk),
-        actor_name=user.get_full_name() or user.get_username(),
-        actor_role="admin" if user.is_staff else "user",
-        action="settings.updated",
-        resource_type="system_settings",
-        resource_id="1",
-        summary="Updated platform system settings",
-        changes=changes,
-    )
 
 
 class SystemSettingsApi(APIView):
     def get(self, request):
         return Response({"settings": SystemSettings.get_solo().to_payload()})
 
+    @transaction.atomic
     def patch(self, request):
-        if not request.user.is_staff:
+        if not can_manage(request.user):
             raise ApiError(403, "forbidden", "Admin access is required.")
         data = request.data
         if not isinstance(data, dict):
             raise ApiError(400, "invalid_request", "A JSON object body is required.")
-        obj = SystemSettings.get_solo()
+        obj, _ = SystemSettings.objects.select_for_update().get_or_create(pk=1)
         changes = {}
         if "appName" in data:
             val = data["appName"]
@@ -106,5 +92,5 @@ class SystemSettingsApi(APIView):
                 obj.ai_assistant_enabled = integ["aiAssistantEnabled"]
             changes["integrations"] = integ
         obj.save()
-        _try_audit(request.user, changes)
+        record_change(request.user, "updated", changes)
         return Response({"settings": obj.to_payload()})

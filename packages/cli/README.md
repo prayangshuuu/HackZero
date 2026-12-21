@@ -58,7 +58,7 @@ node dist/cli.js list --stack django   # kits of a stack, outside a project
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- | -------- |
 | `auth` (sign-in, demo sessions, operator role, member and operator dashboards, plus `/api/v1/auth/token` and `/api/v1/me` in Django and Laravel; alias `dashboard`) | yes        | yes      | yes      |
 | `database` (libSQL storage used by the data kits)                                                                                                                   | yes        | built in | built in |
-| `profile`, `maps`, `ai`                                                                                                                                             | yes        |          |          |
+| `profile`, `ai`                                                                                                                                                     | yes        |          |          |
 | `ai`                                                                                                                                                                |            | yes      | yes      |
 
 `list` shows the base app, each kit as installed or available, what it requires and what needs it.

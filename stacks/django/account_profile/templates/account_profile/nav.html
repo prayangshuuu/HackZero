@@ -1,0 +1,5 @@
+<nav aria-label="Account settings">
+  <a href="{% url 'account_profile:information' %}">Account settings</a>
+  <a href="{% url 'account_profile:security' %}">Security settings</a>
+  {% if not user.is_staff %}<a href="{% url 'account_profile:delete' %}">Delete account</a>{% endif %}
+</nav>

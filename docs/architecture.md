@@ -8,7 +8,7 @@ TypeScript, Django, and Laravel all implement the shared REST contract in [the O
 
 TypeScript account profiles and other private records are scoped to the server-verified session owner. Local SQLite and optional remote libSQL share parameterized queries. Configure shared storage for persistent multi-instance deployments.
 
-The workspace, toolkit and role dashboards kits have been retired across all editions. Their original [Django migrations](migrations/django/) and [Laravel migrations](migrations/laravel/) are archived outside the active migration paths. Existing database records are preserved.
+The workspace, toolkit, role dashboards, billing and maps kits have been retired. Their original [Django migrations](migrations/django/) and [Laravel migrations](migrations/laravel/) are archived outside the active migration paths. Existing database records are preserved.
 
 Laravel's optional AI adapter uses the framework HTTP client with a fixed endpoint, timeouts, no redirects and a bounded response body.
 

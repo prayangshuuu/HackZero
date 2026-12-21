@@ -11,7 +11,7 @@
     <input type="hidden" name="token" value="{{ $token }}">
     @include('auth.field', [
         'id' => 'email', 'label' => 'Email address', 'type' => 'email', 'autocomplete' => 'username',
-        'value' => request()->query('email'), 'maxlength' => 254, 'placeholder' => 'you@unreleasedaudio.com', 'autofocus' => true,
+        'value' => request()->query('email'), 'maxlength' => 254, 'placeholder' => 'you@hackzero.dev', 'autofocus' => true,
     ])
     @include('auth.field', [
         'id' => 'password', 'label' => 'New password', 'type' => 'password', 'autocomplete' => 'new-password',

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AuditLogsController;
-use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SupportTicketsController;
@@ -44,7 +43,6 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/dashboard/support/{id}', [SupportTicketsController::class, 'editContent'])->whereNumber('id')->name('support.content');
     Route::delete('/dashboard/support/{id}', [SupportTicketsController::class, 'destroy'])->whereNumber('id')->name('support.destroy');
     Route::match(['get', 'post'], '/dashboard/ai', [AiController::class, 'index'])->name('ai.index');
-    Route::match(['get', 'post'], '/dashboard/billing', [BillingController::class, 'index'])->name('billing.index');
 });
 
 require __DIR__.'/account_webhooks.php';

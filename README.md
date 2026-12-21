@@ -1,16 +1,27 @@
 # HackZero
 
-Three standalone hackathon starters with a landing page and a JSON health endpoint at `/health`. Each starter runs locally without provider credentials.
+Modular hackathon boilerplates and starter kits across **Next.js (TypeScript)**, **Django (Python)**, **Laravel (PHP)**, and **Flutter (Dart)**. Each backend stack runs standalone without paid provider credentials, exposes a landing page and `/health` check, shares a unified **Manrope / Coral / Floral White / Jet** light & dark UI, and implements the shared `/api/v1` REST contract in [contracts/openapi.json](contracts/openapi.json).
 
-| Edition | Runtime | Lockfile |
-| --- | --- | --- |
-| Next.js 16 with TypeScript and Tailwind CSS | Node.js 24 or 26 with npm 11 | `stacks/typescript/package-lock.json` |
-| Django 5.2 LTS | Python 3.12–3.14 with uv | `stacks/django/uv.lock` |
-| Laravel 13 with Blade | PHP 8.3–8.5 with Composer 2.11.4 | `stacks/laravel/composer.lock` |
+| Edition | Runtime | Lockfile | Directory |
+| --- | --- | --- | --- |
+| Next.js 16 (TypeScript + Tailwind CSS) | Node.js 24 or 26 with npm 11 | `stacks/typescript/package-lock.json` | `stacks/typescript` |
+| Django 5.2 LTS (Python + DRF) | Python 3.12–3.14 with uv | `stacks/django/uv.lock` | `stacks/django` |
+| Laravel 13 (PHP + Blade) | PHP 8.3–8.5 with Composer 2.11.4 | `stacks/laravel/composer.lock` | `stacks/laravel` |
+| Flutter (Dart REST client) | Flutter 3.x / Dart 3.6+ | `stacks/flutter/pubspec.lock` | `stacks/flutter` |
+
+## Shared architecture & kits
+
+- **Free-tier-first & credential-free demo**: Every backend starts with SQLite locally, server-verified sessions, and demo member sign-in without external API keys. TypeScript admin sign-in uses a configured operator token.
+- **Unified UI**: All three web stacks use the self-hosted Manrope font, Coral (`#FF7F50`), Floral White (`#FFF8F3`), and Jet (`#343434`) palette with persisted light/dark mode toggles and split-screen sign-in layouts. Laravel also includes registration, password recovery, email-code sign-in and passkeys.
+- **Shared REST API (`/api/v1`)**: `GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`, and endpoints for installed kits (`system-settings`, `audit-logs`, `support-tickets`, `ai`, etc.) defined in [contracts/openapi.json](contracts/openapi.json).
+- **Modular starter kits** (managed via `features.json` and the `hackzero` CLI):
+  - **Core & UI**: `core`, `landing`, `health`, `ui`, `auth`
+  - **Shared kits**: `system-settings`, `audit-logs`, `support-tickets`, `ai` (AI RAG & provider)
+  - **Stack-specific**: `database` (TypeScript); `profile` (TypeScript & Django); `user-management` (Django & Laravel); `help-portal`, `referrals`, `maintenance-mode`, `branding`, `api-keys`, `passkeys`, `email-sign-in` (Laravel)
 
 ## Run locally
 
-### Next.js
+### Next.js (`stacks/typescript`)
 
 ```sh
 cd stacks/typescript
@@ -18,18 +29,14 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Use `npm run build` followed by `npm start` for a local production server. With a production build in place, `npm test` starts a separate server on a local port for smoke tests. For Vercel, select `stacks/typescript` as the project root and the Next.js preset. The included `vercel.json` runs `npm ci` and `npm run build`, and the stack supports Node.js 24 and 26.
+Open `http://localhost:3000` (and `/sign-in` for the demo session). Run `npm run build && npm test` to verify the production build and smoke/API tests.
 
-Open `/sign-in` for an isolated member demo. The optional operator dashboard needs two independently generated high-entropy values: a stable `HACKZERO_SESSION_KEY` and `HACKZERO_OPERATOR_TOKEN`. Keep the operator token unset on public demo instances. Without a session key, a single local server generates an ephemeral signing key. Vercel sign-in needs a generated, shared `HACKZERO_SESSION_KEY` of at least 32 bytes. Set `HACKZERO_ORIGIN` to the exact HTTPS origin for a fixed domain. Leave it empty to use the request host for preview URLs. Sessions expire after 30 minutes. Signing out clears the browser cookie. Rotate the session key to invalidate existing sessions.
+- **Vercel**: Select `stacks/typescript` as the project root with the Next.js preset (`vercel.json` runs `npm ci` and `npm run build`).
+- **Sessions & Operator access**: Set a 32+ byte `HACKZERO_SESSION_KEY` for persistent/Vercel deployments, and optionally `HACKZERO_OPERATOR_TOKEN` for operator sign-in (leave unset on public demos). Set `HACKZERO_ORIGIN` to the exact HTTPS origin on fixed domains.
+- **Database**: Defaults to the ignored `.hackzero.db` SQLite file; configure `HACKZERO_DATABASE_FILE` for a persistent volume or `HACKZERO_DATABASE_URL` + `HACKZERO_DATABASE_TOKEN` for libSQL.
+- **AI RAG & provider**: Uses local guidance by default. Optionally set `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` on the server (operator-selectable, capped at 25 provider calls per UTC day per database).
 
-From the dashboard, open **Account profile** to edit your display name. The local database defaults to the ignored `.hackzero.db` file. Configure `HACKZERO_DATABASE_FILE` for a persistent volume or use `HACKZERO_DATABASE_URL` and `HACKZERO_DATABASE_TOKEN` for a shared libSQL database. The no-credentials Vercel demo uses instance-local scratch storage. Configure shared storage to preserve edits across functions. Each new demo session creates a separate identity.
-
-**Files and notifications** stores up to 10 private files of 256 KiB each, displays recent activity, and supports a local email preview. To allow an operator to send a test message, configure the TLS SMTP host, login, sender, and fixed recipient listed in `stacks/typescript/.env.example`. The local preview never contacts an email provider.
-
-**Workspace chat** uses built-in local guidance by default. For optional OpenAI requests, set `OPENAI_API_KEY` and `HACKZERO_OPENAI_MODEL` on the server. Only the operator can select the provider mode, which sends recent messages to OpenAI and limits provider calls to 25 per UTC day per database. Local mode makes no provider calls.
-
-
-### Django
+### Django (`stacks/django`)
 
 ```sh
 cd stacks/django
@@ -38,13 +45,13 @@ uv run --locked python manage.py migrate
 uv run --locked python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000`. Run `uv run --locked python manage.py test` for tests. For production, use `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`. Supply a secret of at least 50 characters via `DJANGO_SECRET_KEY` and comma-separated hosts via `DJANGO_ALLOWED_HOSTS`. SQLite is configured for local development. Visit `/sign-in/` to start an isolated member demo, or use the `/api/v1` REST endpoints (`GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`) defined in [the OpenAPI contract](contracts/openapi.json) with bearer tokens. Use `uv run --locked python manage.py createsuperuser` for a local operator account. In production, run Django migrations against PostgreSQL before serving requests. Set `DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER`, and `DJANGO_DB_PASSWORD` for that database. The database connection uses `verify-full` SSL mode by default. Set `DJANGO_ALLOW_DEMO=1` to enable public demo sessions. Set `DJANGO_TRUST_PROXY_HTTPS=1` only behind a proxy that overwrites the incoming `X-Forwarded-Proto` header with the actual client scheme. Set `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1` and, if the domain meets the preload requirements, `DJANGO_HSTS_PRELOAD=1` only after validating HTTPS coverage for the host namespace.
+Open `http://127.0.0.1:8000` (and `/sign-in/` for the demo session). Run `uv run --locked python manage.py test` for tests.
 
+- **Staff accounts**: Create a local operator with `uv run --locked python manage.py createsuperuser`.
+- **Production**: Run `hackzero.wsgi:application` behind HTTPS with `DJANGO_SETTINGS_MODULE=hackzero.settings.production`, `DJANGO_SECRET_KEY` (50+ chars), `DJANGO_ALLOWED_HOSTS`, and PostgreSQL (`DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_NAME`, `DJANGO_DB_USER`, `DJANGO_DB_PASSWORD`, `verify-full` SSL by default). Set `DJANGO_ALLOW_DEMO=1` only if public demo sign-in is desired, `DJANGO_TRUST_PROXY_HTTPS=1` behind a trusted TLS proxy, and `DJANGO_HSTS_INCLUDE_SUBDOMAINS=1` / `DJANGO_HSTS_PRELOAD=1` only after validating HTTPS coverage.
+- **Standalone use**: Copy the tracked contents of `stacks/django` to an empty directory and run the setup commands above.
 
-To run Django on its own, copy the tracked contents of `stacks/django` to an empty directory and run the setup commands above from that directory. The project contains its own templates, static assets, migrations, and uv lockfile.
-
-
-### Laravel
+### Laravel (`stacks/laravel`)
 
 ```sh
 cd stacks/laravel
@@ -56,27 +63,42 @@ php artisan migrate
 php artisan serve
 ```
 
-Open `http://127.0.0.1:8000/sign-in` for the local demo, or use the `/api/v1` REST endpoints (`GET /api/v1/health`, `POST /api/v1/auth/token`, `DELETE /api/v1/auth/token`, `GET /api/v1/me`) defined in [the OpenAPI contract](contracts/openapi.json) with bearer tokens. Run `php artisan hackzero:operator operator@example.test` to create a staff account interactively. Laravel uses persistent database sessions and SQLite by default. Enable PHP PDO SQLite for local use. Run `composer test` to test against in-memory SQLite. The key is generated on your machine. For production, serve the `public/` directory with HTTPS, set `APP_ENV=production`, supply an application key using host-managed secrets, and configure `APP_URL` for the actual host. Apply migrations to the configured database. Existing local setups with `SESSION_DRIVER=array` use the database session driver outside tests. Production demo sessions are opt-in with `HACKZERO_DEMO=true`. Blade renders the landing page without frontend build tooling.
+Open `http://127.0.0.1:8000/sign-in` (or another port with `--port=8002`). Run `composer test` to test against in-memory SQLite.
 
-Laravel **AI RAG & provider** supports local chat without provider credentials. Staff can configure an optional provider on the server. The app does not retain chat prompts.
+- **Staff accounts**: Create a staff account interactively with `php artisan hackzero:operator operator@example.test`.
+- **Production**: Serve `public/` over HTTPS with `APP_ENV=production`, a host-managed `APP_KEY`, and `APP_URL`. Demo sign-in is opt-in in production via `HACKZERO_DEMO=true`.
+- **AI RAG & provider**: Supports local mode without provider credentials; staff can configure an optional server-side provider.
+- **Standalone use**: Copy `stacks/laravel` on its own and run the setup commands above.
 
-The Laravel directory is a standalone Composer project. Copy `stacks/laravel` on its own and run the setup commands above. For CLI-generated projects, use `hackzero uninstall ai` to remove the optional chat kit. `tests/verify_laravel_isolation.py` tests the standalone chat removal and restoration.
-
-## Flutter
-
-Prerequisites: Flutter 3.x / Dart 3.6+. Run from `stacks/flutter`:
+### Flutter (`stacks/flutter`)
 
 ```sh
+cd stacks/flutter
 flutter pub get
 flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000 --dart-define=BACKEND_STACK=django
 ```
 
-`stacks/flutter` is a REST-API-backed Flutter client implementing the shared [OpenAPI contract](contracts/openapi.json) for whichever backend stack (`typescript`, `django`, or `laravel`) you target. Run `flutter analyze` and `flutter test` inside `stacks/flutter` to verify. Pair a Flutter app with a backend using `--flutter <dir>` during `hackzero new`, `install`, or `uninstall`, or run `hackzero sync-flutter <flutter-dir> -C <backend-dir>`.
+`stacks/flutter` is a REST client implementing [contracts/openapi.json](contracts/openapi.json) for whichever backend stack (`typescript`, `django`, or `laravel`) you target. Run `flutter analyze` and `flutter test` inside `stacks/flutter` to verify. Pair or sync a Flutter app with a backend using `hackzero new ... --flutter <dir>` or `hackzero sync-flutter <flutter-dir> -C <backend-dir>`.
 
-## Maintainer tools
+## CLI & maintainer tools
 
-Supertrack is bundled at `skills/supertrack/SKILL.md`. Use `$supertrack` in Codex or `/supertrack` in Claude Code. The project discovery copies under `.agents/skills/` and `.claude/skills/` must match the canonical file byte-for-byte.
+- **CLI (`packages/cli`)**: Generates blank apps for a selected stack and installs/uninstalls starter kits cleanly from the bundled reference stacks:
+  ```sh
+  cd packages/cli
+  npm ci && npm run bundle && npm run build
+  node dist/cli.js new my-app --stack laravel
+  cd my-app && node ../dist/cli.js install auth
+  ```
+  See [packages/cli/README.md](packages/cli/README.md).
+- **Supertrack skill**: Canonical instructions live at [skills/supertrack/SKILL.md](skills/supertrack/SKILL.md) (mirrored under `.agents/skills/` and `.claude/skills/`). Use `$supertrack` in Codex or `/supertrack` in Claude Code.
+- **Verification & quality gates**: Run `tests/verify_cli_e2e.py`, `tests/verify-typescript-isolation.mjs`, `tests/verify_django_isolation.py`, and `tests/verify_laravel_isolation.py` as documented in [docs/quality-gates.md](docs/quality-gates.md).
 
-HackZero hands out blank apps and installable starter kits. The local CLI creates a blank app for one stack, then installs kits such as `auth` into it: `cd packages/cli && npm ci && npm run bundle && npm run build && node dist/cli.js new my-app --stack laravel`, then `node ../dist/cli.js install auth` inside `my-app`. The stacks in this repository are the full reference apps that every kit comes from. The CLI is not published to npm. See the [CLI guide](packages/cli/README.md). `tests/verify_cli_e2e.py` creates a blank app for each stack, installs, uninstalls and reinstalls every kit, and runs the stack's gates at each step.
+## Documentation
 
-See [architecture](docs/architecture.md), [quality gates](docs/quality-gates.md), [the OpenAPI contract](contracts/openapi.json), and [contributing](CONTRIBUTING.md). The license remains a release decision for the owner.
+- [Architecture](docs/architecture.md)
+- [Quality gates](docs/quality-gates.md)
+- [OpenAPI contract](contracts/openapi.json)
+- [CLI guide](packages/cli/README.md)
+- [Contributing](CONTRIBUTING.md)
+
+The license remains a release decision for the owner.

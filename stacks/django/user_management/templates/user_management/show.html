@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel">
+  <p class="ua-kicker">Administration</p>
+  <h1>{{ account.get_full_name|default:account.username }}</h1>
+  {% if deletion_error %}<p role="alert">{{ deletion_error }}</p>{% endif %}
+  <dl>
+    <dt>Username</dt><dd>{{ account.username }}</dd>
+    <dt>Email</dt><dd>{{ account.email }}</dd>
+    <dt>Role</dt><dd>{% if account.is_staff %}Staff{% else %}Member{% endif %}</dd>
+    <dt>Status</dt><dd>{% if account.is_active %}Active{% else %}Inactive{% endif %}</dd>
+  </dl>
+  {% if account != user and not account.is_superuser %}
+    <a class="button outline" href="{% url 'user_management:edit' account.pk %}">Edit user</a>
+    <form method="post" action="{% url 'user_management:destroy' account.pk %}">
+      {% csrf_token %}
+      <label><input type="checkbox" name="confirm" value="1" required> Confirm permanent deletion of this account</label>
+      <button class="outline">Delete user</button>
+    </form>
+  {% endif %}
+  <a href="{% url 'user_management:index' %}">All users</a>
+</section>
+{% endblock %}

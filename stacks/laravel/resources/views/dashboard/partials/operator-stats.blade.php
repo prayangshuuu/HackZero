@@ -4,7 +4,7 @@
     $taskIcon = 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2';
     $cards = [
         ['dashboard', 'Total accounts', $operator['users'], $usersIcon, 'primary', 'Registered', false],
-        ['dashboard', 'Staff accounts', $operator['staff'], $usersIcon, 'neutral', 'Operators', false],
+        ['dashboard', 'Admin accounts', $operator['staff'], $usersIcon, 'neutral', 'Admins', false],
         ['support.index', 'Support queue', $operator['openTickets'], $taskIcon, 'warning', 'View queue', true],
         ['audit_logs.index', 'Audit events', $operator['auditEvents'], $fileIcon, 'warning', 'View logs', true],
     ];

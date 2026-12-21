@@ -10,7 +10,6 @@ import 'system_settings_screen.dart';
 import 'audit_logs_screen.dart';
 import 'support_tickets_screen.dart';
 import 'ai_screen.dart';
-import 'billing_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.client});
@@ -50,7 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ('Audit Logs', (_) => AuditLogsScreen(client: widget.client)),
       ('Support Tickets', (_) => SupportTicketsScreen(client: widget.client)),
       ('AI RAG', (_) => AiScreen(client: widget.client)),
-      ('Billing', (_) => BillingScreen(client: widget.client)),
     ];
 
     return Scaffold(
@@ -64,10 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('YOUR WORKSPACE',
-                      style: Theme.of(context).textTheme.labelLarge),
-                  const SizedBox(height: 4),
-                  Text('Welcome back',
+                  Text('Dashboard',
                       style: Theme.of(context).textTheme.headlineMedium),
                   const SizedBox(height: 6),
                   Row(

@@ -23,8 +23,8 @@ class AccountTests(TestCase):
 
         self.client.force_login(self.member)
         dashboard = self.client.get(reverse("dashboard"))
-        self.assertContains(dashboard, "Member workspace")
-        self.assertNotContains(dashboard, "Operator dashboard")
+        self.assertContains(dashboard, "Quick actions")
+        self.assertNotContains(dashboard, "Admin dashboard")
         self.assertEqual(self.client.get(reverse("operator")).status_code, 403)
 
     def test_native_sign_in_checks_credentials_and_restricts_redirects(self):
@@ -44,7 +44,7 @@ class AccountTests(TestCase):
             },
         )
         self.assertRedirects(response, reverse("dashboard"))
-        self.assertContains(self.client.get(reverse("operator")), "Operator dashboard")
+        self.assertContains(self.client.get(reverse("operator")), "Admin dashboard")
 
     def test_demo_is_private_and_requires_csrf(self):
         first = Client(enforce_csrf_checks=True)
@@ -98,6 +98,8 @@ class AccountTests(TestCase):
         for path in (
             "/dashboard/dashboards/",
             "/dashboard/workspace/",
+            "/dashboard/billing/",
+            "/api/v1/billing/plans",
             "/dashboard/tools/",
             "/api/v1/dashboards/user",
             "/api/v1/workspace/projects",

@@ -23,7 +23,6 @@
 
     $sections['Account'] = [
             ['referrals.index', 'Referral program', 'referrals.*'],
-            ['billing.index', 'Billing & plans'],
     ];
 @endphp
 

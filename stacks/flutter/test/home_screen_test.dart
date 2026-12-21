@@ -17,7 +17,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('API healthy'), findsOneWidget);
-    for (final label in ['Workspace', 'Role Dashboards', 'Toolkit']) {
+    expect(find.text('Dashboard'), findsOneWidget);
+    for (final label in [
+      'Workspace',
+      'Role Dashboards',
+      'Toolkit',
+      'Billing'
+    ]) {
       expect(find.widgetWithText(OutlinedButton, label), findsNothing);
     }
   });

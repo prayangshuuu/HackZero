@@ -15,7 +15,8 @@ INSTALLED_APPS = [
     "audit_logs",
     "support_tickets",
     "ai",
-    "billing",
+    "user_management",
+    "account_profile",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Account settings | HackZero{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="ua-kicker">Your account</p>
+  <h1>Account settings</h1>
+  <p>Manage your profile information.</p>
+  {% include 'account_profile/nav.html' %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Save changes</button>
+  </form>
+</section>
+{% endblock %}

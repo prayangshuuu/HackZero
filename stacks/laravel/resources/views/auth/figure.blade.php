@@ -3,16 +3,16 @@
         <path pathLength="1" d="M60 40 V230 A140 140 0 0 0 340 230 V40" stroke="currentColor" stroke-width="64" stroke-linecap="round"/>
     </svg>
     <figcaption>
-        <p class="auth-label">{{ $registering ? 'Start free' : 'Welcome back' }}</p>
+        <p class="auth-label">{{ $registering ? 'Start free' : 'HackZero' }}</p>
         @php
-            $headline = $registering ? 'Put your first track out.' : 'Pick up where you left off.';
+            $headline = $registering ? 'Set up your account in minutes.' : 'Ship any MVP from one modular boilerplate.';
         @endphp
         <p class="auth-heading" aria-label="{{ $headline }}">
             @foreach (explode(' ', $headline) as $index => $word)
                 <span style="--word: {{ $index }}" aria-hidden="true">{{ $word }}</span>{{ ' ' }}
             @endforeach
         </p>
-        <p class="auth-lede">{{ $registering ? 'Upload once, split it fairly, get paid. No card needed.' : 'Your releases, splits and payouts are right where you left them.' }}</p>
+        <p class="auth-lede">{{ $registering ? 'Pick your stack, install only the kits you need, and deploy anywhere.' : 'Install account settings, admin tools and support as your app needs them.' }}</p>
     </figcaption>
     @if ($registering)
         <div class="auth-profile" aria-hidden="true">
@@ -22,7 +22,7 @@
                     <span data-profile-initial hidden></span>
                 </span>
                 <div>
-                    <span class="auth-label">Artist</span>
+                    <span class="auth-label">Builder</span>
                     <strong data-profile-name>Your name here</strong>
                     <span class="auth-small">Joined today</span>
                 </div>
@@ -34,12 +34,12 @@
                     </svg>
                 </span>
                 <span>
-                    <strong>Your first release</strong>
-                    <span class="auth-small">Goes here. Demo or finished, both count.</span>
+                    <strong>Your HackZero account</strong>
+                    <span class="auth-small">Manage your profile and security settings.</span>
                 </span>
             </div>
             <div class="auth-profile-stats">
-                @foreach (['Stores' => '150+', 'Masters' => 'Yours', 'To start' => 'Free'] as $label => $value)
+                @foreach (['Stacks' => '4', 'API' => '/api/v1', 'To start' => 'Free'] as $label => $value)
                     <div><strong>{{ $value }}</strong><span>{{ $label }}</span></div>
                 @endforeach
             </div>
@@ -47,16 +47,21 @@
     @else
         <div class="auth-tiles" aria-hidden="true">
             <ul>
-                @foreach (['spotify', 'itunes', 'youtube', 'tiktokMusic', 'amazonMusic', 'deezer', 'tidal', 'soundcloud', 'instagram'] as $store)
-                    @php
-                        [$width, $height] = getimagesize(public_path("auth/logo-{$store}-label.png"));
-                        $ratio = max(0.5, $width / $height);
-                        $logoHeight = min(26, max(14, sqrt(2000 / $ratio)), 96 / $ratio);
-                    @endphp
-                    <li><img src="{{ asset("auth/logo-{$store}-label.png") }}" alt="" style="height: {{ round($logoHeight, 1) }}px"></li>
+                @foreach ([
+                    ['TypeScript', 'Next.js'],
+                    ['Python', 'Django'],
+                    ['PHP', 'Laravel'],
+                    ['Mobile', 'Flutter'],
+                    ['REST API', '/api/v1'],
+                    ['CLI Kits', 'Modular'],
+                ] as [$title, $subtitle])
+                    <li>
+                        <strong>{{ $title }}</strong>
+                        <span>{{ $subtitle }}</span>
+                    </li>
                 @endforeach
             </ul>
-            <p>Live on these and 150+ more</p>
+            <p>Free-tier-first · Server-verified sessions</p>
         </div>
     @endif
 </figure>

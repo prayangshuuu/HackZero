@@ -13,8 +13,8 @@
             <input type="search" name="search" value="{{ $search }}" placeholder="Name or email" maxlength="100" aria-label="Search users">
             <select name="role" aria-label="Filter by role">
                 <option value="">All roles</option>
-                <option value="staff" @selected($role === 'staff')>Staff</option>
-                <option value="member" @selected($role === 'member')>Members</option>
+                <option value="staff" @selected($role === 'staff')>Admin</option>
+                <option value="member" @selected($role === 'member')>Users</option>
             </select>
             <button>Search</button>
         </form>
@@ -29,7 +29,7 @@
                             <tr>
                                 <td><a href="{{ route('users.show', $account) }}">{{ $account->name }}</a></td>
                                 <td>{{ $account->email }}</td>
-                                <td>{{ $account->is_staff ? 'Staff' : 'Member' }}</td>
+                                <td>{{ $account->is_staff ? 'Admin' : 'User' }}</td>
                                 <td>{{ $account->created_at?->format('M d, Y') }}</td>
                             </tr>
                         @endforeach

@@ -11,7 +11,7 @@
     <section class="panel">
         <h2>Account details</h2>
         <dl>
-            <dt>Role</dt><dd>{{ $account->is_staff ? 'Staff' : 'Member' }}</dd>
+            <dt>Role</dt><dd>{{ $account->is_staff ? 'Admin' : 'User' }}</dd>
             <dt>Email status</dt><dd>{{ $account->hasVerifiedEmail() ? 'Verified' : 'Unverified' }}</dd>
             <dt>Created</dt><dd>{{ $account->created_at?->format('M d, Y') }}</dd>
         </dl>

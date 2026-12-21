@@ -13,14 +13,14 @@ description: Manage HackZero hackathon boilerplates and generated applications i
 
 ## Platform foundation
 
-- Use the owner's Unreleased Audio source as the reference when adapting its design or platform workflows. Inspect the actual source views, components and states. Port the authorized design and the smallest working native implementation for the chosen kit. Review shared assets before including them in a public template.
-- Keep the starter focused on authentication, member and admin dashboards, user management, account and security settings, system settings, maintenance, API keys, referrals, branding, help and FAQs, and support. Start generated apps blank. Ship each independent capability as an installable kit with explicit requirements, and keep retired workspace, project, file, notification and toolkit features out of the catalog.
+- Use the owner's Unreleased Audio source as the design/layout reference when adapting its UI or platform workflows, but never ship Unreleased Audio brand names, store logos, or external `unreleasedaudio.com` links in public HackZero templates. Carry over the authorized layout and interaction states with HackZero branding. Implement the smallest working native version of each kit. Review shared assets before including them in a public template.
+- Keep the starter focused on authentication, member and admin dashboards, user management, account and security settings, system settings, maintenance, API keys, referrals, branding, help and FAQs, and support. Start generated apps blank. Ship each independent capability as an installable kit with explicit requirements, and keep retired workspace, project, file, notification, toolkit, billing and maps features out of the catalog.
 - Provide create, list/read, edit and delete or reset for resources managed by a kit when applicable. Treat logs as append-only, show credential values only at issuance, and authorize every operation at the server. Use provider-free demonstrations and never copy production data or credentials.
 
 ## Discover the target
 
 1. Locate the repository or generated project root; inspect Git status, branch, safe remote identity (redact embedded credentials), tracked files, applicable AGENTS.md, architecture, package manifests, lockfiles, installed feature registry, feature catalog and CLI templates.
-2. Resolve stack using the manifest and framework markers: Next.js config/package.json; manage.py and Django dependencies; artisan and composer.json. In a monorepo, resolve the named stack or ask which stack if ambiguous. Do not modify every stack unless explicitly requested. A generated standalone project must work without its parent monorepo.
+2. Resolve stack using the manifest and framework markers: Next.js config/package.json; manage.py and Django dependencies; artisan and composer.json; pubspec.yaml for Flutter. In a monorepo, resolve the named stack or ask which stack if ambiguous. Do not modify every stack unless explicitly requested. A generated standalone project must work without its parent monorepo.
 3. Inspect actual implementation and tests. Treat registry metadata as an ownership hint, not proof. Distinguish installed code, partial implementation, available compatible templates, blocked features and planned-only features. Never advertise a planned feature as installable.
 4. If executing a numbered prompt, read docs/promt/master_promt.MD, the explicitly requested docs/promt/promt_N.md, docs/promt_checklist.md and relevant previous reports when available. Do not invent missing reports or silently advance. Stop if prerequisite gates are incomplete.
 
@@ -54,9 +54,8 @@ For requests such as "list all features", "what can I remove?", or "audit unused
 - **TypeScript / Next.js:** inspect app routes, route handlers, server/client boundaries, components, hooks, libs, middleware/proxy, config, package.json and npm lock. Do not expose server secrets via NEXT_PUBLIC_ variables. Use the package manager declared by the project; run lint, formatting check, typecheck, tests and production build via real scripts.
 - **Python / Django:** inspect installed apps, URLconf, settings, middleware, templates, static files, signals, models, admin, permissions, requirements/lock and migrations. Preserve CSRF, secure cookies and authorization. Use the declared Python dependency workflow; run lint/format, Django system checks, migration drift check, tests and configured type checks/build or collectstatic checks.
 - **PHP / Laravel:** inspect service providers, routes, middleware, policies, controllers, Blade/views, configs, Composer/autoload, migrations and asset tooling. Maintain CSRF, mass-assignment protection and access checks. Use Composer and the declared frontend tool where necessary; run formatter/lint, configured static analysis, application tests, route/config checks and configured asset build.
-- Use a clean, isolated test database when necessary; never run tests or migrations against a production database. Verify clean install using the lockfile and documented compatible runtime. Don't fabricate output, skip required tests, weaken scanners, or change gate configuration merely to make a failure disappear.
-
 - **Flutter:** run `flutter pub get`, `flutter analyze` and `flutter test`. Verify generated apps include screens for the selected backend's installed compatible kits and keep unsupported endpoints out of navigation.
+- Use a clean, isolated test database when necessary; never run tests or migrations against a production database. Verify clean install using the lockfile and documented compatible runtime. Don't fabricate output, skip required tests, weaken scanners, or change gate configuration merely to make a failure disappear.
 
 ## Numbered prompt discipline
 

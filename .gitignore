@@ -81,6 +81,8 @@ vendor/
 /stacks/typescript/next-env.d.ts
 /stacks/django/staticfiles/
 /stacks/flutter/.dart_tool/
+/stacks/flutter/.flutter-plugins
+/stacks/flutter/.flutter-plugins-dependencies
 /stacks/flutter/build/
 /stacks/flutter/pubspec.lock
 

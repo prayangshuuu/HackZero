@@ -18,6 +18,8 @@ class RepositoryHygieneTests(unittest.TestCase):
             "stacks/laravel/storage/logs/laravel.log",
             "stacks/typescript/node_modules/package/index.js",
             "stacks/django/db.sqlite3",
+            "stacks/flutter/.flutter-plugins",
+            "stacks/flutter/.flutter-plugins-dependencies",
             "stacks/laravel/vendor/autoload.php",
             "packages/cli/templates/laravel.json",
             "packages/cli/dist/cli.js",

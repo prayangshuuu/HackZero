@@ -54,6 +54,9 @@ describe("template paths", () => {
 
   it("rejects dependencies, version control, secrets and local data", () => {
     for (const path of [
+      ".dart_tool/package_config.json",
+      ".flutter-plugins",
+      ".flutter-plugins-dependencies",
       ".env",
       ".env.local",
       "config/.env.production",

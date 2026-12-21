@@ -39,6 +39,9 @@ const DENIED_SEGMENTS = new Set([
   "__pycache__",
   ".next",
   ".vercel",
+  ".dart_tool",
+  ".flutter-plugins",
+  ".flutter-plugins-dependencies",
 ]);
 const DENIED_NAME =
   /^(?:\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx|jks|sqlite|sqlite3|db|log|dump))$/i;

@@ -1,15 +1,21 @@
 ---
 name: supertrack
-description: Manage HackZero hackathon boilerplates and generated applications in TypeScript/Next.js, Python/Django, and PHP/Laravel. Use when asked to list, add, restore, replace, audit or completely remove features, adjust a CLI-generated project, validate deployment readiness, or execute a numbered HackZero coding prompt with strict scope, security, testing, reporting and Git delivery rules.
+description: Manage HackZero hackathon boilerplates and generated applications in TypeScript/Next.js, Python/Django, PHP/Laravel, and Flutter. Use when asked to list, add, restore, replace, audit or completely remove features, adjust a CLI-generated project, validate deployment readiness, or execute a numbered HackZero coding prompt with strict scope, security, testing, reporting and Git delivery rules.
 ---
 # Supertrack — HackZero agent coding
 
 ## Operating contract
 
-- Work on the requested stack only. Treat the three stacks as independent applications: Next.js/TypeScript, Django/Python, Laravel/PHP. Use native tooling and avoid additional runtime languages. Framework-required markup, CSS, SQL and build assets are permitted.
+- Work on the requested stack only. Treat the three backend stacks as independent applications. Flutter is a separate client that synchronizes installed kits with its selected backend. Use native tooling and avoid additional runtime languages. Framework-required markup, CSS, SQL and build assets are permitted.
 - Preserve free-tier-first, credential-free demo operation. Do not add payment, billing or subscription functionality. Never require a paid provider; treat external services and their limits as optional.
 - Deliver working code, not disabled flags, cosmetic placeholders, or unsupported success claims. Preserve unrelated work and existing public APIs where feasible.
 - Follow the repository's applicable instructions, public architecture and quality gates. For conflicts with a prompt, stop and ask before broadening scope, weakening security, or bypassing checks.
+
+## Platform foundation
+
+- Use the owner's Unreleased Audio source as the reference when adapting its design or platform workflows. Inspect the actual source views, components and states. Port the authorized design and the smallest working native implementation for the chosen kit. Review shared assets before including them in a public template.
+- Keep the starter focused on authentication, member and admin dashboards, user management, account and security settings, system settings, maintenance, API keys, referrals, branding, help and FAQs, and support. Start generated apps blank. Ship each independent capability as an installable kit with explicit requirements, and keep retired workspace, project, file, notification and toolkit features out of the catalog.
+- Provide create, list/read, edit and delete or reset for resources managed by a kit when applicable. Treat logs as append-only, show credential values only at issuance, and authorize every operation at the server. Use provider-free demonstrations and never copy production data or credentials.
 
 ## Discover the target
 
@@ -49,6 +55,8 @@ For requests such as "list all features", "what can I remove?", or "audit unused
 - **Python / Django:** inspect installed apps, URLconf, settings, middleware, templates, static files, signals, models, admin, permissions, requirements/lock and migrations. Preserve CSRF, secure cookies and authorization. Use the declared Python dependency workflow; run lint/format, Django system checks, migration drift check, tests and configured type checks/build or collectstatic checks.
 - **PHP / Laravel:** inspect service providers, routes, middleware, policies, controllers, Blade/views, configs, Composer/autoload, migrations and asset tooling. Maintain CSRF, mass-assignment protection and access checks. Use Composer and the declared frontend tool where necessary; run formatter/lint, configured static analysis, application tests, route/config checks and configured asset build.
 - Use a clean, isolated test database when necessary; never run tests or migrations against a production database. Verify clean install using the lockfile and documented compatible runtime. Don't fabricate output, skip required tests, weaken scanners, or change gate configuration merely to make a failure disappear.
+
+- **Flutter:** run `flutter pub get`, `flutter analyze` and `flutter test`. Verify generated apps include screens for the selected backend's installed compatible kits and keep unsupported endpoints out of navigation.
 
 ## Numbered prompt discipline
 

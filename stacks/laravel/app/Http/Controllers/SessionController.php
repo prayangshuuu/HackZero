@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccountSignIn;
+use App\Models\ReferralCode;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -61,11 +63,15 @@ final class SessionController
         $user->password = $details['password'];
 
         try {
-            $user->save();
+            DB::transaction(function () use ($user, $request): void {
+                $user->save();
+                ReferralCode::attribute($user, $request->session()->get('referral_code'));
+            });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'An account already uses this email.']);
         }
 
+        $request->session()->forget('referral_code');
         Auth::login($user);
         $request->session()->regenerate();
         AccountSignIn::record($user, $request);

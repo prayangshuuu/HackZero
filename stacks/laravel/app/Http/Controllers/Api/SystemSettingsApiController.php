@@ -18,7 +18,7 @@ final class SystemSettingsApiController
 
     public function update(Request $request): JsonResponse
     {
-        if (! $request->user()->is_staff) {
+        if (! $request->user()->is_staff || $request->user()->is_demo) {
             throw new ApiError(403, 'forbidden', 'Admin access is required.');
         }
 

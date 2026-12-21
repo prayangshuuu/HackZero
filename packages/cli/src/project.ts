@@ -316,7 +316,10 @@ export async function planAdd(
     ),
   );
 
-  const packageNames = adding.flatMap((id) => byId.get(id)?.packages ?? []);
+  const packageNames =
+    project.stack === "laravel"
+      ? []
+      : adding.flatMap((id) => byId.get(id)?.packages ?? []);
   if (packageNames.length > 0 && project.stack !== "typescript") {
     throw new GenerationError(
       `Adding ${project.stack} packages is not supported.`,

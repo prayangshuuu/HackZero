@@ -35,13 +35,23 @@ Route::middleware('auth')->group(function (): void {
     require __DIR__.'/api_tokens_web.php';
     Route::get('/dashboard/settings', [SystemSettingsController::class, 'index'])->name('settings.index');
     Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');
+    Route::delete('/dashboard/settings', [SystemSettingsController::class, 'destroy'])->name('settings.destroy');
     Route::get('/dashboard/audit-logs', [AuditLogsController::class, 'index'])->name('audit_logs.index');
     Route::get('/dashboard/support', [SupportTicketsController::class, 'index'])->name('support.index');
     Route::post('/dashboard/support', [SupportTicketsController::class, 'store'])->name('support.store');
     Route::post('/dashboard/support/{id}', [SupportTicketsController::class, 'update'])->whereNumber('id')->name('support.update');
+    Route::get('/dashboard/support/{id}', [SupportTicketsController::class, 'show'])->whereNumber('id')->name('support.show');
+    Route::patch('/dashboard/support/{id}', [SupportTicketsController::class, 'editContent'])->whereNumber('id')->name('support.content');
+    Route::delete('/dashboard/support/{id}', [SupportTicketsController::class, 'destroy'])->whereNumber('id')->name('support.destroy');
     Route::match(['get', 'post'], '/dashboard/ai', [AiController::class, 'index'])->name('ai.index');
     Route::match(['get', 'post'], '/dashboard/billing', [BillingController::class, 'index'])->name('billing.index');
 });
 
 require __DIR__.'/account_webhooks.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/user_management.php';
+require __DIR__.'/help.php';
+require __DIR__.'/referrals.php';
+require __DIR__.'/branding.php';
+require __DIR__.'/passkeys.php';
+require __DIR__.'/email_sign_in.php';

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
@@ -80,5 +81,25 @@ final class SupportTicketsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('ticket.status', 'in_progress')
             ->assertJsonPath('ticket.assignedToName', $staff->name);
+    }
+
+    public function test_ticket_owner_can_view_edit_and_delete_from_the_portal(): void
+    {
+        $owner = $this->makeUser('owner@example.test', false);
+        $visitor = $this->makeUser('visitor@example.test', false);
+        $this->actingAs($owner)->post(route('support.store'), [
+            'subject' => 'An account question', 'description' => 'Original question', 'priority' => 'medium',
+        ])->assertRedirect();
+        $ticket = SupportTicket::query()->sole();
+
+        $this->actingAs($visitor)->get(route('support.show', $ticket->id))->assertNotFound();
+        $this->delete(route('support.destroy', $ticket->id), ['confirm' => 1])->assertNotFound();
+        $this->actingAs($owner)->get(route('support.show', $ticket->id))->assertOk()->assertSee('Original question');
+        $this->patch(route('support.content', $ticket->id), [
+            'subject' => 'Updated account question', 'description' => 'Updated question',
+        ])->assertRedirect(route('support.show', $ticket->id));
+        $this->assertSame('Updated question', $ticket->fresh()->description);
+        $this->delete(route('support.destroy', $ticket->id), ['confirm' => 1])->assertRedirect(route('support.index'));
+        $this->assertModelMissing($ticket);
     }
 }

@@ -29,11 +29,11 @@
             @foreach ($tickets as $ticket)
                 <li>
                     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
-                        <strong>#{{ $ticket->id }} · {{ $ticket->subject }}</strong>
+                        <a href="{{ route('support.show', $ticket->id) }}"><strong>#{{ $ticket->id }} · {{ $ticket->subject }}</strong></a>
                         <span style="font-size:0.8rem;font-weight:700">{{ $ticket->status }} · {{ $ticket->priority }}</span>
                     </div>
                     <p style="opacity:0.75">Assigned: {{ $ticket->assigned_to_name ?? 'Unassigned' }}</p>
-                    @if (auth()->user()->is_staff)
+                    @if (auth()->user()->is_staff && ! auth()->user()->is_demo)
                         <form method="post" action="{{ route('support.update', $ticket->id) }}" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:0.5rem">
                             @csrf
                             <select name="status" style="max-width:12rem;margin:0">

@@ -544,3 +544,8 @@
   33% { transform: translate(-6px, -10px) scale(1.02); }
   66% { transform: translate(4px, -6px) scale(1.03); }
 }
+
+.auth-intro .auth-label::before { background: var(--platform-accent, var(--coral)); }
+
+.auth-page [data-passkey-form] { margin-top: 1.25rem; }
+.auth-page [data-passkey-status]:empty { display: none; }

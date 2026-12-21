@@ -4,7 +4,8 @@
     "type": "project",
     "require": {
         "php": ">=8.3 <8.6",
-        "laravel/framework": "^13.0"
+        "laravel/framework": "^13.0",
+        "laravel/passkeys": "^0.3"
     },
     "require-dev": {
         "laravel/pint": "^1.0",
@@ -16,6 +17,7 @@
         "platform": {"php": "8.3.0"},
         "sort-packages": true
     },
+    "extra": {"laravel": {"dont-discover": ["laravel/passkeys"]}},
     "scripts": {
         "test": "phpunit",
         "lint": "pint --test"

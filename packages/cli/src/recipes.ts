@@ -1,3 +1,4 @@
+import { removePasskeyPackages } from "./composer-lock.ts";
 import type { StackId } from "./stacks.ts";
 
 /**
@@ -6,8 +7,9 @@ import type { StackId } from "./stacks.ts";
  */
 export interface Edit {
   path: string;
-  find: string;
+  find?: string;
   replace?: string;
+  transform?: (contents: string, sharedManifest: string) => string;
 }
 
 /**
@@ -264,6 +266,162 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
     ],
   },
   laravel: {
+    "email-sign-in": [
+      {
+        path: "routes/web.php",
+        find: "require __DIR__.'/email_sign_in.php';\n",
+      },
+      {
+        path: "resources/views/auth/login.blade.php",
+        find: "@if (Route::has('login.code'))\n    @include('email-sign-in.button')\n@endif\n",
+      },
+    ],
+    "api-keys": [
+      {
+        path: "routes/web.php",
+        find: "    require __DIR__.'/api_tokens_web.php';\n",
+      },
+      {
+        path: "resources/views/layouts/account-links.blade.php",
+        find: "        ['api-tokens.index', 'API tokens', 'api-tokens.*', 'M15.5 3a5.5 5.5 0 0 0-4.9 8l-7.6 7.5V22h4v-3h3v-3l2.7-2.7a5.5 5.5 0 1 0 2.8-10.3zM17 7h.01'],\n",
+      },
+    ],
+    passkeys: [
+      ...[
+        { path: "routes/web.php", find: "require __DIR__.'/passkeys.php';\n" },
+        {
+          path: "bootstrap/providers.php",
+          find: "use App\\Providers\\PlatformPasskeyServiceProvider;\n",
+        },
+        {
+          path: "bootstrap/providers.php",
+          find: "    PlatformPasskeyServiceProvider::class,\n",
+        },
+        {
+          path: "app/Models/User.php",
+          find: "use Laravel\\Passkeys\\Contracts\\PasskeyUser;\n",
+        },
+        {
+          path: "app/Models/User.php",
+          find: "use Laravel\\Passkeys\\PasskeyAuthenticatable;\n",
+        },
+        {
+          path: "app/Models/User.php",
+          find: "implements MustVerifyEmail, PasskeyUser",
+          replace: "implements MustVerifyEmail",
+        },
+        {
+          path: "app/Models/User.php",
+          find: "use Notifiable, PasskeyAuthenticatable;",
+          replace: "use Notifiable;",
+        },
+        {
+          path: "resources/views/auth/login.blade.php",
+          find: "@include('passkeys.login')\n",
+        },
+        {
+          path: "resources/views/profile/security.blade.php",
+          find: '    @unless (auth()->user()->is_demo)\n        <section class="profile-card">\n            <div class="profile-card-header">\n                <div>\n                    <h2>Passkeys</h2>\n                    <p>Manage the devices and password managers that can sign you in.</p>\n                </div>\n                <a href="{{ route(\'passkeys.index\') }}" class="button outline">Manage passkeys</a>\n            </div>\n        </section>\n    @endunless\n\n',
+        },
+        {
+          path: "composer.json",
+          find: '"laravel/framework": "^13.0",\n        "laravel/passkeys": "^0.3"',
+          replace: '"laravel/framework": "^13.0"',
+        },
+      ],
+      { path: "composer.lock", transform: removePasskeyPackages },
+    ],
+    "user-management": [
+      {
+        path: "routes/web.php",
+        find: "require __DIR__.'/user_management.php';\n",
+      },
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['users.index', 'Users', 'users.*'],\n",
+      },
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'users.index', 'tag' => 'Accounts', 'title' => 'Users', 'description' => 'Manage user accounts and platform access.'],\n",
+      },
+    ],
+    "help-portal": [
+      { path: "routes/web.php", find: "require __DIR__.'/help.php';\n" },
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['help.index', 'Help & FAQ'],\n",
+      },
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['help.manage.index', 'Help & FAQ Portal', 'help.manage.*'],\n",
+      },
+      {
+        path: "resources/views/dashboard/operator.blade.php",
+        find: "        ['route' => 'help.manage.index', 'tag' => 'Help', 'title' => 'Help & FAQ Portal', 'description' => 'Manage public help articles.'],\n",
+      },
+      {
+        path: "resources/views/layouts/app-footer.blade.php",
+        find: "            @if (Route::has('help.index'))\n                <a href=\"{{ route('help.index') }}\">Help &amp; FAQ</a>\n            @endif\n",
+      },
+    ],
+    referrals: [
+      { path: "routes/web.php", find: "require __DIR__.'/referrals.php';\n" },
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['referrals.index', 'Referral program', 'referrals.*'],\n",
+      },
+      {
+        path: "app/Http/Controllers/SessionController.php",
+        find: "use App\\Models\\ReferralCode;\n",
+      },
+      {
+        path: "app/Http/Controllers/SessionController.php",
+        find: "use Illuminate\\Support\\Facades\\DB;\n",
+      },
+      {
+        path: "app/Http/Controllers/SessionController.php",
+        find: "        $request->session()->forget('referral_code');\n",
+      },
+      {
+        path: "app/Http/Controllers/SessionController.php",
+        find: "            DB::transaction(function () use ($user, $request): void {\n                $user->save();\n                ReferralCode::attribute($user, $request->session()->get('referral_code'));\n            });\n",
+        replace: "            $user->save();\n",
+      },
+    ],
+    "maintenance-mode": [
+      {
+        path: "bootstrap/app.php",
+        find: "use App\\Http\\Middleware\\PlatformMaintenance;\n",
+      },
+      {
+        path: "bootstrap/app.php",
+        find: "        $middleware->appendToGroup('web', PlatformMaintenance::class);\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "use App\\Http\\Middleware\\PlatformMaintenance;\n",
+      },
+      {
+        path: "routes/api.php",
+        find: "Route::middleware([AuthenticateApiToken::class, PlatformMaintenance::class])",
+        replace: "Route::middleware(AuthenticateApiToken::class)",
+      },
+    ],
+    branding: [
+      { path: "routes/web.php", find: "require __DIR__.'/branding.php';\n" },
+      {
+        path: "resources/views/layouts/sidebar.blade.php",
+        find: "            ['branding.index', 'Branding'],\n",
+      },
+      {
+        path: "bootstrap/app.php",
+        find: "use App\\Http\\Middleware\\ApplyPlatformBranding;\n",
+      },
+      {
+        path: "bootstrap/app.php",
+        find: "        $middleware->appendToGroup('web', ApplyPlatformBranding::class);\n",
+      },
+    ],
     auth: [
       {
         path: "routes/web.php",
@@ -286,7 +444,6 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
           "    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');\n" +
           "    Route::get('/dashboard/operator', [DashboardController::class, 'operator'])->name('operator');\n" +
           "    require __DIR__.'/account.php';\n" +
-          "    require __DIR__.'/api_tokens_web.php';\n" +
           "});\n",
       },
       {
@@ -441,7 +598,8 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "routes/web.php",
         find:
           "    Route::get('/dashboard/settings', [SystemSettingsController::class, 'index'])->name('settings.index');\n" +
-          "    Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');\n",
+          "    Route::post('/dashboard/settings', [SystemSettingsController::class, 'update'])->name('settings.update');\n" +
+          "    Route::delete('/dashboard/settings', [SystemSettingsController::class, 'destroy'])->name('settings.destroy');\n",
       },
       {
         path: "routes/api.php",
@@ -497,7 +655,7 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         path: "resources/views/layouts/app-footer.blade.php",
         find:
           "            @if (Route::has('support.index'))\n" +
-          "                <a href=\"{{ route('support.index') }}\">Help</a>\n" +
+          "                <a href=\"{{ route('support.index') }}\">Support</a>\n" +
           "            @endif\n",
       },
       {
@@ -513,7 +671,10 @@ export const RECIPES: Record<StackId, Record<string, Edit[]>> = {
         find:
           "    Route::get('/dashboard/support', [SupportTicketsController::class, 'index'])->name('support.index');\n" +
           "    Route::post('/dashboard/support', [SupportTicketsController::class, 'store'])->name('support.store');\n" +
-          "    Route::post('/dashboard/support/{id}', [SupportTicketsController::class, 'update'])->whereNumber('id')->name('support.update');\n",
+          "    Route::post('/dashboard/support/{id}', [SupportTicketsController::class, 'update'])->whereNumber('id')->name('support.update');\n" +
+          "    Route::get('/dashboard/support/{id}', [SupportTicketsController::class, 'show'])->whereNumber('id')->name('support.show');\n" +
+          "    Route::patch('/dashboard/support/{id}', [SupportTicketsController::class, 'editContent'])->whereNumber('id')->name('support.content');\n" +
+          "    Route::delete('/dashboard/support/{id}', [SupportTicketsController::class, 'destroy'])->whereNumber('id')->name('support.destroy');\n",
       },
       {
         path: "routes/api.php",

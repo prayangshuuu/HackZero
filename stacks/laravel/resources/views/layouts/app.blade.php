@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFF8F3">
-    <title>@yield('title', 'HackZero')</title>
+    <title>@yield('title', request()->attributes->get('platformBranding')?->name ?? 'HackZero')</title>
     <script src="{{ asset('site.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('site.css') }}">
     @auth
@@ -13,14 +13,14 @@
     @endauth
     @stack('styles')
 </head>
-<body>
+<body @if ($brandingColor = request()->attributes->get('platformBranding')?->accent) style="--platform-accent: {{ $brandingColor }}" @endif>
 <a class="skip" href="#main">Skip to content</a>
 @auth
     @include('layouts.navigation')
 @else
     <header class="public-header">
         <nav aria-label="Primary">
-            <a class="brand" href="{{ route('home') }}">HackZero</a>
+            <a class="brand" href="{{ route('home') }}">{{ request()->attributes->get('platformBranding')?->name ?? 'HackZero' }}</a>
             <div class="actions">
                 @include('layouts.theme-toggle')
                 @if (Route::has('login'))
@@ -41,7 +41,7 @@
     @include('layouts.app-footer')
 @else
 <footer class="site-footer">
-    <a class="brand" href="{{ route('home') }}">HackZero</a>
+    <a class="brand" href="{{ route('home') }}">{{ request()->attributes->get('platformBranding')?->name ?? 'HackZero' }}</a>
     <a href="{{ url('/health') }}">System health</a>
 </footer>
 @endauth

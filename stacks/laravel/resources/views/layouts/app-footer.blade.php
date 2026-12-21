@@ -6,8 +6,11 @@
                 <a href="{{ route('profile.edit') }}">Account settings</a>
                 <a href="{{ route('profile.security') }}">Security settings</a>
             @endif
+            @if (Route::has('help.index'))
+                <a href="{{ route('help.index') }}">Help &amp; FAQ</a>
+            @endif
             @if (Route::has('support.index'))
-                <a href="{{ route('support.index') }}">Help</a>
+                <a href="{{ route('support.index') }}">Support</a>
             @endif
             <a href="{{ url('/health') }}">System health</a>
         </nav>

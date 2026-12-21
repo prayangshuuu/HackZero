@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <meta name="theme-color" content="#FFF8F3">
-    <title>@yield('title') | {{ config('app.name') }}</title>
+    <title>@yield('title') | {{ request()->attributes->get('platformBranding')?->name ?? config('app.name') }}</title>
     <link rel="icon" href="{{ asset('auth/mark-coral.svg') }}">
     <link rel="preload" href="{{ asset('fonts/manrope-400.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/manrope-600.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="{{ asset('auth.css') }}">
     <script src="{{ asset('auth.js') }}" defer></script>
 </head>
-<body class="auth-page">
+<body class="auth-page" @if ($brandingColor = request()->attributes->get('platformBranding')?->accent) style="--platform-accent: {{ $brandingColor }}" @endif>
 @php
     $brandSite = 'https://unreleasedaudio.com';
     $links = ['#features' => 'Stores', '#how-it-works' => 'How it works', '#services' => 'Services', '#faqs' => 'FAQ', '#for-labels' => 'For labels'];
@@ -24,7 +24,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="auth-header">
     <nav aria-label="Primary">
-        <a class="auth-brand" href="{{ route('home') }}" aria-label="{{ config('app.name') }} home">
+        <a class="auth-brand" href="{{ route('home') }}" aria-label="{{ request()->attributes->get('platformBranding')?->name ?? config('app.name') }} home">
             <img class="auth-mark-light" src="{{ asset('auth/mark-jet.svg') }}" width="32" height="32" alt="">
             <img class="auth-mark-dark" src="{{ asset('auth/mark-coral.svg') }}" width="32" height="32" alt="">
         </a>
@@ -63,7 +63,7 @@
     <div>
         <nav aria-label="Footer">
             @foreach ($footerLinks as $path => $label)
-                <a href="{{ $brandSite.$path }}">{{ $label }}</a>
+                <a href="{{ $path === '/faqs' && Route::has('help.index') ? route('help.index') : $brandSite.$path }}">{{ $label }}</a>
             @endforeach
             <a class="auth-support" href="mailto:hello@unreleasedaudio.com">hello@unreleasedaudio.com</a>
         </nav>

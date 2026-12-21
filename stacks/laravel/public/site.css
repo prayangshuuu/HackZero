@@ -352,3 +352,5 @@ select {
   font-size: clamp(1.75rem, 3.5vw, 2.25rem);
 }
 .page-heading p { margin: .5rem 0 0; color: #eaded8; }
+
+.brand::after { color: var(--platform-accent, var(--coral)); }

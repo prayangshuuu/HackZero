@@ -305,3 +305,5 @@ body:has(.app-sidebar) .site-footer { grid-area: footer; }
 @media (min-width: 64rem) {
   .app-footer > div { padding-inline: 2rem; }
 }
+
+.sidebar-brand { border-color: var(--platform-accent, var(--line)); overflow-wrap: anywhere; }

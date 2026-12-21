@@ -20,6 +20,18 @@
         </section>
     @endunless
 
+    @unless (auth()->user()->is_demo)
+        <section class="profile-card">
+            <div class="profile-card-header">
+                <div>
+                    <h2>Passkeys</h2>
+                    <p>Manage the devices and password managers that can sign you in.</p>
+                </div>
+                <a href="{{ route('passkeys.index') }}" class="button outline">Manage passkeys</a>
+            </div>
+        </section>
+    @endunless
+
     @if ($canEndSessions)
         <section class="profile-card">
             <div class="profile-card-header">

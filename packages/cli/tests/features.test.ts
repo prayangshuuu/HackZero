@@ -83,7 +83,7 @@ describe("feature catalog", () => {
         }
         const expected = catalog.features
           .filter((feature) => excluded.includes(feature.id))
-          .flatMap((feature) => feature.packages);
+          .flatMap((feature) => (stack === "laravel" ? [] : feature.packages));
         assert.deepEqual(packages.sort(), [...new Set(expected)].sort(), label);
       }
     });

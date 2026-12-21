@@ -18,7 +18,7 @@ final class EmailSignInController
 {
     public function show(Request $request): View
     {
-        return view('auth.login-code', [
+        return view('email-sign-in.check-code', [
             'email' => $request->session()->get('email_sign_in.email'),
             'remember' => $request->session()->get('email_sign_in.remember', false),
         ]);

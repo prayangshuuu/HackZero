@@ -74,6 +74,12 @@
                         @if ($expired)
                             <span class="api-token-badge">Expired</span>
                         @endif
+                        <form method="post" action="{{ route('api-tokens.update', $token->id) }}">
+                            @csrf
+                            @method('PATCH')
+                            <label>Token name <input name="name" value="{{ $token->name ?? 'Sign-in token' }}" maxlength="255" required></label>
+                            <button class="outline">Rename</button>
+                        </form>
                         <form method="post" action="{{ route('api-tokens.destroy', $token->id) }}" data-confirm-token>
                             @csrf
                             @method('DELETE')

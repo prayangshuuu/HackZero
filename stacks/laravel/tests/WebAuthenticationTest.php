@@ -3,7 +3,6 @@
 namespace Tests;
 
 use App\Models\User;
-use App\Notifications\EmailSignInCode;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +24,7 @@ final class WebAuthenticationTest extends TestCase
     public function test_auth_pages_render_the_reference_artwork_and_link_to_password_recovery(): void
     {
         $this->get('/sign-in')->assertOk()->assertSee('auth/mark-jet.svg')
-            ->assertSee('auth/logo-spotify-label.png')->assertSee('Forgot it?')->assertSee('Email me a code');
+            ->assertSee('auth/logo-spotify-label.png')->assertSee('Forgot it?');
         $this->get('/register')->assertOk()->assertSee('Your first release')
             ->assertSee('data-auth-strength', false)->assertSee('data-auth-match', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Send Reset Link');
@@ -59,27 +58,6 @@ final class WebAuthenticationTest extends TestCase
         $this->assertTrue(Hash::check($request['password'], $user->fresh()->password));
         $this->post('/reset-password', $request)->assertSessionHasErrors('email');
         $this->assertGuest();
-    }
-
-    public function test_email_sign_in_requires_a_verified_email_and_consumes_the_code(): void
-    {
-        $user = $this->member();
-        $this->post('/sign-in/code', ['email' => $user->email])->assertRedirect('/sign-in/code');
-        Notification::assertNothingSent();
-
-        $user->markEmailAsVerified();
-        $this->post('/sign-in/code', ['email' => $user->email])->assertRedirect('/sign-in/code');
-        $this->get('/sign-in/code')->assertOk()->assertSee('Check your email');
-
-        $code = Notification::sent($user, EmailSignInCode::class)->sole()->code;
-        $wrong = $code === '000000' ? '111111' : '000000';
-        $this->post('/sign-in/code/verify', ['code' => $wrong])->assertSessionHasErrors('code');
-        $this->assertGuest();
-
-        $this->post('/sign-in/code/verify', ['code' => $code])->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($user);
-        $this->assertDatabaseCount('email_sign_in_codes', 0);
-        $this->assertDatabaseHas('account_sign_ins', ['user_id' => $user->id]);
     }
 
     public function test_confirmation_and_verification_use_the_current_account(): void

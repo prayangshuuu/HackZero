@@ -47,7 +47,7 @@ final class SystemSettingsController
 
     public function update(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->is_staff, 403, 'Staff access required.');
+        abort_unless($request->user()->is_staff && ! $request->user()->is_demo, 403, 'Staff access required.');
 
         $selection = $request->validate(['tab' => ['sometimes', 'required', 'string', Rule::in(array_keys(self::TABS))]]);
         $tab = $selection['tab'] ?? null;
@@ -90,5 +90,14 @@ final class SystemSettingsController
 
         return redirect()->route('settings.index', $tab === null ? [] : ['tab' => $tab])
             ->with('status', 'Settings saved.');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->is_staff && ! $request->user()->is_demo, 403);
+        $request->validate(['confirm' => ['accepted']]);
+        SystemSetting::query()->whereKey(1)->delete();
+
+        return to_route('settings.index')->with('status', 'Default settings restored.');
     }
 }

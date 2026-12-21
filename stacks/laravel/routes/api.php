@@ -7,12 +7,13 @@ use App\Http\Controllers\Api\SupportTicketsApiController;
 use App\Http\Controllers\Api\SystemSettingsApiController;
 use App\Http\Controllers\Api\TokenController;
 use App\Http\Middleware\AuthenticateApiToken;
+use App\Http\Middleware\PlatformMaintenance;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 Route::post('/auth/token', [TokenController::class, 'store'])->middleware('throttle:10,1');
-Route::middleware(AuthenticateApiToken::class)->group(function (): void {
+Route::middleware([AuthenticateApiToken::class, PlatformMaintenance::class])->group(function (): void {
     Route::delete('/auth/token', [TokenController::class, 'destroy']);
     Route::get('/me', [TokenController::class, 'me']);
 

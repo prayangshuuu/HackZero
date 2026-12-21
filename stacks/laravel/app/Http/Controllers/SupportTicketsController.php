@@ -14,7 +14,7 @@ final class SupportTicketsController
     public function index(Request $request): View
     {
         $query = SupportTicket::query()->orderByDesc('updated_at')->orderByDesc('id');
-        if (! $request->user()->is_staff) {
+        if (! $request->user()->is_staff || $request->user()->is_demo) {
             $query->where('requester_id', $request->user()->id);
         }
 
@@ -59,9 +59,45 @@ final class SupportTicketsController
         return redirect()->route('support.index');
     }
 
+    public function show(Request $request, int $id): View
+    {
+        return view('support_tickets.show', ['ticket' => $this->ticket($request, $id)]);
+    }
+
+    public function editContent(Request $request, int $id): RedirectResponse
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:160'],
+            'description' => ['required', 'string', 'max:4000'],
+        ]);
+
+        $this->ticket($request, $id)->update($data);
+
+        return to_route('support.show', $id)->with('status', 'Ticket updated.');
+    }
+
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $request->validate(['confirm' => ['accepted']]);
+        $this->ticket($request, $id)->delete();
+
+        return to_route('support.index')->with('status', 'Ticket deleted.');
+    }
+
+    private function ticket(Request $request, int $id): SupportTicket
+    {
+        $user = $request->user();
+        $query = SupportTicket::query();
+        if (! $user->is_staff || $user->is_demo) {
+            $query->where('requester_id', $user->id);
+        }
+
+        return $query->findOrFail($id);
+    }
+
     public function update(Request $request, int $id): RedirectResponse
     {
-        if (! $request->user()->is_staff) {
+        if (! $request->user()->is_staff || $request->user()->is_demo) {
             abort(403, 'Staff access required.');
         }
 

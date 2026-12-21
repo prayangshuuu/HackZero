@@ -306,17 +306,29 @@ export function removeFeatures(
     for (const edit of recipe) {
       const file = files.get(edit.path);
       const text = file?.data.toString("utf8");
-      if (!file || text === undefined || countOf(text, edit.find) !== 1) {
+      if (
+        !file ||
+        text === undefined ||
+        (edit.find !== undefined && countOf(text, edit.find) !== 1)
+      ) {
         throw new GenerationError(
           `Cannot remove ${id}: its integration point in ${edit.path} was not found exactly once.`,
         );
       }
-      files.set(edit.path, {
-        ...file,
-        data: Buffer.from(text.replace(edit.find, () => edit.replace ?? "")),
-      });
+      const updated = edit.transform
+        ? edit.transform(
+            text,
+            files.get("composer.json")?.data.toString("utf8") ?? "",
+          )
+        : text.replace(edit.find ?? "", () => edit.replace ?? "");
+      files.set(edit.path, { ...file, data: Buffer.from(updated) });
     }
-    packages.push(...feature.packages);
+    if (
+      catalog.stack !== "laravel" ||
+      !recipe.some((edit) => edit.path === "composer.lock")
+    ) {
+      packages.push(...feature.packages);
+    }
   }
 
   if (selection.removed.length > 0) {
@@ -338,17 +350,24 @@ export function removeFeatures(
   const residual: string[] = [];
   for (const id of selection.removed) {
     const feature = byId.get(id);
-    const needles = [
-      ...(feature?.routes.map(routeNeedle) ?? []),
-      ...(feature?.environmentNames ?? []),
-    ].filter((needle) => needle.length > 0);
+    const routes = (feature?.routes ?? []).map(routeNeedle).filter(Boolean);
+    const environment = feature?.environmentNames ?? [];
     for (const [path, file] of files) {
       if (SCAN_EXEMPT.test(path) || retained.has(path) || file.data.includes(0))
         continue;
       const text = file.data.toString("utf8");
-      for (const needle of needles) {
-        if (text.includes(needle))
-          residual.push(`${id}: "${needle}" in ${path}`);
+      for (const route of routes) {
+        const literal = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const singleSegment = !route.replace(/\/$/, "").includes("/");
+        const pattern = route.endsWith("/")
+          ? new RegExp(`["'\`]/?${literal}`)
+          : new RegExp(`["'\`]/?${literal}(?=[/"'\`?#])`);
+        if (singleSegment ? pattern.test(text) : text.includes(route)) {
+          residual.push(`${id}: "${route}" in ${path}`);
+        }
+      }
+      for (const name of environment) {
+        if (text.includes(name)) residual.push(`${id}: "${name}" in ${path}`);
       }
     }
   }

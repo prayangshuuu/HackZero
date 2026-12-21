@@ -36,6 +36,16 @@ final class ApiTokenWebController
         return $this->page($request, $raw);
     }
 
+    public function update(Request $request, string $token): RedirectResponse
+    {
+        $record = ApiToken::query()->whereBelongsTo($request->user())->findOrFail($token);
+        $data = $request->validate(['name' => ['required', 'string', 'max:255']]);
+        $record->name = $data['name'];
+        $record->save();
+
+        return to_route('api-tokens.index')->with('status', 'Token renamed.');
+    }
+
     public function destroy(Request $request, string $token): RedirectResponse
     {
         ApiToken::query()->whereBelongsTo($request->user())->findOrFail($token)->delete();

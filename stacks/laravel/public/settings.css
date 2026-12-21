@@ -3,75 +3,6 @@
   gap: 1.5rem;
 }
 
-.settings-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 1.5rem;
-  border-radius: 1.5rem;
-  background: #343434;
-  color: #fff8f3;
-}
-
-.settings-hero::before,
-.settings-hero::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.settings-hero::before {
-  inset: -7rem -4rem auto auto;
-  width: 20rem;
-  height: 20rem;
-  border-radius: 50%;
-  background: rgb(255 127 80 / 20%);
-}
-
-.settings-hero::after {
-  inset: auto 33.333% 0;
-  height: 1px;
-  background: rgb(255 127 80 / 60%);
-}
-
-.settings-hero-tile {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-  border: 1px solid rgb(255 248 243 / 15%);
-  border-radius: 1rem;
-  background: rgb(255 248 243 / 10%);
-  color: var(--coral);
-}
-
-.settings-hero-copy h1 {
-  margin: 0;
-  color: inherit;
-  font-size: 1.5rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.settings-hero-copy p {
-  margin: 0.25rem 0 0;
-  color: rgb(255 248 243 / 75%);
-  font-size: 0.875rem;
-}
-
-.settings-hero-copy .settings-eyebrow {
-  margin: 0 0 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .settings-card,
 .settings-tabs,
 .settings-feedback {
@@ -236,21 +167,4 @@
 .settings-values dd {
   margin: 0.25rem 0 0;
   font-weight: 700;
-}
-
-@media (min-width: 40rem) {
-  .settings-hero {
-    flex-direction: row;
-    align-items: center;
-    min-height: 12rem;
-  }
-
-  .settings-hero-tile {
-    width: 8rem;
-    height: 8rem;
-  }
-
-  .settings-hero-copy h1 {
-    font-size: 1.875rem;
-  }
 }

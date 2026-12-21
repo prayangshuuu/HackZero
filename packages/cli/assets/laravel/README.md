@@ -60,3 +60,16 @@ Set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, and `MAIL_FROM_ADDRESS` on the
 to the application's public origin for account links. Run `php artisan migrate` when updating an
 existing installation. Members can verify their address under **Security settings** before using login codes.
 Passwords and sample accounts work without SMTP.
+
+### Platform foundation kits
+
+Install the capabilities your app uses. Laravel provides `user-management`,
+`system-settings`, `maintenance-mode`, `branding`, `api-keys`, `email-sign-in`, `passkeys`,
+`referrals`, `help-portal`, and `support-tickets`. The account and staff
+dashboards are included by `auth`. Create a real staff account with
+`php artisan hackzero:operator` before managing platform records.
+
+On Laravel, run `composer install` and `php artisan migrate` after changing
+the installed kits. Passkeys require HTTPS in production and an `APP_URL`
+that matches the browser origin. For local testing, use `http://localhost`
+with the application's port.

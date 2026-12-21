@@ -108,7 +108,9 @@
         "resources/views/layouts/app.blade.php",
         "resources/views/layouts/page-heading.blade.php",
         "resources/views/layouts/theme-toggle.blade.php",
-        ".editorconfig"
+        ".editorconfig",
+        "public/foundation.css",
+        "resources/views/foundation"
       ],
       "sharedHooks": [
         "layout-navigation"
@@ -137,8 +139,6 @@
         "app/Models/User.php",
         "app/Http/Controllers/SessionController.php",
         "app/Http/Controllers/AccountRecoveryController.php",
-        "app/Http/Controllers/EmailSignInController.php",
-        "app/Notifications/EmailSignInCode.php",
         "routes/auth.php",
         "tests/WebAuthenticationTest.php",
         "resources/views/auth",
@@ -164,7 +164,6 @@
         "database/migrations/2026_01_01_000003_create_api_tokens.php",
         "tests/ApiTokenTest.php",
         "app/Http/Controllers/AccountSettingsController.php",
-        "app/Http/Controllers/ApiTokenWebController.php",
         "app/Http/Controllers/AccountWebhookController.php",
         "app/Models/AccountSignIn.php",
         "app/Models/AccountWebhook.php",
@@ -173,23 +172,20 @@
         "config/account-webhooks.php",
         "routes/account.php",
         "routes/account_webhooks.php",
-        "routes/api_tokens_web.php",
         "resources/views/layouts/account-links.blade.php",
         "resources/views/layouts/app-footer.blade.php",
         "resources/views/profile",
         "public/profile.css",
         "public/profile.js",
-        "public/api-tokens.css",
-        "public/api-tokens.js",
         "public/webhooks.css",
         "database/migrations/2026_01_01_000009_add_details_to_api_tokens.php",
         "database/migrations/2026_01_01_000010_create_account_settings_tables.php",
         "database/migrations/2026_01_01_000012_create_account_webhooks.php",
         "database/migrations/2026_01_01_000013_add_web_authentication_flows.php",
         "tests/AccountSettingsTest.php",
-        "tests/ApiTokenWebTest.php",
         "tests/AccountWebhooksTest.php",
-        "tests/RetiredKitsTest.php"
+        "tests/RetiredKitsTest.php",
+        "app/Http/Middleware/RequirePlatformStaff.php"
       ],
       "sharedHooks": [
         "web-routes",
@@ -205,8 +201,6 @@
         "/sign-in",
         "/register",
         "/sign-out",
-        "/sign-in/code",
-        "/sign-in/code/verify",
         "/forgot-password",
         "/reset-password",
         "/reset-password/[token]",
@@ -225,8 +219,6 @@
         "/profile/security/sessions",
         "/profile/photo",
         "/profile/export",
-        "/profile/api-tokens",
-        "/profile/api-tokens/[token]",
         "/profile/webhooks",
         "/profile/webhooks/[webhook]",
         "/profile/webhooks/[webhook]/regenerate-secret",
@@ -450,6 +442,277 @@
       ],
       "conflicts": [],
       "dataNotes": "Stores per-owner subscriptions and invoices in billing_subscriptions and billing_invoices.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "user-management",
+      "name": "Admin user management",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/UserManagementController.php",
+        "routes/user_management.php",
+        "resources/views/users",
+        "tests/UserManagementTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/users",
+        "/dashboard/users/create",
+        "/dashboard/users/[user]",
+        "/dashboard/users/[user]/edit"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Manages native user accounts. No additional account table.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "help-portal",
+      "name": "Help and FAQ portal",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Models/HelpArticle.php",
+        "app/Http/Controllers/HelpController.php",
+        "routes/help.php",
+        "resources/views/help",
+        "database/migrations/2026_01_01_000014_create_help_articles.php",
+        "tests/HelpPortalTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/help",
+        "/help/[article]",
+        "/dashboard/help",
+        "/dashboard/help/create",
+        "/dashboard/help/[article]",
+        "/dashboard/help/[article]/edit"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Published articles are public. Drafts stay private to staff. Keep migration history.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "referrals",
+      "name": "Referral program",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Models/ReferralCode.php",
+        "app/Http/Controllers/ReferralController.php",
+        "routes/referrals.php",
+        "resources/views/referrals",
+        "database/migrations/2026_01_01_000015_create_referrals.php",
+        "tests/ReferralTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "dashboard-navigation",
+        "registration"
+      ],
+      "routes": [
+        "/dashboard/referrals",
+        "/dashboard/referrals/[id]",
+        "/r/[code]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores private attribution and owner-managed invitation links. Keep migration history.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "maintenance-mode",
+      "name": "Platform maintenance",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Middleware/PlatformMaintenance.php",
+        "resources/views/maintenance",
+        "tests/PlatformMaintenanceTest.php"
+      ],
+      "sharedHooks": [
+        "web-middleware",
+        "api-routes"
+      ],
+      "routes": [],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "system-settings"
+      ],
+      "conflicts": [],
+      "dataNotes": "Applies the system maintenance setting. Staff sign-in and health checks remain available.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "branding",
+      "name": "Platform branding",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/BrandingController.php",
+        "app/Http/Middleware/ApplyPlatformBranding.php",
+        "routes/branding.php",
+        "resources/views/branding",
+        "database/migrations/2026_01_01_000016_create_platform_branding.php",
+        "tests/BrandingTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "web-middleware",
+        "dashboard-navigation"
+      ],
+      "routes": [
+        "/dashboard/branding"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores an optional platform identity override. Reset removes the override and retains migration history.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "api-keys",
+      "name": "Account API keys",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/ApiTokenWebController.php",
+        "public/api-tokens.css",
+        "public/api-tokens.js",
+        "routes/api_tokens_web.php",
+        "resources/views/profile/api-tokens.blade.php",
+        "tests/ApiTokenWebTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "account-navigation"
+      ],
+      "routes": [
+        "/profile/api-tokens",
+        "/profile/api-tokens/[token]"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Owner-scoped API keys can be created, listed, renamed and revoked. Secrets are shown only when issued.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "passkeys",
+      "name": "Passkey sign-in and device management",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Providers/PlatformPasskeyServiceProvider.php",
+        "app/Http/Controllers/PasskeySettingsController.php",
+        "app/Http/Middleware/RequirePermanentAccount.php",
+        "public/passkeys.js",
+        "routes/passkeys.php",
+        "resources/views/passkeys",
+        "database/migrations/2026_01_01_000017_create_passkeys_table.php",
+        "tests/PasskeyKitTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "account-navigation",
+        "composer-lock"
+      ],
+      "routes": [
+        "/sign-in/passkeys/options",
+        "/sign-in/passkeys",
+        "/profile/passkeys",
+        "/profile/passkeys/options",
+        "/profile/passkeys/[id]"
+      ],
+      "packages": [
+        "laravel/passkeys"
+      ],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Stores public WebAuthn credentials only. Keep migration history and match APP_URL to the browser origin.",
+      "verification": [
+        "stack-smoke"
+      ]
+    },
+    {
+      "id": "email-sign-in",
+      "name": "Email-code sign-in",
+      "status": "installed",
+      "aliases": [],
+      "removable": true,
+      "ownedPaths": [
+        "app/Http/Controllers/EmailSignInController.php",
+        "app/Notifications/EmailSignInCode.php",
+        "routes/email_sign_in.php",
+        "resources/views/email-sign-in",
+        "tests/EmailSignInTest.php"
+      ],
+      "sharedHooks": [
+        "web-routes",
+        "sign-in"
+      ],
+      "routes": [
+        "/sign-in/code",
+        "/sign-in/code/verify"
+      ],
+      "packages": [],
+      "environmentNames": [],
+      "requires": [
+        "auth"
+      ],
+      "conflicts": [],
+      "dataNotes": "Short-lived, one-time codes for verified email addresses. Requires optional SMTP delivery.",
       "verification": [
         "stack-smoke"
       ]

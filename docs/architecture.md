@@ -16,6 +16,8 @@ The Laravel UI uses Blade and the self-hosted Manrope, Coral, Floral White and J
 
 The Laravel auth kit includes account information and photo management, recent sign-ins and session controls, owner-scoped API tokens, and account webhooks. Web-issued tokens support explicit read and write permissions. Webhook subscriptions record the latest selected account event locally. Explicit remote delivery requires an exact HTTPS receiver and its public IPv4 address in server configuration. The transport pins the approved address and disables redirects. [OWASP SSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html), [cURL address resolution](https://curl.se/libcurl/c/CURLOPT_RESOLVE.html).
 
+Laravel's platform foundation uses independently installable kits for user management, API keys, passkeys, maintenance, branding, referrals, and the public help portal. The maintenance kit applies the system-settings flag to web requests and authenticated API requests. Passkey ceremonies use Laravel Passkeys, with its locked Composer packages removed from generated apps that omit the kit.
+
 ## Feature manifests
 
 Each stack has a `features.json` manifest describing installed core, landing and health behavior. The centrally versioned contract is `schemas/feature.schema.json`. Runtime and build commands do not read the manifest or depend on the maintainer validator. A standalone generation tool can copy the applicable schema for local agent operations.

@@ -3,12 +3,13 @@
 @section('title', 'System Settings | HackZero')
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('foundation.css') }}">
     <link rel="stylesheet" href="{{ asset('settings.css') }}">
 @endpush
 
 @section('content')
 @php
-    $canEdit = auth()->user()->is_staff;
+    $canEdit = auth()->user()->is_staff && ! auth()->user()->is_demo;
     [$heading, $description, $fields, $switches] = match ($tab) {
         'branding' => [
             'Branding', 'Manage your platform’s tagline and primary color.',
@@ -123,5 +124,13 @@
             </dl>
         @endif
     </section>
+    @if ($canEdit && $tab === 'general')
+        <form class="settings-card foundation-form" method="post" action="{{ route('settings.destroy') }}">
+            @csrf
+            @method('DELETE')
+            <label class="foundation-check"><input type="checkbox" name="confirm" value="1" required> Confirm resetting all system settings</label>
+            <div><button class="outline">Restore defaults</button></div>
+        </form>
+    @endif
 </div>
 @endsection

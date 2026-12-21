@@ -4,8 +4,8 @@
 <section class="hero landing-hero">
     <div>
         <p class="edition">Laravel / PHP edition</p>
-        <h1>Build your next project with HackZero.</h1>
-        <p class="intro">Start from a clean Laravel app and install the starter kits you need.</p>
+        <h1>Build your next project with {{ request()->attributes->get('platformBranding')?->name ?? 'HackZero' }}.</h1>
+        <p class="intro">{{ request()->attributes->get('platformBranding')?->tagline ?: 'Start from a clean Laravel app and install the starter kits you need.' }}</p>
         <div class="actions">
             <a class="button" href="{{ route('login') }}">Open workspace</a>
             <a class="button outline" href="{{ url('/health') }}">Check health</a>
